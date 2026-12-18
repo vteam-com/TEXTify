@@ -10,6 +10,8 @@ import 'package:textify/image_helpers.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
 
+const int _iOffset = 3;
+
 const int _bytesPerPixel = 4;
 const int _maxChannelValue = 255;
 const int _channelOffsetRed = 0;
@@ -156,7 +158,7 @@ Artifact _artifactFromRgbaBytes(Uint8List rgbaBytes, int width, int height) {
     grayscaleRgba[i + _channelOffsetRed] = gray;
     grayscaleRgba[i + _channelOffsetGreen] = gray;
     grayscaleRgba[i + _channelOffsetBlue] = gray;
-    grayscaleRgba[i + 3] = _maxChannelValue;
+    grayscaleRgba[i + _iOffset] = _maxChannelValue;
   }
 
   // Use the same threshold algorithm as the library
@@ -174,7 +176,7 @@ Artifact _artifactFromRgbaBytes(Uint8List rgbaBytes, int width, int height) {
     bwPixels[i + _channelOffsetRed] = newColor;
     bwPixels[i + _channelOffsetGreen] = newColor;
     bwPixels[i + _channelOffsetBlue] = newColor;
-    bwPixels[i + 3] = _maxChannelValue;
+    bwPixels[i + _iOffset] = _maxChannelValue;
   }
 
   return Artifact.fromUint8List(bwPixels, width);

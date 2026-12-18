@@ -7,6 +7,8 @@ import 'package:textify_dashboard/panel1_source/debounce.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
+const double _rowSpacing = 20;
+
 class ImageSourceSamples extends StatefulWidget {
   const ImageSourceSamples({
     super.key,
@@ -153,7 +155,7 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     return PanelStepContent(
       top: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 20,
+        spacing: _rowSpacing,
         children: [
           OutlinedButton(
             onPressed: _currentIndex > 0

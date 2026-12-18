@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+const double _containerWidth = 18;
+const double _withValuesAlpha = 0.2;
+const double _matchedArtifactWithValuesAlpha = 0.5;
+const double _borderRadiusCircularRadius = 4.0;
+const double _columnSpacing = 6;
+
 class MatchedArtifact extends StatelessWidget {
   const MatchedArtifact({
     super.key,
@@ -33,20 +39,24 @@ class MatchedArtifact extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.all(1),
-      width: 18,
+      width: _containerWidth,
       decoration: BoxDecoration(
         border: Border.all(
           color: characterExpected == endResultChar
-              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2)
-              : Colors.orange.withValues(alpha: 0.5),
+              ? Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: _withValuesAlpha)
+              : Colors.orange
+                  .withValues(alpha: _matchedArtifactWithValuesAlpha),
           width: 1.0,
         ),
-        borderRadius: BorderRadius.circular(4.0),
+        borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 6,
+        spacing: _columnSpacing,
         children: [
           // As Found
           Text(

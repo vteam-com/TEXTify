@@ -2,6 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+const double _imageGeneratorInputFontSize = 40;
+
 class ImageGeneratorInput {
   ImageGeneratorInput({
     required this.defaultTextLine1,
@@ -19,7 +21,7 @@ class ImageGeneratorInput {
       defaultTextLine1: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
       defaultTextLine2: 'abcdefghijklmnopqrstuvwxyz',
       defaultTextLine3: '0123456789/\\(){}[]<>,;:.!@#\$&*-+=?',
-      fontSize: 40,
+      fontSize: _imageGeneratorInputFontSize,
       imageBackgroundColor: Colors.yellow.shade100,
       imageForegroundColor: Colors.pink,
       selectedFont: 'Arial',

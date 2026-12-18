@@ -4,6 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/background_ocr.dart';
 
+const double _cupertinoActivityIndicatorRadius = 20.0;
+
 class TextifyingImage extends StatefulWidget {
   const TextifyingImage({
     super.key,
@@ -42,7 +44,9 @@ class _TextifyingImageState extends State<TextifyingImage> {
   Widget build(BuildContext context) {
     if (_isProcessing) {
       return const Center(
-        child: CupertinoActivityIndicator(radius: 20.0),
+        child: CupertinoActivityIndicator(
+          radius: _cupertinoActivityIndicatorRadius,
+        ),
       );
     }
 

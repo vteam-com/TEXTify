@@ -1,6 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
+const double _wrapSpacing = 20;
+const double _wrapRunSpacing = 20;
+const double _rowSpacing = 10;
+const double _panel2ToolbarStateValue = 1.5;
+const double _valueFactor = 1.5;
+const double _panel2ToolbarStateRowSpacing = 20;
+const double _sizedBoxWidth = 160;
+const int _sliderDivisions = 20;
+const int _toStringAsFixedFractionDigits = 2;
+
 class Panel2Toolbar extends StatefulWidget {
   const Panel2Toolbar({
     super.key,
@@ -87,8 +97,8 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 20,
-      runSpacing: 20,
+      spacing: _wrapSpacing,
+      runSpacing: _wrapRunSpacing,
       children: [
         // TabsView
         IntrinsicWidth(
@@ -106,12 +116,13 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: 10,
+            spacing: _rowSpacing,
             children: [
               OutlinedButton(
                 onPressed: () {
                   widget.transformationController.value =
-                      widget.transformationController.value * (1 / 1.5);
+                      widget.transformationController.value *
+                          (1 / _panel2ToolbarStateValue);
                 },
                 child: const Text('-'),
               ),
@@ -119,7 +130,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
               OutlinedButton(
                 onPressed: () {
                   widget.transformationController.value =
-                      widget.transformationController.value * 1.5;
+                      widget.transformationController.value * _valueFactor;
                 },
                 child: const Text('+'),
               ),
@@ -133,7 +144,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
 
         IntrinsicWidth(
           child: Row(
-            spacing: 20,
+            spacing: _panel2ToolbarStateRowSpacing,
             children: [
               Row(
                 children: [
@@ -169,26 +180,29 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: 10,
+            spacing: _rowSpacing,
             children: [
               const Text('Match'),
               SizedBox(
-                width: 160,
+                width: _sizedBoxWidth,
                 child: Slider(
                   min: 0.0,
                   max: 1.0,
-                  divisions: 20,
+                  divisions: _sliderDivisions,
                   value: widget.matchingThreshold,
                   onChanged: widget.onMatchingThresholdChanged,
                 ),
               ),
-              Text(widget.matchingThreshold.toStringAsFixed(2)),
+              Text(
+                widget.matchingThreshold
+                    .toStringAsFixed(_toStringAsFixedFractionDigits),
+              ),
             ],
           ),
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: 10,
+            spacing: _rowSpacing,
             children: [
               _buildButton('-', () {
                 final int next =
@@ -228,7 +242,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
 
   Widget _buildDilateButtons() {
     return Row(
-      spacing: 10,
+      spacing: _rowSpacing,
       children: [
         _buildButton('-', () {
           if (widget.kernelSizeDilate > 0) {

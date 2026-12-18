@@ -99,7 +99,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
                 .map((entry) => Tab(text: entry.value))
                 .toList(),
             onTap: (index) {
-              _tabController.animateTo(index);
+              // TabBar already animates the controller to the tapped index.
               widget.onViewChanged(tabViews.keys.elementAt(index));
             },
           ),

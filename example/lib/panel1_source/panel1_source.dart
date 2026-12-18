@@ -77,7 +77,7 @@ class PanelStep1SourceState extends State<PanelStep1Source>
               tabs:
                   tabSourceViews.map((final String e) => Tab(text: e)).toList(),
               onTap: (index) {
-                _tabController.animateTo(index);
+                // TabBar already animates the controller to the tapped index.
                 _saveLastTab(index);
                 widget.onSourceChanged(
                   _imageSelected,
@@ -187,8 +187,17 @@ class PanelStep1SourceState extends State<PanelStep1Source>
 
   Future<void> _loadLastTab() async {
     final prefs = await SharedPreferences.getInstance();
-    lastestSourceViewIndex = prefs.getInt('last_tab_index') ?? 0;
-    _tabController.animateTo(lastestSourceViewIndex);
+    if (!mounted) {
+      // The panel may have been collapsed (and this state disposed) while
+      // waiting on SharedPreferences; the controller is no longer usable.
+      return;
+    }
+    lastestSourceViewIndex = (prefs.getInt('last_tab_index') ?? 0)
+        .clamp(0, tabSourceViews.length - 1);
+    setState(() {
+      // Jump (no animation) so the content below matches the restored tab.
+      _tabController.index = lastestSourceViewIndex;
+    });
   }
 
   Future<void> _saveLastTab(int index) async {

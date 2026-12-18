@@ -68,10 +68,14 @@ ExpansionPanel buildExpansionPanel({
     isExpanded: isExpanded,
     headerBuilder: (final BuildContext context, final bool isExpanded) =>
         buildPanelHeader(titleLeft, titleCenter, ''),
-    body: Container(
+    // Use Material (not a colored Container) so descendant ListTiles can paint
+    // their ink splashes and background on it.
+    body: Material(
       color: colorScheme.secondaryContainer,
-      padding: const EdgeInsets.all(8.0),
-      child: isExpanded ? content : SizedBox(),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: isExpanded ? content : SizedBox(),
+      ),
     ),
   );
 }

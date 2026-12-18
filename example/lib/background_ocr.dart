@@ -21,6 +21,9 @@ const double _redLumaWeight = 0.299;
 const double _greenLumaWeight = 0.587;
 const double _blueLumaWeight = 0.114;
 
+/// Result of processing an image through OCR steps.
+///
+/// Contains the processed image data, regions found, and histograms for each region.
 class StepProcessingResult {
   const StepProcessingResult({
     required this.binaryImage,
@@ -35,6 +38,25 @@ class StepProcessingResult {
   final List<List<int>> regionHistograms;
 }
 
+/// Processes an image using background isolate for OCR processing.
+///
+/// This function takes a UI image and processes it in a separate isolate to
+/// avoid blocking the main UI thread. It uses the provided textify configuration
+/// and character definitions to perform OCR recognition.
+///
+/// @param image The UI image to process
+/// @param config The TextifyConfig instance with configuration settings
+/// @param characterDefinitionsJson JSON string containing character definitions
+/// @return A future that completes with the processed Textify result
+/// Processes an image using a background isolate.
+///
+/// This function processes an image with OCR and other steps in a background isolate
+/// to avoid blocking the UI thread.
+///
+/// @param image The image to process
+/// @param config Configuration for the processing
+/// @param characterDefinitionsJson JSON string containing character definitions
+/// @return A Textify object containing the processed results
 Future<Textify> processImageWithBackgroundIsolate({
   required ui.Image image,
   required TextifyConfig config,
@@ -64,6 +86,15 @@ Future<Textify> processImageWithBackgroundIsolate({
   );
 }
 
+/// Processes an image for step-by-step processing using background isolate.
+///
+/// This function takes a UI image and processes it in a separate isolate to
+/// perform preprocessing steps. It returns the results including binary and dilated images,
+/// regions found, and histograms for each region.
+///
+/// @param image The UI image to process
+/// @param kernelSize The size of the kernel used for dilation operations
+/// @return A future that completes with the StepProcessingResult containing processing data
 Future<StepProcessingResult> processImageForStepsWithBackgroundIsolate({
   required ui.Image image,
   required int kernelSize,

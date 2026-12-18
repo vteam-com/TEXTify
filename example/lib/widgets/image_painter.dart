@@ -1,8 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+/// Widget for painting images.
+///
+/// Provides functionality to draw and paint images with various effects.
 class ImagePainter extends CustomPainter {
   ImagePainter(this.image);
 

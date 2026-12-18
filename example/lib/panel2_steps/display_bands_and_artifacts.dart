@@ -19,6 +19,9 @@ const double _maxHeightOffset = 100;
 const int offsetX = 00;
 const int offsetY = 14;
 
+/// Widget for displaying bands and artifacts.
+///
+/// Shows the results of OCR processing including bands, artifacts, and character information.
 class DisplayBandsAndArtifacts extends StatefulWidget {
   const DisplayBandsAndArtifacts({
     super.key,

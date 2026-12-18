@@ -26,6 +26,9 @@ const int _generateImageDrawTextImageHeight = 60;
 
 const int _lengthLimit = 3;
 
+/// Body widget for character generation.
+///
+/// Provides the interface for generating characters with different fonts and configurations.
 class CharacterGenerationBody extends StatefulWidget {
   const CharacterGenerationBody({
     super.key,

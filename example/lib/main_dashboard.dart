@@ -14,6 +14,9 @@ void main() {
   runApp(const MainApp());
 }
 
+/// Main application widget.
+///
+/// Entry point of the textify dashboard application.
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
 

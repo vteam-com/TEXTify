@@ -19,6 +19,9 @@ const double _compareStringPercentageResult = 100.0;
 const int _compareStringPercentageValue = 100;
 const double _clampUpperLimit = 100.0;
 
+/// Panel step 4 results widget.
+///
+/// Displays the final OCR results and allows users to review and edit character definitions.
 class PanelStep4Results extends StatefulWidget {
   const PanelStep4Results({
     super.key,

@@ -16,6 +16,9 @@ const int _paintArtifactsInRowYOffset = 2;
 const int _withAlphaA = 100;
 const int _topOffset = 20;
 
+/// Widget for displaying artifacts.
+///
+/// Renders artifacts and character information on an image.
 class PaintArtifacts extends CustomPainter {
   PaintArtifacts({
     required this.textify,

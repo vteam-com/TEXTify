@@ -192,6 +192,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Centers viewers in the UI.
+  ///
+  /// This method calculates and sets the center position for image viewers
+  /// based on the available screen space.
   void centerViewers() {
     _transformationController.value = Matrix4.identity();
   }

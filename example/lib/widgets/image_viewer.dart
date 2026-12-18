@@ -7,6 +7,9 @@ import 'image_painter.dart';
 
 enum ViewAs { blackAndWhite, region, artifacts, characters }
 
+/// Widget for viewing images.
+///
+/// Provides a viewer for displaying images with zoom and pan capabilities.
 class ImageViewer extends StatelessWidget {
   const ImageViewer({super.key, required this.image});
 

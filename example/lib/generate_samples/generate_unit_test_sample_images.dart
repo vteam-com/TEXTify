@@ -35,6 +35,9 @@ const int _updateSingleCharSingleFontValue2 = 6;
 const int _generateImageDrawTextImageHeight = 60;
 const int _lengthLimit = 3;
 
+/// Screen for generating unit test sample images.
+///
+/// Allows users to generate and manage sample images used for testing the OCR functionality.
 class GenerateImagesForUnitTestsScreen extends StatefulWidget {
   const GenerateImagesForUnitTestsScreen({super.key, required this.textify});
   final Textify textify;

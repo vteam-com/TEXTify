@@ -5,6 +5,11 @@ part 'paint_grid.display_matrix_paint.dart';
 const int _withAlphaA = 50;
 const int _paintOverlayWithAlphaA = 130;
 
+/// A widget that displays a matrix of pixels using two different color layers.
+///
+/// This widget is used to visualize character definitions by displaying them as
+/// matrices of pixels with different colors for each layer. It uses the
+/// [DisplayMatrixPaint] custom painter to render the visual representation.
 class DisplayMatrix extends StatelessWidget {
   const DisplayMatrix({
     super.key,
@@ -13,8 +18,13 @@ class DisplayMatrix extends StatelessWidget {
     this.pixelSize = 1,
   });
 
+  /// The first artifact matrix (typically representing one color layer)
   final Artifact matrix1;
+
+  /// The second artifact matrix (typically representing another color layer)
   final Artifact? matrix2;
+
+  /// The size of each pixel in the display
   final double pixelSize;
 
   @override

@@ -5,6 +5,9 @@ const double _customInteractiveViewerValue = 0.01;
 
 const double _customInteractiveViewerValue2 = 50.0;
 
+/// Custom interactive viewer widget.
+///
+/// Provides an interactive image viewer with zoom and pan capabilities.
 class CustomInteractiveViewer extends StatefulWidget {
   const CustomInteractiveViewer({
     super.key,

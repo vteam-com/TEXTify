@@ -73,6 +73,37 @@ Future<ui.Image> generateImageDrawText({
   return image;
 }
 
+/// Creates a color image using text painter with specified parameters.
+///
+/// This function generates an image by rendering multiple lines of text using
+/// Flutter's TextPainter and applying the specified font and color settings.
+/// It's used for creating sample images for testing and demonstration purposes.
+///
+/// @param backgroundColor The background color of the image
+/// @param text1 First line of text to render
+/// @param textColor1 Color of the first line of text
+/// @param text2 Second line of text to render
+/// @param textColor2 Color of the second line of text
+/// @param text3 Third line of text to render
+/// @param textColor3 Color of the third line of text
+/// @param fontFamily The font family to use for rendering
+/// @param fontSize The font size to use
+/// @return A future that completes with a ui.Image containing the rendered text
+/// Creates a color image using text painter.
+///
+/// This function generates an image with specified background and text colors,
+/// rendering the provided text content into an image.
+///
+/// @param backgroundColor The background color for the image
+/// @param text1 First text string to render
+/// @param textColor1 Color of first text string
+/// @param text2 Second text string to render (optional)
+/// @param textColor2 Color of second text string (optional)
+/// @param text3 Third text string to render (optional)
+/// @param textColor3 Color of third text string (optional)
+/// @param fontFamily Font family for the text
+/// @param fontSize Font size for the text
+/// @return A future that completes with the generated ui.Image
 Future<ui.Image> createColorImageUsingTextPainter({
   required Color backgroundColor,
   // text 1
@@ -161,6 +192,30 @@ Future<ui.Image> createColorImageUsingTextPainter({
   return image;
 }
 
+/// Draws text using TextPainter with specified parameters.
+///
+/// This helper function creates a TextPainter with the given parameters and
+/// layouts the text for painting on a canvas.
+///
+/// @param paint The paint object to use for drawing
+/// @param color The color of the text
+/// @param text The text to draw
+/// @param fontSize The font size to use
+/// @param fontFamily The font family to use
+/// @param width The maximum width for text layout
+/// @return A TextPainter configured with the specified parameters
+/// Draws text using a text painter.
+///
+/// This utility function draws text onto a canvas using Flutter's TextPainter,
+/// allowing for precise control over text rendering with custom fonts and colors.
+///
+/// @param paint The Paint object to use for drawing
+/// @param color The color of the text to draw
+/// @param text The text string to render
+/// @param fontSize The font size for the text
+/// @param fontFamily The font family for the text
+/// @param width The maximum width for the text
+/// @return A TextPainter object that was used to draw the text
 TextPainter myDrawText({
   required Paint paint,
   required Color color,
@@ -188,6 +243,20 @@ TextPainter myDrawText({
   return textPainter;
 }
 
+/// Converts an artifact matrix into a UI image.
+///
+/// This function takes an Artifact matrix and converts it into a ui.Image
+/// by mapping each cell's boolean value to a pixel (black for true, white for false).
+///
+/// @param matrix The artifact matrix to convert
+/// @return A future that completes with a ui.Image representation of the matrix
+/// Creates an image from an artifact matrix.
+///
+/// This function generates a ui.Image from an Artifact object's matrix representation,
+/// converting the matrix data into a visual image format.
+///
+/// @param matrix The Artifact matrix to convert to an image
+/// @return A future that completes with the generated ui.Image
 Future<ui.Image> imageFromMatrix(Artifact matrix) async {
   final int width = matrix.cols;
   final int height = matrix.rows;
@@ -227,6 +296,13 @@ Future<ui.Image> imageFromMatrix(Artifact matrix) async {
   return frameInfo.image;
 }
 
+/// Converts an IntRect to a Rect with double values.
+///
+/// This utility function converts an integer-based rectangle to a floating-point
+/// rectangle, which is needed for Flutter's UI rendering system.
+///
+/// @param intRect The integer rectangle to convert
+/// @return A Rect with double values corresponding to the input rectangle
 Rect intRectToRectDouble(IntRect intRect) {
   return Rect.fromLTWH(
     intRect.left.toDouble(),

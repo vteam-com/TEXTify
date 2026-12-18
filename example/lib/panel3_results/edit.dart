@@ -29,6 +29,9 @@ const int _buildTemplatesValue = 2;
 const int _buildTemplatesValue2 = 3;
 const int _toStringAsFixedFractionDigits = 2;
 
+/// Edit screen widget.
+///
+/// Allows users to edit character definitions and artifact information.
 class EditScreen extends StatefulWidget {
   const EditScreen({
     super.key,

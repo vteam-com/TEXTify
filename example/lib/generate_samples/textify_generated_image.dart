@@ -6,6 +6,9 @@ import 'package:textify_dashboard/background_ocr.dart';
 
 const double _cupertinoActivityIndicatorRadius = 20.0;
 
+/// Widget for textifying generated images.
+///
+/// Provides functionality to process and display generated images with text.
 class TextifyingImage extends StatefulWidget {
   const TextifyingImage({
     super.key,

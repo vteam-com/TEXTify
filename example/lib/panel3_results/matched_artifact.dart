@@ -6,6 +6,9 @@ const double _matchedArtifactWithValuesAlpha = 0.5;
 const double _borderRadiusCircularRadius = 4.0;
 const double _columnSpacing = 6;
 
+/// Widget for displaying matched artifacts.
+///
+/// Shows information about artifacts that match character definitions.
 class MatchedArtifact extends StatelessWidget {
   const MatchedArtifact({
     super.key,

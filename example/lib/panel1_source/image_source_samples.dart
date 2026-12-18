@@ -9,6 +9,9 @@ import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 
 const double _rowSpacing = 20;
 
+/// Widget for displaying image source samples.
+///
+/// Provides a way to select and view sample images for OCR testing.
 class ImageSourceSamples extends StatefulWidget {
   const ImageSourceSamples({
     super.key,
@@ -232,6 +235,9 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
   }
 }
 
+/// Data class for image information.
+///
+/// Holds information about a specific image including its path and expected text.
 class ImageData {
   ImageData(this.file, this.expected);
 

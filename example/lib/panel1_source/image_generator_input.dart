@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 const double _imageGeneratorInputFontSize = 40;
 
+/// Input widget for image generation.
+///
+/// Allows users to input parameters for generating images with text.
 class ImageGeneratorInput {
   ImageGeneratorInput({
     required this.defaultTextLine1,
@@ -72,6 +75,12 @@ class ImageGeneratorInput {
         lastUpdated.hashCode;
   }
 
+  /// Creates a clone of this widget.
+  ///
+  /// This method creates a new instance of ImageGeneratorInput with the same
+  /// properties as the current instance.
+  ///
+  /// @return A new ImageGeneratorInput widget with cloned properties
   ImageGeneratorInput clone() {
     return ImageGeneratorInput(
       defaultTextLine1: this.defaultTextLine1,

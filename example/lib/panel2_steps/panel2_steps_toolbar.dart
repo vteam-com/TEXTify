@@ -11,6 +11,9 @@ const double _sizedBoxWidth = 160;
 const int _sliderDivisions = 20;
 const int _toStringAsFixedFractionDigits = 2;
 
+/// Toolbar for panel steps.
+///
+/// Provides controls and options for configuring OCR processing steps.
 class Panel2Toolbar extends StatefulWidget {
   const Panel2Toolbar({
     super.key,
@@ -233,6 +236,11 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     return OutlinedButton(onPressed: onPressed, child: Text(label));
   }
 
+  /// Builds the dilate buttons.
+  ///
+  /// This method creates the UI elements for the dilate buttons used in the toolbar.
+  ///
+  /// @return A widget containing the dilate buttons
   Widget _buildDilateButtons() {
     return Row(
       spacing: _rowSpacing,

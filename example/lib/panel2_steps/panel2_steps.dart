@@ -22,6 +22,9 @@ const double _strokeWidthValue = 2.0;
 const int _iFactor = 2;
 const int _yValue = 2;
 
+/// Panel steps widget.
+///
+/// Displays the OCR processing steps and results in a structured way.
 class PanelSteps extends StatefulWidget {
   const PanelSteps({
     super.key,

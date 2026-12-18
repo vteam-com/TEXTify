@@ -12,6 +12,9 @@ const double _edgeInsetsOnlyLeft = 8.0;
 const double _edgeInsetsOnlyRight = 8.0;
 const double _textStyleFontSize = 20;
 
+/// Content widget for panel step.
+///
+/// Displays the content of a panel step with top, center and bottom widgets.
 class PanelStepContent extends StatelessWidget {
   const PanelStepContent({super.key, this.top, this.center, this.bottom})
     : left = null,

@@ -11,6 +11,9 @@ export 'package:textify_dashboard/panel1_source/panel1_content.dart';
 const int _buildContentValue = 2;
 const int _indexLimit = 2;
 
+/// Panel step 1 source widget.
+///
+/// Allows users to select the source of images for OCR processing (Generate, Samples, Clipboard).
 class PanelStep1Source extends StatefulWidget {
   const PanelStep1Source({
     super.key,
@@ -40,6 +43,9 @@ String sourceTitle() {
   return 'Source - "${tabSourceViews[lastestSourceViewIndex]}"';
 }
 
+/// State class for panel step 1 source.
+///
+/// Manages the state of the panel step 1 source widget including tab selection and image handling.
 class PanelStep1SourceState extends State<PanelStep1Source>
     with SingleTickerProviderStateMixin {
   List<String> _expectedText = [];

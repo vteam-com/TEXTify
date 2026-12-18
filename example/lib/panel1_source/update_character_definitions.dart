@@ -16,6 +16,9 @@ import 'package:textify_dashboard/widgets/gap.dart';
 import 'processed_character.dart';
 part 'update_character_definitions.character_generation_body.dart';
 
+/// Screen for character generation.
+///
+/// Allows users to generate and update character definitions for OCR processing.
 class CharacterGenerationScreen extends StatelessWidget {
   const CharacterGenerationScreen({
     super.key,

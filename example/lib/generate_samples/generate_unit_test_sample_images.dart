@@ -14,6 +14,8 @@ import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
+import 'processed_character.dart';
+
 const int _initialNumberOfImageToGenerate = 10;
 const double _edgeInsetsAllValue = 8;
 const double _borderRadiusCircularRadius = 16;
@@ -38,18 +40,10 @@ class GenerateImagesForUnitTestsScreen extends StatefulWidget {
   final Textify textify;
 
   @override
-  ContentState createState() => ContentState();
+  State<GenerateImagesForUnitTestsScreen> createState() => _ContentState();
 }
 
-class ProcessedCharacter {
-  ProcessedCharacter(this.character);
-  String character = '';
-  List<Artifact> artifacts = [];
-  List<String> description = [];
-  List<String> problems = [];
-}
-
-class ContentState extends State<GenerateImagesForUnitTestsScreen> {
+class _ContentState extends State<GenerateImagesForUnitTestsScreen> {
   bool _cancel = false;
   final bool _completed = false;
   String displayDetailsForCharacter = '';

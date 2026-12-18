@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:textify_dashboard/panel1_source/debounce.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';
-import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 
 const double _rowSpacing = 20;
 

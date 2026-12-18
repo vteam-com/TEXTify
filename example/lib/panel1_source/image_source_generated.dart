@@ -10,7 +10,7 @@ import 'package:textify_dashboard/panel1_source/debounce.dart';
 import 'package:textify_dashboard/panel1_source/image_generator_input.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';
 import 'package:textify_dashboard/panel1_source/update_character_definitions.dart';
-import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 
 const int _durationMilliseconds = 700;
 const int _imageSourceGeneratedStateDurationMilliseconds = 400;

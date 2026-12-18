@@ -12,6 +12,7 @@ import 'package:textify_dashboard/panel1_source/debounce.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';
 import 'package:textify_dashboard/panel2_steps/display_bands_and_artifacts.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps_toolbar.dart';
+import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
 const int _durationMilliseconds = 1000;

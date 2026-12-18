@@ -7,7 +7,8 @@ import 'dart:math';
 
 import 'package:textify/char_utils.dart';
 import 'package:textify/models/english_words.dart';
-import 'package:textify/post_process_helpers.dart' show hasCodeLikeToken, shouldPreserveLongLowercaseProse;
+import 'package:textify/post_process_helpers.dart'
+    show hasCodeLikeToken, shouldPreserveLongLowercaseProse;
 
 const int _minSubstitutionPairsRequired = 2;
 

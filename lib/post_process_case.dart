@@ -744,6 +744,7 @@ String _normalizeCompoundCodeSeparators(String token) {
 
 /// Repairs structured field labels using strict OCR-safe near-miss matching.
 ///
+// ignore: fcheck_spelling
 /// Labels like `Oate:` are often a single OCR confusion away from common field
 /// words such as `Date:`. Only same-length, distance-1 dictionary matches that
 /// differ by a known OCR confusion pair are accepted.

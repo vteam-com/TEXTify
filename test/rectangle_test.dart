@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'package:flutter_test/flutter_test.dart';
 import 'package:textify/models/int_rect.dart';
 

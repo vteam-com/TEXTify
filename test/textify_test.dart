@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -99,7 +100,7 @@ void main() async {
 
     // No englosure;
     for (final String char in charactersWithNoEnclosures) {
-      final String reason = 'Characer > "$char"';
+      final String reason = 'Character > "$char"';
       final CharacterDefinition? definition = Textify.characterDefinitions
           .getDefinition(char);
 

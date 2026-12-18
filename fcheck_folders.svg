@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="727.0" height="1408.0" viewBox="0 0 727.0 1408.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<svg width="730.0" height="1408.0" viewBox="0 0 730.0 1408.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
 <defs>
   <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
@@ -558,24 +558,28 @@
   <title>textify.dart ▶ image_helpers.dart</title>
 </g>
 <g>
-  <path d="M 395.0 190.0 H 537.0 Q 543.0 190.0 543.0 196.0 V 941.0 Q 543.0 947.0 537.0 947.0 H 391.0" class="edgeVertical"/>
+  <path d="M 395.0 190.0 H 537.0 Q 543.0 190.0 543.0 196.0 V 909.0 Q 543.0 915.0 537.0 915.0 H 391.0" class="edgeVertical"/>
+  <title>textify.dart ▶ textify_refinement_helpers.dart</title>
+</g>
+<g>
+  <path d="M 395.0 190.0 H 540.0 Q 546.0 190.0 546.0 196.0 V 941.0 Q 546.0 947.0 540.0 947.0 H 391.0" class="edgeVertical"/>
   <title>textify.dart ▶ char_utils.dart</title>
 </g>
 <g>
-  <path d="M 395.0 190.0 H 540.0 Q 546.0 190.0 546.0 196.0 V 973.0 Q 546.0 979.0 540.0 979.0 H 391.0" class="edgeVertical"/>
+  <path d="M 395.0 190.0 H 543.0 Q 549.0 190.0 549.0 196.0 V 973.0 Q 549.0 979.0 543.0 979.0 H 391.0" class="edgeVertical"/>
   <title>textify.dart ▶ constants.dart</title>
 </g>
 <g>
-  <path d="M 395.0 190.0 H 543.0 Q 549.0 190.0 549.0 196.0 V 1159.0 Q 549.0 1165.0 543.0 1165.0 H 391.0" class="edgeVertical"/>
+  <path d="M 395.0 190.0 H 546.0 Q 552.0 190.0 552.0 196.0 V 1159.0 Q 552.0 1165.0 546.0 1165.0 H 391.0" class="edgeVertical"/>
   <title>textify.dart ▶ models/score_match.dart</title>
 </g>
 <g>
-  <path d="M 395.0 190.0 H 546.0 Q 552.0 190.0 552.0 196.0 V 1191.0 Q 552.0 1197.0 546.0 1197.0 H 391.0" class="edgeVertical"/>
+  <path d="M 395.0 190.0 H 549.0 Q 555.0 190.0 555.0 196.0 V 1191.0 Q 555.0 1197.0 549.0 1197.0 H 391.0" class="edgeVertical"/>
   <title>textify.dart ▶ models/textify_config.dart</title>
 </g>
 <g class="badge outgoingBadge">
   <path d="M 403.0,190.0 L 387.0,182.4 Q 384.0,182.4 384.0,185.4 L 384.0,194.6 Q 384.0,197.6 387.0,197.6 Z" fill="#10b981"/>
-  <text x="389.72" y="191.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">14</text><title>1. artifact_analysis.dart
+  <text x="389.72" y="191.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">15</text><title>1. artifact_analysis.dart
 2. artifact_grid_transform.dart
 3. artifact_morphology.dart
 4. artifact_projection.dart
@@ -588,7 +592,8 @@
 11. image_helpers.dart
 12. models/score_match.dart
 13. models/textify_config.dart
-14. textify_post_process.dart</title></g><text x="269.0" y="184.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">textify.dart</text>
+14. textify_post_process.dart
+15. textify_refinement_helpers.dart</title></g><text x="269.0" y="184.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">textify.dart</text>
 <g class="badge incomingBadge">
   <path d="M 385.0,211.0 L 397.0,204.0 Q 400.0,204.0 400.0,207.0 L 400.0,215.0 Q 400.0,218.0 397.0,218.0 Z" fill="#3b82f6"/>
   <text x="395.32" y="212.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. textify.dart</title></g><g class="badge outgoingBadge">
@@ -758,7 +763,9 @@
 10. textify.dart</title></g><g class="badge outgoingBadge">
   <path d="M 401.0,894.0 L 389.0,887.0 Q 386.0,887.0 386.0,890.0 L 386.0,898.0 Q 386.0,901.0 389.0,901.0 Z" fill="#10b981"/>
   <text x="390.68" y="895.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. models/int_rect.dart</title></g><text x="269.0" y="888.0" text-anchor="middle" dominant-baseline="middle" class="textNormal">image_helpers.dart</text>
-<text x="269.0" y="920.0" text-anchor="middle" dominant-baseline="middle" class="textSmall">textify_refinement_helpers.dart</text>
+<g class="badge incomingBadge">
+  <path d="M 385.0,915.0 L 397.0,908.0 Q 400.0,908.0 400.0,911.0 L 400.0,919.0 Q 400.0,922.0 397.0,922.0 Z" fill="#3b82f6"/>
+  <text x="395.32" y="916.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. textify.dart</title></g><text x="269.0" y="920.0" text-anchor="middle" dominant-baseline="middle" class="textSmall">textify_refinement_helpers.dart</text>
 <g class="badge incomingBadge">
   <path d="M 385.0,947.0 L 397.0,940.0 Q 400.0,940.0 400.0,943.0 L 400.0,951.0 Q 400.0,954.0 397.0,954.0 Z" fill="#3b82f6"/>
   <text x="395.32" y="948.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. artifact_serialize.dart

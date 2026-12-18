@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'package:flutter_test/flutter_test.dart';
 import 'package:textify/char_utils.dart';
 import 'package:textify/correction.dart';
@@ -120,7 +121,7 @@ void main() {
     });
 
     test('levenshteinDistance calculates edit distance', () {
-      expect(levenshteinDistance('apple', 'oragne'), 5);
+      expect(levenshteinDistance('apple', 'orange'), 5);
       expect(levenshteinDistance('apple', 'annas'), 4);
       expect(levenshteinDistance('', 'abc'), 3);
       expect(levenshteinDistance('abc', ''), 3);

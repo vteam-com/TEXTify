@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';

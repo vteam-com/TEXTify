@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'dart:io' show Platform, stderr;
 import 'dart:math';
 import 'dart:ui' as ui;

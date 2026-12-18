@@ -26,7 +26,7 @@ mkdir -p "$FCHECK_CACHE"
 
 # Install the pinned version into the isolated cache, then run it.
 # Note: `dart pub cache exec` doesn't exist on all Dart SDK versions; `pub global run` does.
-PUB_CACHE="$FCHECK_CACHE" dart pub global activate fcheck 1.1.3 > /dev/null
+PUB_CACHE="$FCHECK_CACHE" dart pub global activate fcheck 1.6.9 > /dev/null
 
 PUB_CACHE="$FCHECK_CACHE" dart pub global run fcheck --svg --fix --list full
 

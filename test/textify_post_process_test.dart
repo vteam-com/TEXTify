@@ -1,3 +1,4 @@
+// ignore: fcheck_spelling
 import 'package:flutter_test/flutter_test.dart';
 import 'package:textify/correction.dart';
 import 'package:textify/textify_post_process.dart';

@@ -1,0 +1,829 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200.0" height="2342.0" viewBox="0 0 1200.0 2342.0" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<defs>
+  <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+    <feOffset dx="0" dy="0" result="offsetblur"/>
+    <feFlood flood-color="white" flood-opacity="1"/>
+    <feComposite in2="offsetblur" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="hierarchicalShadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+    <feOffset dx="2" dy="2" result="offsetblur"/>
+    <feFlood flood-color="rgba(0,0,0,0.1)" flood-opacity="0.8"/>
+    <feComposite in2="offsetblur" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="outlineWhite">
+    <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="2"/>
+    <feFlood flood-color="white" flood-opacity="0.5" result="WHITE"/>
+    <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE"/>
+    <feMerge>
+      <feMergeNode in="OUTLINE"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <linearGradient id="horizontalGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="horizontalGradientFlat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="verticalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="warningNodeGradient" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%" stop-color="#fff6e8" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#f2a23a" stop-opacity="0.45"/>
+  </linearGradient>
+  <linearGradient id="errorNodeGradient" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%" stop-color="#fdeeed" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#e05545" stop-opacity="0.5"/>
+  </linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<defs>
+  <filter id="whiteShadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+    <feOffset dx="0" dy="0" result="offsetblur"/>
+    <feFlood flood-color="white" flood-opacity="1"/>
+    <feComposite in2="offsetblur" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="hierarchicalShadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+    <feOffset dx="2" dy="2" result="offsetblur"/>
+    <feFlood flood-color="rgba(0,0,0,0.1)" flood-opacity="0.8"/>
+    <feComposite in2="offsetblur" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="outlineWhite">
+    <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="2"/>
+    <feFlood flood-color="white" flood-opacity="0.5" result="WHITE"/>
+    <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE"/>
+    <feMerge>
+      <feMergeNode in="OUTLINE"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <linearGradient id="horizontalGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="horizontalGradientFlat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="verticalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#28a745"/>
+    <stop offset="100%" stop-color="#007bff"/>
+  </linearGradient>
+  <linearGradient id="warningNodeGradient" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%" stop-color="#fff6e8" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#f2a23a" stop-opacity="0.45"/>
+  </linearGradient>
+  <linearGradient id="errorNodeGradient" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%" stop-color="#fdeeed" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#e05545" stop-opacity="0.5"/>
+  </linearGradient>
+</defs>
+<style>  
+  .layerBackground { 
+    fill: rgba(52, 58, 64, 0.08);     
+  }
+
+  .layerBackground:hover { 
+    fill: PaleGoldenRod ;
+    transition: all 0.1s ease-in-out; 
+  }
+
+  .layerBackgroundVirtualFolder { 
+    fill: rgba(52, 58, 64, 0.05); 
+    stroke: gray; 
+    stroke-width: 1; 
+    stroke-dasharray: 4,4; 
+  }
+
+  .layerBackgroundVirtualFolder:hover { 
+    fill: PaleGoldenRod ;
+    stroke: gray; 
+    stroke-width: 0; 
+    stroke-dasharray: 4,4;
+    transition: all 0.1s ease-in-out; 
+  }
+  
+  .layerTitle,
+  .layerTitleSmall { 
+    fill: black; 
+    font-weight: bold; 
+    text-anchor: middle; 
+    filter: url(#outlineWhite); 
+  }
+
+  .layerTitle { 
+    font-size: 16px; 
+  }
+
+  .layerTitleSmall { 
+    font-size: 12px; 
+  }
+  
+  /* File node styles */
+  .fileNode { 
+    fill: white; 
+    stroke: gray; 
+    stroke-width: 0.5; 
+    rx: 6; 
+    ry: 6;    
+  }
+  
+  .fileNode:hover {     
+    fill: PaleGoldenRod;
+    transition: all 0.1s ease-in-out; 
+  }
+
+  .fileNodeWarning,
+  .layerBackgroundWarning,
+  .layerBackgroundVirtualFolderWarning {
+    fill: url(#warningNodeGradient);
+    fill-opacity: 0.68;
+  }
+
+  .fileNodeError,
+  .layerBackgroundError,
+  .layerBackgroundVirtualFolderError {
+    fill: url(#errorNodeGradient);
+    fill-opacity: 0.72;
+  }
+
+  .textNormal,
+  .textSmall { 
+    fill: #212529; 
+    font-weight: 900; 
+    text-anchor: middle; 
+    dominant-baseline: middle; 
+    filter: url(#outlineWhite); 
+  }
+
+  .textNormal { 
+    font-size: 14px; 
+  }
+
+  .textSmall { 
+    font-size: 12px; 
+  }
+
+  /* Unified edge styles */
+  .edge { 
+    fill: none; 
+    stroke: url(#horizontalGradient); 
+    stroke-width: 1; 
+    opacity: 0.5;
+    cursor: pointer;
+    transition: all 0.1s ease-in-out; 
+  }
+
+
+  .edge:hover { 
+    stroke: url(#horizontalGradient); 
+    stroke-width: 3; 
+    opacity: 1.0; 
+  }
+
+  .edgeFlat {
+    stroke: url(#horizontalGradient);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.95;
+  }
+
+  .edgeFlat:hover {
+    stroke: url(#horizontalGradient);
+    stroke-width: 3;
+    opacity: 1.0;
+  }
+  
+  .edgeVertical { 
+    fill: none; 
+    stroke: url(#verticalGradient); 
+    stroke-width: 1; 
+    opacity: 0.5; 
+    cursor: pointer;
+    transition: all 0.1s ease-in-out; 
+  }
+  
+  .edgeVertical:hover { 
+    stroke: url(#verticalGradient); 
+    stroke-width: 3; 
+    opacity: 1.0; 
+  }
+  
+  /* Special edge styles */
+  .cycleEdge { 
+    fill: none; 
+    stroke: red; 
+    stroke-width: 5; 
+    opacity: 0.9; 
+    cursor: pointer;
+  }
+  
+  .warningEdge { 
+    fill: none; 
+    stroke: orange; 
+    stroke-width: 3; 
+    opacity: 0.9; 
+    cursor: pointer;
+    transition: all 0.1s ease-in-out; 
+  }
+  
+  .warningEdge:hover { 
+    fill: none; 
+    stroke: orange; 
+    stroke-width: 5; 
+    opacity: 1.0; 
+  }
+  
+  /* Unified badge styles with pointer cursor */
+  .badge { 
+    font-size: 10px; 
+    font-weight: bold; 
+    fill: white; 
+    text-anchor: middle; 
+    dominant-baseline: middle; 
+    cursor: pointer; 
+    transition: all 0.1s ease-in-out; 
+  }
+  
+  .badge:hover { 
+    opacity: 0.8; 
+  }
+  
+  /* Special styles */
+  .folderTitleLayer { 
+    pointer-events: none; 
+    isolation: isolate; 
+  }
+</style>
+<style>
+  .packageLabelTitle {
+    fill: #0f172a;
+    font-size: 22.0px;
+    font-weight: 700;
+  }
+
+  .packageLabelSection {
+    fill: #1e293b;
+    font-size: 15.0px;
+    font-weight: 700;
+  }
+
+  .packageLabelDerivedSection {
+    fill: #475569;
+    font-size: 13.0px;
+    font-weight: 700;
+  }
+
+  .packageLabelCaption {
+    filter: url(#outlineWhite);
+    font-weight: 900;
+  }
+
+  .packageLabelNodeName {
+    fill: #0f172a;
+    font-size: 13.0px;
+  }
+
+  .packageLabelNodeVersion {
+    fill: #334155;
+    font-size: 10.0px;
+  }
+
+  .packageLabelDerivedName {
+    fill: #0f172a;
+    font-size: 12.0px;
+  }
+
+  .packageLabelDerivedVersion {
+    fill: #334155;
+    font-size: 12.0px;
+  }
+
+  .packageLabelMetadata {
+    fill: #000000;
+    font-size: 7.0px;
+    font-weight: 600;
+  }
+
+  .packageMetadataPillShape {
+    fill: #ffffff;
+    stroke: #000000;
+    stroke-width: 0.8;
+  }
+
+  .packageLabelPlatformBadge {
+    fill: #ffffff;
+    font-size: 7.0px;
+    font-weight: 700;
+  }
+
+  .packageLabelWarning {
+    filter: url(#outlineWhite);
+    font-weight: 900;
+  }
+</style>
+<text x="600.0" y="28.0" class="packageLabelTitle" text-anchor="middle">textify v0.5.4</text>
+<g class="packageMetadataPill"><title>Dart &gt;=3.10.0 &lt;4.0.0</title><rect x="511.2" y="36.0" width="94.0" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="558.2" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart &gt;=3.10.0 &lt;4.0.0</text></g>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.38.5</title><rect x="611.2" y="36.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="650.0" y="41" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.38.5</text></g>
+<text x="280.0" y="70.0" class="packageLabelSection">dependencies (1 item)</text>
+<line x1="280.0" y1="76.0" x2="480.0" y2="76.0" stroke="#1d4ed8" stroke-width="2.0" opacity="0.9"/>
+<text x="720.0" y="70.0" class="packageLabelSection">dev_dependencies (3 items)</text>
+<line x1="720.0" y1="76.0" x2="920.0" y2="76.0" stroke="#166534" stroke-width="2.0" opacity="0.9"/>
+<text x="600.0" y="420.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 1) (19 items)</text>
+<line x1="40.0" y1="426.0" x2="1160.0" y2="426.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
+<text x="600.0" y="1710.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 2) (7 items)</text>
+<line x1="40.0" y1="1716.0" x2="1160.0" y2="1716.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
+<text x="600.0" y="2232.0" class="packageLabelDerivedSection" text-anchor="middle">Derived packages (Depth 3) (1 item)</text>
+<line x1="40.0" y1="2238.0" x2="1160.0" y2="2238.0" stroke="#64748b" stroke-width="1" opacity="0.35"/>
+<g>
+  <path d="M 280.0 142.0 H 268.0 Q 262.0 142.0 262.0 148.0 V 458.0 Q 262.0 464.0 268.0 464.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> characters v1.4.1</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 265.0 Q 259.0 142.0 259.0 148.0 V 586.0 Q 259.0 592.0 265.0 592.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> collection v1.19.1</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 262.0 Q 256.0 142.0 256.0 148.0 V 1034.0 Q 256.0 1040.0 262.0 1040.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> listen v1.0.1</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 259.0 Q 253.0 142.0 253.0 148.0 V 1162.0 Q 253.0 1168.0 259.0 1168.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> material_color_utilities v0.13.0</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 256.0 Q 250.0 142.0 250.0 148.0 V 1226.0 Q 250.0 1232.0 256.0 1232.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> meta v1.19.0</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 253.0 Q 247.0 142.0 247.0 148.0 V 1354.0 Q 247.0 1360.0 253.0 1360.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> sky_engine v0.0.0</title>
+</g>
+<g>
+  <path d="M 280.0 142.0 H 250.0 Q 244.0 142.0 244.0 148.0 V 1610.0 Q 244.0 1616.0 250.0 1616.0 H 460.0" class="edgeVertical"/>
+  <title>flutter -> vector_math v2.4.4</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 932.0 Q 938.0 318.0 938.0 324.0 V 586.0 Q 938.0 592.0 932.0 592.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> collection v1.19.1</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 935.0 Q 941.0 230.0 941.0 236.0 V 522.0 Q 941.0 528.0 935.0 528.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> clock v1.1.3</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 938.0 Q 944.0 318.0 944.0 324.0 V 650.0 Q 944.0 656.0 938.0 656.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> cupertino_ui v1.1.8</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 941.0 Q 947.0 230.0 947.0 236.0 V 586.0 Q 947.0 592.0 941.0 592.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> collection v1.19.1</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 944.0 Q 950.0 318.0 950.0 324.0 V 778.0 Q 950.0 784.0 944.0 784.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> flutter_localizations v0.0.0</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 947.0 Q 953.0 230.0 953.0 236.0 V 714.0 Q 953.0 720.0 947.0 720.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> fake_async v1.3.3</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 950.0 Q 956.0 318.0 956.0 324.0 V 842.0 Q 956.0 848.0 950.0 848.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> intl v0.20.3</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 953.0 Q 959.0 230.0 959.0 236.0 V 901.0 Q 959.0 907.0 953.0 907.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> leak_tracker_flutter_testing v3.0.10</title>
+</g>
+<g>
+  <path d="M 920.0 142.0 H 956.0 Q 962.0 142.0 962.0 148.0 V 970.0 Q 962.0 976.0 956.0 976.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_lints -> lints v6.1.0</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 959.0 Q 965.0 318.0 965.0 324.0 V 1162.0 Q 965.0 1168.0 959.0 1168.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> material_color_utilities v0.13.0</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 962.0 Q 968.0 230.0 968.0 236.0 V 1093.0 Q 968.0 1099.0 962.0 1099.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> matcher v0.12.20</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 965.0 Q 971.0 230.0 971.0 236.0 V 1226.0 Q 971.0 1232.0 965.0 1232.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> meta v1.19.0</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 968.0 Q 974.0 230.0 974.0 236.0 V 1290.0 Q 974.0 1296.0 968.0 1296.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> path v1.9.1</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 971.0 Q 977.0 230.0 977.0 236.0 V 1418.0 Q 977.0 1424.0 971.0 1424.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> stack_trace v1.12.2</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 974.0 Q 980.0 230.0 980.0 236.0 V 1477.0 Q 980.0 1483.0 974.0 1483.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> stream_channel v2.1.4</title>
+</g>
+<g>
+  <path d="M 920.0 318.0 H 977.0 Q 983.0 318.0 983.0 324.0 V 1610.0 Q 983.0 1616.0 977.0 1616.0 H 740.0" class="edgeVertical"/>
+  <title>material_ui -> vector_math v2.4.4</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 980.0 Q 986.0 230.0 986.0 236.0 V 1541.0 Q 986.0 1547.0 980.0 1547.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> test_api v0.7.14</title>
+</g>
+<g>
+  <path d="M 920.0 230.0 H 983.0 Q 989.0 230.0 989.0 236.0 V 1610.0 Q 989.0 1616.0 983.0 1616.0 H 740.0" class="edgeVertical"/>
+  <title>flutter_test -> vector_math v2.4.4</title>
+</g>
+<g>
+  <path d="M 740.0 1558.0 H 752.0 Q 758.0 1558.0 758.0 1564.0 V 1748.0 Q 758.0 1754.0 752.0 1754.0 H 460.0" class="edgeVertical"/>
+  <title>test_api -> async v2.13.1</title>
+</g>
+<g>
+  <path d="M 740.0 1494.0 H 755.0 Q 761.0 1494.0 761.0 1500.0 V 1748.0 Q 761.0 1754.0 755.0 1754.0 H 460.0" class="edgeVertical"/>
+  <title>stream_channel -> async v2.13.1</title>
+</g>
+<g>
+  <path d="M 740.0 1558.0 H 758.0 Q 764.0 1558.0 764.0 1564.0 V 1812.0 Q 764.0 1818.0 758.0 1818.0 H 460.0" class="edgeVertical"/>
+  <title>test_api -> boolean_selector v2.1.2</title>
+</g>
+<g>
+  <path d="M 740.0 1558.0 H 761.0 Q 767.0 1558.0 767.0 1564.0 V 2004.0 Q 767.0 2010.0 761.0 2010.0 H 460.0" class="edgeVertical"/>
+  <title>test_api -> source_span v1.10.2</title>
+</g>
+<g>
+  <path d="M 740.0 1558.0 H 764.0 Q 770.0 1558.0 770.0 1564.0 V 2068.0 Q 770.0 2074.0 764.0 2074.0 H 460.0" class="edgeVertical"/>
+  <title>test_api -> string_scanner v1.4.1</title>
+</g>
+<g>
+  <path d="M 740.0 1558.0 H 767.0 Q 773.0 1558.0 773.0 1564.0 V 2132.0 Q 773.0 2138.0 767.0 2138.0 H 460.0" class="edgeVertical"/>
+  <title>test_api -> term_glyph v1.2.2</title>
+</g>
+<g>
+  <path d="M 740.0 1110.0 H 770.0 Q 776.0 1110.0 776.0 1116.0 V 1748.0 Q 776.0 1754.0 770.0 1754.0 H 460.0" class="edgeVertical"/>
+  <title>matcher -> async v2.13.1</title>
+</g>
+<g>
+  <path d="M 740.0 918.0 H 773.0 Q 779.0 918.0 779.0 924.0 V 1876.0 Q 779.0 1882.0 773.0 1882.0 H 460.0" class="edgeVertical"/>
+  <title>leak_tracker_flutter_testing -> leak_tracker v11.0.2</title>
+</g>
+<g>
+  <path d="M 740.0 918.0 H 776.0 Q 782.0 918.0 782.0 924.0 V 1940.0 Q 782.0 1946.0 776.0 1946.0 H 460.0" class="edgeVertical"/>
+  <title>leak_tracker_flutter_testing -> leak_tracker_testing v3.0.2</title>
+</g>
+<g>
+  <path d="M 740.0 1110.0 H 779.0 Q 785.0 1110.0 785.0 1116.0 V 2132.0 Q 785.0 2138.0 779.0 2138.0 H 460.0" class="edgeVertical"/>
+  <title>matcher -> term_glyph v1.2.2</title>
+</g>
+<g>
+  <path d="M 740.0 1888.0 H 752.0 Q 758.0 1888.0 758.0 1894.0 V 2270.0 Q 758.0 2276.0 752.0 2276.0 H 460.0" class="edgeVertical"/>
+  <title>leak_tracker -> vm_service v15.4.0</title>
+</g>
+<g class="packageNode">
+<rect x="280.0" y="108.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+<g class="packageMetadataPill"><title>Dart ^3.13.0-0</title><rect x="345.3" y="163.0" width="69.39999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="380.0" y="168" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.13.0-0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.13.0-0</title><rect x="366.0" y="147.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="380.0" y="153.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="380.0" y="128.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">flutter</text>
+<text x="380.0" y="141.0" class="packageLabelNodeVersion" text-anchor="middle">v0.0.0</text>
+</g>
+<g class="badge outgoingBadge">
+  <path d="M 274.0,142.0 L 286.0,135.0 Q 289.0,135.0 289.0,138.0 L 289.0,146.0 Q 289.0,149.0 286.0,149.0 Z" fill="#10b981"/>
+  <text x="284.32" y="143.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">7</text><title>1. characters
+2. collection
+3. listen
+4. material_color_utilities
+5. meta
+6. sky_engine
+7. vector_math</title></g><g class="packageNode">
+<rect x="720.0" y="108.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dcfce7" stroke="#166534" stroke-width="1"/>
+<g class="packageMetadataPill"><title>Dart ^3.8.0</title><rect x="791.45" y="163.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="820.0" y="168" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.8.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.8.0</title><rect x="806.0" y="147.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="820.0" y="153.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="820.0" y="128.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">flutter_lints</text>
+<text x="820.0" y="141.0" class="packageLabelNodeVersion" text-anchor="middle">v6.0.0</text>
+</g>
+<g class="badge outgoingBadge">
+  <path d="M 926.0,142.0 L 914.0,135.0 Q 911.0,135.0 911.0,138.0 L 911.0,146.0 Q 911.0,149.0 914.0,149.0 Z" fill="#10b981"/>
+  <text x="915.68" y="143.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. lints</title></g><g class="packageNode">
+<rect x="720.0" y="196.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dcfce7" stroke="#166534" stroke-width="1"/>
+<text x="820.0" y="216.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">flutter_test</text>
+<text x="820.0" y="229.0" class="packageLabelNodeVersion" text-anchor="middle">v0.0.0</text>
+</g>
+<g class="badge outgoingBadge">
+  <path d="M 928.0,230.0 L 912.0,222.4 Q 909.0,222.4 909.0,225.4 L 909.0,234.6 Q 909.0,237.6 912.0,237.6 Z" fill="#10b981"/>
+  <text x="914.72" y="231.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold" textLength="10.120000000000001" lengthAdjust="spacingAndGlyphs">11</text><title>1. clock
+2. collection
+3. fake_async
+4. leak_tracker_flutter_testing
+5. matcher
+6. meta
+7. path
+8. stack_trace
+9. stream_channel
+10. test_api
+11. vector_math</title></g><g class="packageNode">
+<rect x="720.0" y="284.0" width="200.0" height="68.0" rx="8.0" ry="8.0" fill="#dcfce7" stroke="#166534" stroke-width="1"/>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="781.2" y="339.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="820.0" y="344" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
+<text x="820.0" y="304.0" class="packageLabelNodeName packageLabelCaption" text-anchor="middle">material_ui</text>
+<text x="820.0" y="317.0" class="packageLabelNodeVersion" text-anchor="middle">v1.14.0</text>
+</g>
+<g class="badge outgoingBadge">
+  <path d="M 926.0,318.0 L 914.0,311.0 Q 911.0,311.0 911.0,314.0 L 911.0,322.0 Q 911.0,325.0 914.0,325.0 Z" fill="#10b981"/>
+  <text x="915.68" y="319.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">6</text><title>1. collection
+2. cupertino_ui
+3. flutter_localizations
+4. intl
+5. material_color_utilities
+6. vector_math</title></g><g class="packageNode">
+<rect x="460.0" y="438.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="477.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="482" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="461.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="467.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="456.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">characters</text>
+<text x="732.0" y="456.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,464.0 L 454.0,457.0 Q 451.0,457.0 451.0,460.0 L 451.0,468.0 Q 451.0,471.0 454.0,471.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="465.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="packageNode">
+<rect x="460.0" y="502.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="541.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="546" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="525.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="531.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="520.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">clock</text>
+<text x="732.0" y="520.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.3</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,528.0 L 746.0,521.0 Q 749.0,521.0 749.0,524.0 L 749.0,532.0 Q 749.0,535.0 746.0,535.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="529.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="packageNode">
+<rect x="460.0" y="566.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="605.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="610" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="589.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="595.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="584.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">collection</text>
+<text x="732.0" y="584.0" class="packageLabelDerivedVersion" text-anchor="end">^1.19.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,592.0 L 454.0,585.0 Q 451.0,585.0 451.0,588.0 L 451.0,596.0 Q 451.0,599.0 454.0,599.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="593.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="badge incomingBadge">
+  <path d="M 734.0,592.0 L 746.0,585.0 Q 749.0,585.0 749.0,588.0 L 749.0,596.0 Q 749.0,599.0 746.0,599.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="593.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. flutter_test
+2. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="630.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.47.0</title><rect x="561.2" y="669.0" width="77.6" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="674" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.47.0</text></g>
+<text x="468.0" y="648.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">cupertino_ui</text>
+<text x="732.0" y="648.0" class="packageLabelDerivedVersion" text-anchor="end">^1.1.8</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,656.0 L 746.0,649.0 Q 749.0,649.0 749.0,652.0 L 749.0,660.0 Q 749.0,663.0 746.0,663.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="657.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="694.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.3.0</title><rect x="571.45" y="733.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="738" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.3.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.3.0</title><rect x="586.0" y="717.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="723.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="712.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">fake_async</text>
+<text x="732.0" y="712.0" class="packageLabelDerivedVersion" text-anchor="end">^1.3.3</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,720.0 L 746.0,713.0 Q 749.0,713.0 749.0,716.0 L 749.0,724.0 Q 749.0,727.0 746.0,727.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="721.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="packageNode">
+<rect x="460.0" y="758.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="468.0" y="776.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">flutter_localizations</text>
+<text x="732.0" y="776.0" class="packageLabelDerivedVersion" text-anchor="end">^0.0.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,784.0 L 746.0,777.0 Q 749.0,777.0 749.0,780.0 L 749.0,788.0 Q 749.0,791.0 746.0,791.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="785.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="822.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.9.0</title><rect x="571.45" y="861.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="866" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.9.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.9.0</title><rect x="586.0" y="845.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="851.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="840.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">intl</text>
+<text x="732.0" y="840.0" class="packageLabelDerivedVersion" text-anchor="end">^0.20.3</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,848.0 L 746.0,841.0 Q 749.0,841.0 749.0,844.0 L 749.0,852.0 Q 749.0,855.0 746.0,855.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="849.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="886.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Flutter &gt;=3.18.0-18.0.pre.54</title><rect x="536.6" y="925.0" width="126.79999999999998" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="930" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Flutter &gt;=3.18.0-18.0.pre.54</text></g>
+<text x="468.0" y="904.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker_flutter_testing</text>
+<text x="732.0" y="904.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.10</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,907.0 L 746.0,900.0 Q 749.0,900.0 749.0,903.0 L 749.0,911.0 Q 749.0,914.0 746.0,914.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="908.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,918.0 L 734.0,911.0 Q 731.0,911.0 731.0,914.0 L 731.0,922.0 Q 731.0,925.0 734.0,925.0 Z" fill="#10b981"/>
+  <text x="735.68" y="919.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. leak_tracker
+2. leak_tracker_testing</title></g><g class="packageNode">
+<rect x="460.0" y="950.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.8.0</title><rect x="571.45" y="989.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="994" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.8.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.8.0</title><rect x="586.0" y="973.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="979.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="968.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">lints</text>
+<text x="732.0" y="968.0" class="packageLabelDerivedVersion" text-anchor="end">^6.1.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,976.0 L 746.0,969.0 Q 749.0,969.0 749.0,972.0 L 749.0,980.0 Q 749.0,983.0 746.0,983.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="977.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_lints</title></g><g class="packageNode">
+<rect x="460.0" y="1014.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="1053.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1058" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="1037.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1043.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1032.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">listen</text>
+<text x="732.0" y="1032.0" class="packageLabelDerivedVersion" text-anchor="end">^1.0.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,1040.0 L 454.0,1033.0 Q 451.0,1033.0 451.0,1036.0 L 451.0,1044.0 Q 451.0,1047.0 454.0,1047.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="1041.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="packageNode">
+<rect x="460.0" y="1078.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="1117.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1122" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="1101.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1107.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1096.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">matcher</text>
+<text x="732.0" y="1096.0" class="packageLabelDerivedVersion" text-anchor="end">^0.12.20</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1099.0 L 746.0,1092.0 Q 749.0,1092.0 749.0,1095.0 L 749.0,1103.0 Q 749.0,1106.0 746.0,1106.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1100.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,1110.0 L 734.0,1103.0 Q 731.0,1103.0 731.0,1106.0 L 731.0,1114.0 Q 731.0,1117.0 734.0,1117.0 Z" fill="#10b981"/>
+  <text x="735.68" y="1111.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. async
+2. term_glyph</title></g><g class="packageNode">
+<rect x="460.0" y="1142.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="1181.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1186" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="1165.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1171.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1160.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">material_color_utilities</text>
+<text x="732.0" y="1160.0" class="packageLabelDerivedVersion" text-anchor="end">^0.13.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,1168.0 L 454.0,1161.0 Q 451.0,1161.0 451.0,1164.0 L 451.0,1172.0 Q 451.0,1175.0 454.0,1175.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="1169.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="badge incomingBadge">
+  <path d="M 734.0,1168.0 L 746.0,1161.0 Q 749.0,1161.0 749.0,1164.0 L 749.0,1172.0 Q 749.0,1175.0 746.0,1175.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1169.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="1206.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="1245.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1250" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="1229.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1235.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1224.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">meta</text>
+<text x="732.0" y="1224.0" class="packageLabelDerivedVersion" text-anchor="end">^1.19.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,1232.0 L 454.0,1225.0 Q 451.0,1225.0 451.0,1228.0 L 451.0,1236.0 Q 451.0,1239.0 454.0,1239.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="1233.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="badge incomingBadge">
+  <path d="M 734.0,1232.0 L 746.0,1225.0 Q 749.0,1225.0 749.0,1228.0 L 749.0,1236.0 Q 749.0,1239.0 746.0,1239.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1233.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="packageNode">
+<rect x="460.0" y="1270.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="1309.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1314" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="1293.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1299.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1288.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">path</text>
+<text x="732.0" y="1288.0" class="packageLabelDerivedVersion" text-anchor="end">^1.9.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1296.0 L 746.0,1289.0 Q 749.0,1289.0 749.0,1292.0 L 749.0,1300.0 Q 749.0,1303.0 746.0,1303.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1297.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="packageNode">
+<rect x="460.0" y="1334.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.13.0-0</title><rect x="565.3" y="1373.0" width="69.39999999999999" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1378" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.13.0-0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.13.0-0</title><rect x="586.0" y="1357.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1363.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1352.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">sky_engine</text>
+<text x="732.0" y="1352.0" class="packageLabelDerivedVersion" text-anchor="end">^0.0.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,1360.0 L 454.0,1353.0 Q 451.0,1353.0 451.0,1356.0 L 451.0,1364.0 Q 451.0,1367.0 454.0,1367.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="1361.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="packageNode">
+<rect x="460.0" y="1398.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="1437.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1442" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="1421.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1427.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1416.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">stack_trace</text>
+<text x="732.0" y="1416.0" class="packageLabelDerivedVersion" text-anchor="end">^1.12.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1424.0 L 746.0,1417.0 Q 749.0,1417.0 749.0,1420.0 L 749.0,1428.0 Q 749.0,1431.0 746.0,1431.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1425.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="packageNode">
+<rect x="460.0" y="1462.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.3.0</title><rect x="571.45" y="1501.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1506" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.3.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.3.0</title><rect x="586.0" y="1485.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1491.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1480.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">stream_channel</text>
+<text x="732.0" y="1480.0" class="packageLabelDerivedVersion" text-anchor="end">^2.1.4</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1483.0 L 746.0,1476.0 Q 749.0,1476.0 749.0,1479.0 L 749.0,1487.0 Q 749.0,1490.0 746.0,1490.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1484.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,1494.0 L 734.0,1487.0 Q 731.0,1487.0 731.0,1490.0 L 731.0,1498.0 Q 731.0,1501.0 734.0,1501.0 Z" fill="#10b981"/>
+  <text x="735.68" y="1495.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. async</title></g><g class="packageNode">
+<rect x="460.0" y="1526.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.11.0</title><rect x="569.4" y="1565.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1570" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.11.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.11.0</title><rect x="586.0" y="1549.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1555.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1544.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">test_api</text>
+<text x="732.0" y="1544.0" class="packageLabelDerivedVersion" text-anchor="end">^0.7.14</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1547.0 L 746.0,1540.0 Q 749.0,1540.0 749.0,1543.0 L 749.0,1551.0 Q 749.0,1554.0 746.0,1554.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1548.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter_test</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,1558.0 L 734.0,1551.0 Q 731.0,1551.0 731.0,1554.0 L 731.0,1562.0 Q 731.0,1565.0 734.0,1565.0 Z" fill="#10b981"/>
+  <text x="735.68" y="1559.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">5</text><title>1. async
+2. boolean_selector
+3. source_span
+4. string_scanner
+5. term_glyph</title></g><g class="packageNode">
+<rect x="460.0" y="1590.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.10.0</title><rect x="569.4" y="1629.0" width="61.199999999999996" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1634" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.10.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.10.0</title><rect x="586.0" y="1613.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1619.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1608.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vector_math</text>
+<text x="732.0" y="1608.0" class="packageLabelDerivedVersion" text-anchor="end">^2.4.4</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 466.0,1616.0 L 454.0,1609.0 Q 451.0,1609.0 451.0,1612.0 L 451.0,1620.0 Q 451.0,1623.0 454.0,1623.0 Z" fill="#3b82f6"/>
+  <text x="455.68" y="1617.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. flutter</title></g><g class="badge incomingBadge">
+  <path d="M 734.0,1616.0 L 746.0,1609.0 Q 749.0,1609.0 749.0,1612.0 L 749.0,1620.0 Q 749.0,1623.0 746.0,1623.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1617.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. flutter_test
+2. material_ui</title></g><g class="packageNode">
+<rect x="460.0" y="1728.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.4.0</title><rect x="571.45" y="1767.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1772" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.4.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.4.0</title><rect x="586.0" y="1751.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1757.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1746.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">async</text>
+<text x="732.0" y="1746.0" class="packageLabelDerivedVersion" text-anchor="end">^2.13.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1754.0 L 746.0,1747.0 Q 749.0,1747.0 749.0,1750.0 L 749.0,1758.0 Q 749.0,1761.0 746.0,1761.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1755.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">3</text><title>1. matcher
+2. stream_channel
+3. test_api</title></g><g class="packageNode">
+<rect x="460.0" y="1792.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="1831.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1836" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="1815.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1821.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1810.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">boolean_selector</text>
+<text x="732.0" y="1810.0" class="packageLabelDerivedVersion" text-anchor="end">^2.1.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1818.0 L 746.0,1811.0 Q 749.0,1811.0 749.0,1814.0 L 749.0,1822.0 Q 749.0,1825.0 746.0,1825.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1819.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. test_api</title></g><g class="packageNode">
+<rect x="460.0" y="1856.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.2.0</title><rect x="571.45" y="1895.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1900" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.2.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.2.0</title><rect x="586.0" y="1879.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1885.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1874.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker</text>
+<text x="732.0" y="1874.0" class="packageLabelDerivedVersion" text-anchor="end">^11.0.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1877.0 L 746.0,1870.0 Q 749.0,1870.0 749.0,1873.0 L 749.0,1881.0 Q 749.0,1884.0 746.0,1884.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1878.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="badge outgoingBadge">
+  <path d="M 746.0,1888.0 L 734.0,1881.0 Q 731.0,1881.0 731.0,1884.0 L 731.0,1892.0 Q 731.0,1895.0 734.0,1895.0 Z" fill="#10b981"/>
+  <text x="735.68" y="1889.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. vm_service</title></g><g class="packageNode">
+<rect x="460.0" y="1920.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.2.0</title><rect x="571.45" y="1959.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="1964" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.2.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.2.0</title><rect x="586.0" y="1943.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="1949.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="1938.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">leak_tracker_testing</text>
+<text x="732.0" y="1938.0" class="packageLabelDerivedVersion" text-anchor="end">^3.0.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,1946.0 L 746.0,1939.0 Q 749.0,1939.0 749.0,1942.0 L 749.0,1950.0 Q 749.0,1953.0 746.0,1953.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="1947.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker_flutter_testing</title></g><g class="packageNode">
+<rect x="460.0" y="1984.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="2023.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="2028" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="2007.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="2013.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="2002.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">source_span</text>
+<text x="732.0" y="2002.0" class="packageLabelDerivedVersion" text-anchor="end">^1.10.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,2010.0 L 746.0,2003.0 Q 749.0,2003.0 749.0,2006.0 L 749.0,2014.0 Q 749.0,2017.0 746.0,2017.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="2011.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. test_api</title></g><g class="packageNode">
+<rect x="460.0" y="2048.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="2087.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="2092" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="2071.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="2077.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="2066.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">string_scanner</text>
+<text x="732.0" y="2066.0" class="packageLabelDerivedVersion" text-anchor="end">^1.4.1</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,2074.0 L 746.0,2067.0 Q 749.0,2067.0 749.0,2070.0 L 749.0,2078.0 Q 749.0,2081.0 746.0,2081.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="2075.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. test_api</title></g><g class="packageNode">
+<rect x="460.0" y="2112.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.1.0</title><rect x="571.45" y="2151.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="2156" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.1.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.1.0</title><rect x="586.0" y="2135.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="2141.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="2130.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">term_glyph</text>
+<text x="732.0" y="2130.0" class="packageLabelDerivedVersion" text-anchor="end">^1.2.2</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,2138.0 L 746.0,2131.0 Q 749.0,2131.0 749.0,2134.0 L 749.0,2142.0 Q 749.0,2145.0 746.0,2145.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="2139.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">2</text><title>1. matcher
+2. test_api</title></g><g class="packageNode">
+<rect x="460.0" y="2250.0" width="280.0" height="52.0" rx="8.0" ry="8.0" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+<g class="packageMetadataPill"><title>Dart ^3.5.0</title><rect x="571.45" y="2289.0" width="57.099999999999994" height="9.0" rx="4.5" ry="4.5" class="packageMetadataPillShape"/><text x="600.0" y="2294" class="packageLabelMetadata" text-anchor="middle" dominant-baseline="middle">Dart ^3.5.0</text></g>
+<g class="platformBadge platformBadge--dart"><title>Dart SDK ^3.5.0</title><rect x="586.0" y="2273.0" width="28.0" height="13.0" rx="6.5" ry="6.5" fill="#0175c2" stroke="#0369a1" stroke-width="0.6"/><text x="600.0" y="2279.5" class="packageLabelPlatformBadge" text-anchor="middle" dominant-baseline="middle">Dart</text></g>
+<text x="468.0" y="2268.0" class="packageLabelDerivedName packageLabelCaption" text-anchor="start">vm_service</text>
+<text x="732.0" y="2268.0" class="packageLabelDerivedVersion" text-anchor="end">^15.4.0</text>
+</g>
+<g class="badge incomingBadge">
+  <path d="M 734.0,2276.0 L 746.0,2269.0 Q 749.0,2269.0 749.0,2272.0 L 749.0,2280.0 Q 749.0,2283.0 746.0,2283.0 Z" fill="#3b82f6"/>
+  <text x="744.32" y="2277.0" text-anchor="middle" fill="white" font-size="8.0" font-weight="bold">1</text><title>1. leak_tracker</title></g></svg>

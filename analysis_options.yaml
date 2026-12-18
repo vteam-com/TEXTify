@@ -8,3 +8,4 @@ analyzer:
     - "**/*.graphql.dart"
     - "**/*.mocks.dart"
     - "**/generated/**"
+    - build/**

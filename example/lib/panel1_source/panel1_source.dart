@@ -34,10 +34,10 @@ final List<String> tabSourceViews = [
   'Clipboard',
 ];
 
-int lastestSouceViewIndex = 0;
+int lastestSourceViewIndex = 0;
 
 String sourceTitle() {
-  return 'Source - "${tabSourceViews[lastestSouceViewIndex]}"';
+  return 'Source - "${tabSourceViews[lastestSourceViewIndex]}"';
 }
 
 class PanelStep1SourceState extends State<PanelStep1Source>
@@ -187,13 +187,13 @@ class PanelStep1SourceState extends State<PanelStep1Source>
 
   Future<void> _loadLastTab() async {
     final prefs = await SharedPreferences.getInstance();
-    lastestSouceViewIndex = prefs.getInt('last_tab_index') ?? 0;
-    _tabController.animateTo(lastestSouceViewIndex);
+    lastestSourceViewIndex = prefs.getInt('last_tab_index') ?? 0;
+    _tabController.animateTo(lastestSourceViewIndex);
   }
 
   Future<void> _saveLastTab(int index) async {
-    lastestSouceViewIndex = index;
+    lastestSourceViewIndex = index;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('last_tab_index', lastestSouceViewIndex);
+    await prefs.setInt('last_tab_index', lastestSourceViewIndex);
   }
 }

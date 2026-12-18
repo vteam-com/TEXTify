@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:textify/artifact.dart';
@@ -94,22 +94,18 @@ Future<void> _updateTemplateForChar(Textify textify, String char) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'Update Times New Roman uppercase templates',
-    () async {
-      await _loadFont();
+  test('Update Times New Roman uppercase templates', () async {
+    await _loadFont();
 
-      final Textify textify = await Textify().init(
-        pathToAssetsDefinition: 'assets/matrices.json',
-      );
+    final Textify textify = await Textify().init(
+      pathToAssetsDefinition: 'assets/matrices.json',
+    );
 
-      for (final String char in letterUpperCase) {
-        await _updateTemplateForChar(textify, char);
-      }
+    for (final String char in letterUpperCase) {
+      await _updateTemplateForChar(textify, char);
+    }
 
-      final File outFile = File('assets/matrices.json');
-      await outFile.writeAsString(Textify.characterDefinitions.toJsonString());
-    },
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
+    final File outFile = File('assets/matrices.json');
+    await outFile.writeAsString(Textify.characterDefinitions.toJsonString());
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

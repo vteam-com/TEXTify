@@ -58,15 +58,13 @@ class Panel2Toolbar extends StatefulWidget {
 
 class _Panel2ToolbarState extends State<Panel2Toolbar>
     with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   final Map<ViewAs, String> tabViews = {
     ViewAs.blackAndWhite: '1 B&W',
     ViewAs.region: '2 Dilated',
     ViewAs.artifacts: '3 Artifacts',
     ViewAs.characters: '4 Characters',
   };
-
-  late TabController _tabController;
-
   @override
   void initState() {
     super.initState();
@@ -221,6 +219,13 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     );
   }
 
+  Widget _buildButton(String label, VoidCallback onPressed) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      child: Text(label),
+    );
+  }
+
   Widget _buildDilateButtons() {
     return Row(
       spacing: 10,
@@ -242,14 +247,6 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
           );
         }),
       ],
-    );
-  }
-
-  // New helper method to create buttons
-  Widget _buildButton(String label, VoidCallback onPressed) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      child: Text(label),
     );
   }
 }

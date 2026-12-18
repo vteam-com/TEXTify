@@ -3,10 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:textify_dashboard/panel1_source/debounce.dart';
+import 'package:textify_dashboard/panel1_source/panel1_content.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
-
-import 'debounce.dart';
-import 'panel1_content.dart';
 
 class ImageSourceSamples extends StatefulWidget {
   const ImageSourceSamples({
@@ -27,6 +26,7 @@ class ImageSourceSamples extends StatefulWidget {
 }
 
 class _ImageSourceSamplesState extends State<ImageSourceSamples> {
+  int _currentIndex = 0;
   final List<ImageData> imageFileData = [
     ImageData(
       'generated-odd-colors.png',
@@ -142,9 +142,6 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
       'Payment received on 03/15/2025.\nYour balance is now 0.00 USD.\nThank you for your purchase.',
     ),
   ];
-
-  int _currentIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -187,6 +184,11 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     );
   }
 
+  String getSampleAssetName(int index) {
+    index = index.clamp(0, imageFileData.length - 1);
+    return 'assets/samples/${imageFileData[index].file}';
+  }
+
   List<String> getSampleExpectedText(int index) {
     index = index.clamp(0, imageFileData.length - 1);
     if (imageFileData[index].expected.isEmpty) {
@@ -194,11 +196,6 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     } else {
       return imageFileData[index].expected.split('\n');
     }
-  }
-
-  String getSampleAssetName(int index) {
-    index = index.clamp(0, imageFileData.length - 1);
-    return 'assets/samples/${imageFileData[index].file}';
   }
 
   Future<ui.Image> getUiImageFromAsset(String assetPath) async {

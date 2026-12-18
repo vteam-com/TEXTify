@@ -67,9 +67,8 @@ class PaintArtifacts extends CustomPainter {
     final Canvas canvas,
     final IntRect bandRect,
     final Color backgroundColor,
-    final Color borderColor, {
-    final double borderWidth = 1.0,
-  }) {
+    final Color borderColor,
+  ) {
     // Draw the filled rectangle
     final Paint fillPaint = Paint();
     fillPaint.color = backgroundColor;
@@ -80,7 +79,7 @@ class PaintArtifacts extends CustomPainter {
     final Paint borderPaint = Paint();
     borderPaint.color = borderColor;
     borderPaint.style = PaintingStyle.stroke;
-    borderPaint.strokeWidth = borderWidth;
+    borderPaint.strokeWidth = 1.0;
     borderPaint.isAntiAlias = false;
     canvas.drawRect(intRectToRectDouble(bandRect), borderPaint);
   }

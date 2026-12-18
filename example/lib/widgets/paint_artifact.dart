@@ -8,9 +8,8 @@ class DisplayArtifact extends StatelessWidget {
   const DisplayArtifact({
     super.key,
     required this.artifact,
-    this.showHistogram = false,
-    this.pixelSize = 4.0,
-  });
+  })  : showHistogram = false,
+        pixelSize = 4.0;
 
   final Artifact artifact;
   final bool showHistogram;

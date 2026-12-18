@@ -3,8 +3,7 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-
-import 'home_screen.dart';
+import 'package:textify_dashboard/home_screen.dart';
 
 /// The entry point of the application. Runs the [MainApp] widget.
 void main() {

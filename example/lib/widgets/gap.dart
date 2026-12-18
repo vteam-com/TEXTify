@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-Widget gap([int size = 20]) {
-  return SizedBox(height: size.toDouble(), width: size.toDouble());
+Widget gap() {
+  return SizedBox(height: 20.toDouble(), width: 20.toDouble());
 }

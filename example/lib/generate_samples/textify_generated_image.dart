@@ -20,10 +20,9 @@ class TextifyingImage extends StatefulWidget {
 }
 
 class _TextifyingImageState extends State<TextifyingImage> {
-  bool _isProcessing = false;
   String _extractedText = '';
+  bool _isProcessing = false;
   String _lastError = '';
-
   @override
   void initState() {
     super.initState();
@@ -37,6 +36,20 @@ class _TextifyingImageState extends State<TextifyingImage> {
         oldWidget.expectedText != widget.expectedText) {
       _processImage();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isProcessing) {
+      return const Center(
+        child: CupertinoActivityIndicator(radius: 20.0),
+      );
+    }
+
+    if (_lastError.isEmpty) {
+      return Text(_extractedText);
+    }
+    return Text(_lastError);
   }
 
   Future<void> _processImage() async {
@@ -64,19 +77,5 @@ class _TextifyingImageState extends State<TextifyingImage> {
         _lastError = e.toString();
       });
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_isProcessing) {
-      return const Center(
-        child: CupertinoActivityIndicator(radius: 20.0),
-      );
-    }
-
-    if (_lastError.isEmpty) {
-      return Text(_extractedText);
-    }
-    return Text(_lastError);
   }
 }

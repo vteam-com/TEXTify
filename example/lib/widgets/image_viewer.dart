@@ -57,30 +57,14 @@ Widget buildInteractiveImageViewer(
   );
 }
 
-class PanningGestureRecognizer extends PanGestureRecognizer {
-  @override
-  void addPointer(PointerDownEvent event) {
-    if (event.buttons == kPrimaryButton) {
-      // Only start tracking when the primary mouse button is pressed
-      startTrackingPointer(event.pointer);
-      resolve(GestureDisposition.accepted);
-    } else {
-      stopTrackingPointer(event.pointer);
-    }
-  }
-}
-
 class CustomInteractiveViewer extends StatefulWidget {
   const CustomInteractiveViewer({
     super.key,
     required this.child,
     this.transformationController,
-    this.constrained = false,
-    this.minScale = 0.01,
-    this.maxScale = 50,
-    //        minScale: 0.1,
-    // maxScale: 50,
-  });
+  })  : constrained = false,
+        minScale = 0.01,
+        maxScale = 50.0;
   final Widget child;
   final TransformationController? transformationController;
 

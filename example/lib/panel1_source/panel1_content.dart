@@ -3,12 +3,11 @@ import 'package:material_ui/material_ui.dart';
 class PanelStepContent extends StatelessWidget {
   const PanelStepContent({
     super.key,
-    this.left,
     this.top,
     this.center,
     this.bottom,
-    this.right,
-  });
+  })  : left = null,
+        right = null;
 
   final Widget? left;
   final Widget? top;
@@ -58,7 +57,6 @@ ExpansionPanel buildExpansionPanel({
   required final BuildContext context,
   required final String titleLeft,
   required final String titleCenter,
-  required final String titleRight,
   required final bool isExpanded,
   required final Widget content,
 }) {
@@ -69,7 +67,7 @@ ExpansionPanel buildExpansionPanel({
     canTapOnHeader: true,
     isExpanded: isExpanded,
     headerBuilder: (final BuildContext context, final bool isExpanded) =>
-        buildPanelHeader(titleLeft, titleCenter, titleRight),
+        buildPanelHeader(titleLeft, titleCenter, ''),
     body: Container(
       color: colorScheme.secondaryContainer,
       padding: const EdgeInsets.all(8.0),

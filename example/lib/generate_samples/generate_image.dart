@@ -155,7 +155,6 @@ TextPainter myDrawText({
   required final int fontSize,
   required final String fontFamily,
   required final int width,
-  int letterSpacing = 4,
 }) {
   paint.color = color;
 
@@ -164,7 +163,7 @@ TextPainter myDrawText({
       text: text,
       style: TextStyle(
         color: color,
-        letterSpacing: letterSpacing.toDouble(),
+        letterSpacing: 4.toDouble(),
         fontSize: fontSize.toDouble(),
         fontFamily: fontFamily,
       ),

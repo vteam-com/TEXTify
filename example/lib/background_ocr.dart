@@ -37,7 +37,6 @@ Future<Textify> processImageWithBackgroundIsolate({
   required ui.Image image,
   required TextifyConfig config,
   required String characterDefinitionsJson,
-  String supportedCharacters = '',
 }) async {
   final ByteData? data = await image.toByteData(
     format: ui.ImageByteFormat.rawRgba,
@@ -53,7 +52,7 @@ Future<Textify> processImageWithBackgroundIsolate({
     height: image.height,
     config: config,
     characterDefinitionsJson: characterDefinitionsJson,
-    supportedCharacters: supportedCharacters,
+    supportedCharacters: '',
   );
 
   return compute<_BackgroundOcrRequest, Textify>(

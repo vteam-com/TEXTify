@@ -110,7 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   context: context,
                   titleLeft: 'TEXTIFY',
                   titleCenter: sourceTitle(),
-                  titleRight: '',
                   isExpanded: _settings.isExpandedSource,
                   content: PanelStep1Source(
                     transformationController: _transformationController,
@@ -141,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   context: context,
                   titleLeft: 'Steps',
                   titleCenter: _getDimensionOfImageSource(_imageSource),
-                  titleRight: '',
                   isExpanded: _settings.isExpandedArtifactFound,
                   content: PanelSteps(
                     textify: _textify,
@@ -195,7 +193,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   context: context,
                   titleLeft: 'Results',
                   titleCenter: getPercentageText(_textify.textFound),
-                  titleRight: '',
                   isExpanded: _settings.isExpandedResults,
                   content: PanelStep4Results(
                     font: _fontName,
@@ -253,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (imageSource == null) {
       return '';
     }
-    return '${imageSource!.width} x ${imageSource!.height}';
+    return '${imageSource.width} x ${imageSource.height}';
   }
 
   void _debouceStartConvertImageToText() {

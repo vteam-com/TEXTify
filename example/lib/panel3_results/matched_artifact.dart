@@ -8,12 +8,10 @@ class MatchedArtifact extends StatelessWidget {
     required this.characterExpected,
     required this.showCorrectionRow,
   });
-
-  final String characterFound;
   final String characterCorrected;
   final String characterExpected;
+  final String characterFound;
   final bool showCorrectionRow;
-
   @override
   Widget build(BuildContext context) {
     const TextStyle style = TextStyle(

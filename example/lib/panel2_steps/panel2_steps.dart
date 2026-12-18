@@ -14,6 +14,13 @@ import 'package:textify_dashboard/panel2_steps/display_bands_and_artifacts.dart'
 import 'package:textify_dashboard/panel2_steps/panel2_steps_toolbar.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
+const int _durationMilliseconds = 1000;
+const double _cupertinoActivityIndicatorRadius = 20.0;
+const int _withAlphaA = 200;
+const double _strokeWidthValue = 2.0;
+const int _iFactor = 2;
+const int _yValue = 2;
+
 class PanelSteps extends StatefulWidget {
   const PanelSteps({
     super.key,
@@ -31,37 +38,36 @@ class PanelSteps extends StatefulWidget {
     required this.onReset,
     required this.transformationController,
   });
-  final Textify textify;
-  final ui.Image? imageSource;
-  final List<IntRect> regions;
-  final bool excludeLongLines;
-  final Function(bool) onExcludeLongLinesChanged;
-  final int kernelSizeDilate;
   final Function(int) displayChoicesChanged;
+  final bool excludeLongLines;
+  final ui.Image? imageSource;
+  final int kernelSizeDilate;
   final double matchingThreshold;
-  final Function(double) onMatchingThresholdChanged;
   final int maxProcessingTimeMs;
+  final Function(bool) onExcludeLongLinesChanged;
+  final Function(double) onMatchingThresholdChanged;
   final Function(int) onMaxProcessingTimeChanged;
   final Function onReset;
+  final List<IntRect> regions;
+  final Textify textify;
   final TransformationController transformationController;
-
   @override
   State<PanelSteps> createState() => _PanelStepsState();
 }
 
 class _PanelStepsState extends State<PanelSteps> {
-  bool _isReady = false;
-  late ViewAs _viewAs;
   ui.Image? _imageBW;
-  ui.Image? imageToDisplay;
   ui.Image? _imageDilated;
+  bool _isReady = false;
   List<IntRect> _regions = [];
   List<List<int>> _regionsHistograms = [];
-  bool _showRegions = false;
   bool _showHistograms = false;
-
-  Debouncer debouncer = Debouncer(const Duration(milliseconds: 1000));
-
+  bool _showRegions = false;
+  late ViewAs _viewAs;
+  Debouncer debouncer = Debouncer(
+    const Duration(milliseconds: _durationMilliseconds),
+  );
+  ui.Image? imageToDisplay;
   @override
   void initState() {
     super.initState();
@@ -144,7 +150,9 @@ class _PanelStepsState extends State<PanelSteps> {
 
     if (_isReady == false) {
       return Center(
-        child: CupertinoActivityIndicator(radius: 20.0),
+        child: CupertinoActivityIndicator(
+          radius: _cupertinoActivityIndicatorRadius,
+        ),
       );
     }
 
@@ -165,24 +173,70 @@ class _PanelStepsState extends State<PanelSteps> {
 
       case ViewAs.artifacts:
       case ViewAs.characters:
-        return widgetForDisplayingArtifacts(
-          widget.transformationController,
-        );
+        return widgetForDisplayingArtifacts(widget.transformationController);
     }
   }
 
-  Widget widgetForDisplayingArtifacts(
-    final TransformationController transformationController,
-  ) {
-    return CustomInteractiveViewer(
-      transformationController: transformationController,
-      child: DisplayBandsAndArtifacts(
-        textify: widget.textify,
-        viewAs: _viewAs,
-        showRegions: _showRegions,
-        showHistogram: _showHistograms,
-      ),
-    );
+  ui.Image drawRectanglesOnImage(ui.Image image) {
+    // Draw rectangles found in regions over the image
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+
+    // Draw the original image first
+    canvas.drawImage(image, Offset.zero, Paint());
+
+    // Draw rectangles over the image
+    final paintRed = Paint()
+      ..color = Colors.red.withAlpha(_withAlphaA)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _strokeWidthValue;
+
+    final paintGreen = Paint()
+      ..color = Colors.green.withAlpha(_withAlphaA)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _strokeWidthValue;
+
+    for (int i = 0; i < _regions.length; i++) {
+      final IntRect region = _regions[i];
+      if (_showRegions) {
+        canvas.drawRect(
+          intRectToRectDouble(region),
+          (i % _iFactor) == 0 ? paintRed : paintGreen,
+        );
+      }
+
+      // Paint the histogram in the rect space
+      if (_showHistograms) {
+        final histogramForThisRect = _regionsHistograms[i];
+        if (histogramForThisRect.isNotEmpty) {
+          final histogramPaint = Paint()
+            ..color = Colors.blue.withAlpha(_withAlphaA)
+            ..style = PaintingStyle.fill;
+
+          final double barWidth = region.width / histogramForThisRect.length;
+          final double maxValue = histogramForThisRect.reduce(max).toDouble();
+
+          for (int j = 0; j < histogramForThisRect.length; j++) {
+            if (maxValue > 0) {
+              final int barHeight = histogramForThisRect[j];
+
+              final double x = region.left + (j * barWidth);
+              final double top = region.bottom - (barHeight * 2);
+              for (double y = top; y < region.bottom; y += _yValue) {
+                canvas.drawRect(
+                  Rect.fromLTWH(x, y, barWidth, 1),
+                  histogramPaint,
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Convert to an image
+    final ui.Picture picture = recorder.endRecording();
+    return picture.toImageSync(image.width, image.height);
   }
 
   void updateImages() {
@@ -210,9 +264,9 @@ class _PanelStepsState extends State<PanelSteps> {
       //
       final StepProcessingResult result =
           await processImageForStepsWithBackgroundIsolate(
-        image: imageBW,
-        kernelSize: widget.kernelSizeDilate,
-      );
+            image: imageBW,
+            kernelSize: widget.kernelSizeDilate,
+          );
 
       //
       // Convert dilated matrix back to image for display
@@ -232,70 +286,17 @@ class _PanelStepsState extends State<PanelSteps> {
     });
   }
 
-  ui.Image drawRectanglesOnImage(
-    ui.Image image,
+  Widget widgetForDisplayingArtifacts(
+    TransformationController transformationController,
   ) {
-    // Draw rectangles found in regions over the image
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-
-    // Draw the original image first
-    canvas.drawImage(image, Offset.zero, Paint());
-
-    // Draw rectangles over the image
-    final paintRed = Paint()
-      ..color = Colors.red.withAlpha(200)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    final paintGreen = Paint()
-      ..color = Colors.green.withAlpha(200)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    for (int i = 0; i < _regions.length; i++) {
-      final IntRect region = _regions[i];
-      if (_showRegions) {
-        canvas.drawRect(
-          intRectToRectDouble(region),
-          (i % 2) == 0 ? paintRed : paintGreen,
-        );
-      }
-
-      // Paint the histogram in the rect space
-      if (_showHistograms) {
-        final histogramForThisRect = _regionsHistograms[i];
-        if (histogramForThisRect.isNotEmpty) {
-          final histogramPaint = Paint()
-            ..color = Colors.blue.withAlpha(200)
-            ..style = PaintingStyle.fill;
-
-          final double barWidth = region.width / histogramForThisRect.length;
-          final double maxValue = histogramForThisRect.reduce(max).toDouble();
-
-          for (int j = 0; j < histogramForThisRect.length; j++) {
-            if (maxValue > 0) {
-              final int barHeight = histogramForThisRect[j];
-
-              final double x = region.left + (j * barWidth);
-              final double top = region.bottom - (barHeight * 2);
-              for (double y = top; y < region.bottom; y += 2) {
-                canvas.drawRect(
-                  Rect.fromLTWH(x, y, barWidth, 1),
-                  histogramPaint,
-                );
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Convert to an image
-    final ui.Picture picture = recorder.endRecording();
-    return picture.toImageSync(
-      image.width,
-      image.height,
+    return CustomInteractiveViewer(
+      transformationController: transformationController,
+      child: DisplayBandsAndArtifacts(
+        textify: widget.textify,
+        viewAs: _viewAs,
+        showRegions: _showRegions,
+        showHistogram: _showHistograms,
+      ),
     );
   }
 }

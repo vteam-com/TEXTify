@@ -1,13 +1,12 @@
 import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
-enum ViewAs {
-  blackAndWhite,
-  region,
-  artifacts,
-  characters,
-}
+const double _customInteractiveViewerValue = 0.01;
+const double _customInteractiveViewerValue2 = 50.0;
+
+enum ViewAs { blackAndWhite, region, artifacts, characters }
 
 class ImageViewer extends StatelessWidget {
   const ImageViewer({super.key, required this.image});
@@ -43,17 +42,15 @@ class ImagePainter extends CustomPainter {
 }
 
 Widget buildInteractiveImageViewer(
-  final ui.Image? imageToDisplay,
-  final TransformationController? transformationController,
+  ui.Image? imageToDisplay,
+  TransformationController? transformationController,
 ) {
   if (imageToDisplay == null) {
     return const SizedBox();
   }
   return CustomInteractiveViewer(
     transformationController: transformationController,
-    child: ImageViewer(
-      image: imageToDisplay,
-    ),
+    child: ImageViewer(image: imageToDisplay),
   );
 }
 
@@ -62,16 +59,14 @@ class CustomInteractiveViewer extends StatefulWidget {
     super.key,
     required this.child,
     this.transformationController,
-  })  : constrained = false,
-        minScale = 0.01,
-        maxScale = 50.0;
+  }) : constrained = false,
+       minScale = _customInteractiveViewerValue,
+       maxScale = _customInteractiveViewerValue2;
   final Widget child;
-  final TransformationController? transformationController;
-
   final bool constrained;
-  final double minScale;
   final double maxScale;
-
+  final double minScale;
+  final TransformationController? transformationController;
   @override
   CustomInteractiveViewerState createState() => CustomInteractiveViewerState();
 }

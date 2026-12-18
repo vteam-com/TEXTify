@@ -6,13 +6,38 @@ import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
 import 'package:textify/models/int_rect.dart';
 
+const int _toDoubleFactor = 2;
+const int _createColorImageUsingTextPainterToDoubleFactor = 4;
+const int _myDrawTextValue = 4;
+const int _imageFromMatrixValue = 4;
+const int _colorOffset = 16;
+const int _imageFromMatrixValue2 = 0xFF;
+const int _imageFromMatrixColorOffset = 8;
+const int _pixelIndexOffset = 2;
+const int _imageFromMatrixColorOffset2 = 0xFF;
+const int _imageFromMatrixPixelIndexOffset = 3;
+const int _imageFromMatrixColorOffset3 = 24;
+
+/// Generates an image with the specified text drawn on it.
+///
+/// This function creates a white background image and draws the given text
+/// using the provided font settings. The text is painted at the specified offset
+/// or at (0, 0) if no offset is provided.
+///
+/// @param imageWidth The width of the generated image in pixels.
+/// @param imageHeight The height of the generated image in pixels.
+/// @param text The text to be drawn on the image.
+/// @param fontFamily The font family to use for the text.
+/// @param fontSize The font size for the text.
+/// @param offset The offset where the text should be painted. If null, defaults to (0, 0).
+/// @returns A Future that completes with the generated ui.Image.
 Future<ui.Image> generateImageDrawText({
-  required final int imageWidth,
-  required final int imageHeight,
-  required final String text,
-  required final String fontFamily,
-  required final int fontSize,
-  final Offset? offset,
+  required int imageWidth,
+  required int imageHeight,
+  required String text,
+  required String fontFamily,
+  required int fontSize,
+  Offset? offset, // ignore: fcheck_dead_parameter
 }) async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final ui.Canvas newCanvas = ui.Canvas(recorder);
@@ -49,19 +74,19 @@ Future<ui.Image> generateImageDrawText({
 }
 
 Future<ui.Image> createColorImageUsingTextPainter({
-  required final Color backgroundColor,
+  required Color backgroundColor,
   // text 1
-  required final String text1,
-  required final Color textColor1,
+  required String text1,
+  required Color textColor1,
   // text 2
-  required final String text2,
-  required final Color textColor2,
+  required String text2,
+  required Color textColor2,
   // text 3
-  required final String text3,
-  required final Color textColor3,
+  required String text3,
+  required Color textColor3,
   // Font
-  required final String fontFamily,
-  required final int fontSize,
+  required String fontFamily,
+  required int fontSize,
 }) async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final ui.Canvas newCanvas = ui.Canvas(recorder);
@@ -77,26 +102,14 @@ Future<ui.Image> createColorImageUsingTextPainter({
   final int maxWidthLine3 = text2.length * (fontSize + letterSpacing);
 
   const int padding = 20;
-  final int imageWidth = padding +
-      max(
-        1,
-        max(
-          max(
-            maxWidthLine1,
-            maxWidthLine2,
-          ),
-          maxWidthLine3,
-        ),
-      );
+  final int imageWidth =
+      padding + max(1, max(max(maxWidthLine1, maxWidthLine2), maxWidthLine3));
   final int imageHeight = padding + (5 * fontSize);
 
   newCanvas.drawRect(
     ui.Rect.fromPoints(
       const ui.Offset(0.0, 0.0),
-      ui.Offset(
-        imageWidth.toDouble(),
-        imageHeight.toDouble(),
-      ),
+      ui.Offset(imageWidth.toDouble(), imageHeight.toDouble()),
     ),
     paint,
   );
@@ -110,10 +123,7 @@ Future<ui.Image> createColorImageUsingTextPainter({
     fontSize: fontSize,
     fontFamily: fontFamily,
   );
-  textPainter.paint(
-    newCanvas,
-    Offset(padding.toDouble(), padding.toDouble()),
-  );
+  textPainter.paint(newCanvas, Offset(padding.toDouble(), padding.toDouble()));
 
   // Line 2
   TextPainter textPainter2 = myDrawText(
@@ -126,7 +136,7 @@ Future<ui.Image> createColorImageUsingTextPainter({
   );
   textPainter2.paint(
     newCanvas,
-    Offset(padding.toDouble(), 2 * fontSize.toDouble()),
+    Offset(padding.toDouble(), _toDoubleFactor * fontSize.toDouble()),
   );
 
   // Line 3
@@ -140,7 +150,10 @@ Future<ui.Image> createColorImageUsingTextPainter({
   );
   textPainter3.paint(
     newCanvas,
-    Offset(padding.toDouble(), 4 * fontSize.toDouble()),
+    Offset(
+      padding.toDouble(),
+      _createColorImageUsingTextPainterToDoubleFactor * fontSize.toDouble(),
+    ),
   );
 
   final ui.Picture picture = recorder.endRecording();
@@ -149,12 +162,12 @@ Future<ui.Image> createColorImageUsingTextPainter({
 }
 
 TextPainter myDrawText({
-  required final Paint paint,
-  required final Color color,
-  required final String text,
-  required final int fontSize,
-  required final String fontFamily,
-  required final int width,
+  required Paint paint,
+  required Color color,
+  required String text,
+  required int fontSize,
+  required String fontFamily,
+  required int width,
 }) {
   paint.color = color;
 
@@ -163,7 +176,7 @@ TextPainter myDrawText({
       text: text,
       style: TextStyle(
         color: color,
-        letterSpacing: 4.toDouble(),
+        letterSpacing: _myDrawTextValue.toDouble(),
         fontSize: fontSize.toDouble(),
         fontFamily: fontFamily,
       ),
@@ -171,16 +184,14 @@ TextPainter myDrawText({
     textDirection: ui.TextDirection.ltr,
   );
 
-  textPainter.layout(
-    maxWidth: width.toDouble(),
-  );
+  textPainter.layout(maxWidth: width.toDouble());
   return textPainter;
 }
 
-Future<ui.Image> imageFromMatrix(final Artifact matrix) async {
+Future<ui.Image> imageFromMatrix(Artifact matrix) async {
   final int width = matrix.cols;
   final int height = matrix.rows;
-  final Uint8List pixels = Uint8List(width * height * 4);
+  final Uint8List pixels = Uint8List(width * height * _imageFromMatrixValue);
 
   for (int y = 0; y < height; y++) {
     for (int x = 0; x < width; x++) {
@@ -188,15 +199,22 @@ Future<ui.Image> imageFromMatrix(final Artifact matrix) async {
       final bool value = matrix.cellGet(x, y);
       final int color = value ? 0xFF000000 : 0xFFFFFFFF;
 
-      pixels[pixelIndex] = (color >> 16) & 0xFF; // Red
-      pixels[pixelIndex + 1] = (color >> 8) & 0xFF; // Green
-      pixels[pixelIndex + 2] = color & 0xFF; // Blue
-      pixels[pixelIndex + 3] = (color >> 24) & 0xFF; // Alpha
+      pixels[pixelIndex] =
+          (color >> _colorOffset) & _imageFromMatrixValue2; // Red
+      pixels[pixelIndex + 1] =
+          (color >> _imageFromMatrixColorOffset) &
+          _imageFromMatrixValue2; // Green
+      pixels[pixelIndex + _pixelIndexOffset] =
+          color & _imageFromMatrixColorOffset2; // Blue
+      pixels[pixelIndex + _imageFromMatrixPixelIndexOffset] =
+          (color >> _imageFromMatrixColorOffset3) &
+          _imageFromMatrixValue2; // Alpha
     }
   }
 
-  final ui.ImmutableBuffer buffer =
-      await ui.ImmutableBuffer.fromUint8List(pixels);
+  final ui.ImmutableBuffer buffer = await ui.ImmutableBuffer.fromUint8List(
+    pixels,
+  );
   final ui.ImageDescriptor descriptor = ui.ImageDescriptor.raw(
     buffer,
     height: height,
@@ -209,7 +227,7 @@ Future<ui.Image> imageFromMatrix(final Artifact matrix) async {
   return frameInfo.image;
 }
 
-Rect intRectToRectDouble(final IntRect intRect) {
+Rect intRectToRectDouble(IntRect intRect) {
   return Rect.fromLTWH(
     intRect.left.toDouble(),
     intRect.top.toDouble(),

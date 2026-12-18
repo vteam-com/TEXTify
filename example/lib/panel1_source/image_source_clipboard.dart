@@ -5,10 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:textify_dashboard/panel1_source/debounce.dart';
+import 'package:textify_dashboard/panel1_source/panel1_content.dart';
 
 import '../../widgets/image_viewer.dart';
-import 'debounce.dart';
-import 'panel1_content.dart';
+
+const double _edgeInsetsAllValue = 8.0;
+const double _rowSpacing = 10;
 
 /// Clipboard image source panel.
 ///
@@ -43,10 +46,10 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
     return PanelStepContent(
       // Paste button
       top: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(_edgeInsetsAllValue),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 10,
+          spacing: _rowSpacing,
           children: [
             OutlinedButton.icon(
               label: Text('Paste'),
@@ -92,16 +95,11 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
         ? const Center(child: Text('No image pasted'))
         : CustomInteractiveViewer(
             transformationController: widget.transformationController,
-            child: ImageViewer(
-              image: _image!,
-            ),
+            child: ImageViewer(image: _image!),
           );
   }
 
-  void _clipboardToImage(
-    final BuildContext context,
-    final Uint8List bytes,
-  ) async {
+  void _clipboardToImage(BuildContext context, Uint8List bytes) async {
     try {
       // Update state with image bytes from clipboard
       await _updateImageFromBytes(bytes);

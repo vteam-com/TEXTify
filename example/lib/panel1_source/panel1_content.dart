@@ -1,64 +1,75 @@
 import 'package:material_ui/material_ui.dart';
 
+const double _containerHeight = 400;
+const double _edgeInsetsOnlyTop = 13;
+const double _edgeInsetsOnlyBottom = 3;
+const double _edgeInsetsAllValue = 2;
+const double _borderRadiusCircularRadius = 8.0;
+const int _withAlphaA = 100;
+const int _panelStepContentWithAlphaA = 150;
+const double _buildExpansionPanelEdgeInsetsAllValue = 8.0;
+const double _edgeInsetsOnlyLeft = 8.0;
+const double _edgeInsetsOnlyRight = 8.0;
+const double _textStyleFontSize = 20;
+
 class PanelStepContent extends StatelessWidget {
-  const PanelStepContent({
-    super.key,
-    this.top,
-    this.center,
-    this.bottom,
-  })  : left = null,
-        right = null;
-
-  final Widget? left;
-  final Widget? top;
-  final Widget? center;
+  const PanelStepContent({super.key, this.top, this.center, this.bottom})
+    : left = null,
+      right = null;
   final Widget? bottom;
+  final Widget? center;
+  final Widget? left;
   final Widget? right;
-
+  final Widget? top;
   @override
-  Widget build(final BuildContext context) {
+  Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        if (left != null) left!,
+        ?left,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (top != null) top!,
+              ?top,
               Container(
-                height: 400,
-                margin: const EdgeInsets.only(top: 13, bottom: 3),
-                padding: const EdgeInsets.all(2),
+                height: _containerHeight,
+                margin: const EdgeInsets.only(
+                  top: _edgeInsetsOnlyTop,
+                  bottom: _edgeInsetsOnlyBottom,
+                ),
+                padding: const EdgeInsets.all(_edgeInsetsAllValue),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8.0),
+                  borderRadius: BorderRadius.circular(
+                    _borderRadiusCircularRadius,
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.grey.shade900.withAlpha(100),
-                      Colors.black.withAlpha(150),
+                      Colors.grey.shade900.withAlpha(_withAlphaA),
+                      Colors.black.withAlpha(_panelStepContentWithAlphaA),
                     ],
                   ),
                 ),
                 child: Center(child: center ?? Text('Working...')),
               ),
-              if (bottom != null) bottom!,
+              ?bottom,
             ],
           ),
         ),
-        if (right != null) right!,
+        ?right,
       ],
     );
   }
 }
 
 ExpansionPanel buildExpansionPanel({
-  required final BuildContext context,
-  required final String titleLeft,
-  required final String titleCenter,
-  required final bool isExpanded,
-  required final Widget content,
+  required BuildContext context,
+  required String titleLeft,
+  required String titleCenter,
+  required bool isExpanded,
+  required Widget content,
 }) {
   final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
@@ -66,27 +77,26 @@ ExpansionPanel buildExpansionPanel({
     backgroundColor: colorScheme.primaryContainer,
     canTapOnHeader: true,
     isExpanded: isExpanded,
-    headerBuilder: (final BuildContext context, final bool isExpanded) =>
+    headerBuilder: (BuildContext context, bool isExpanded) =>
         buildPanelHeader(titleLeft, titleCenter, ''),
     // Use Material (not a colored Container) so descendant ListTiles can paint
     // their ink splashes and background on it.
     body: Material(
       color: colorScheme.secondaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(_buildExpansionPanelEdgeInsetsAllValue),
         child: isExpanded ? content : SizedBox(),
       ),
     ),
   );
 }
 
-Widget buildPanelHeader(
-  final String left,
-  final String center,
-  final String right,
-) {
+Widget buildPanelHeader(String left, String center, String right) {
   return Padding(
-    padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+    padding: const EdgeInsets.only(
+      left: _edgeInsetsOnlyLeft,
+      right: _edgeInsetsOnlyRight,
+    ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -94,21 +104,21 @@ Widget buildPanelHeader(
           child: Text(
             left,
             textAlign: TextAlign.left,
-            style: const TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: _textStyleFontSize),
           ),
         ),
         Expanded(
           child: Text(
             center,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: _textStyleFontSize),
           ),
         ),
         Expanded(
           child: Text(
             right,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: _textStyleFontSize),
           ),
         ),
       ],

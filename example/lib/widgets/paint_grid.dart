@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
 
+const int _withAlphaA = 50;
+const int _paintOverlayWithAlphaA = 130;
+
 class DisplayMatrix extends StatelessWidget {
   const DisplayMatrix({
     super.key,
@@ -30,11 +33,7 @@ class DisplayMatrix extends StatelessWidget {
 }
 
 class DisplayMatrixPaint extends CustomPainter {
-  DisplayMatrixPaint({
-    required this.matrix1,
-    this.matrix2,
-    this.pixelSize = 1,
-  });
+  DisplayMatrixPaint({required this.matrix1, this.matrix2, this.pixelSize = 1});
 
   final Artifact matrix1;
   final Artifact? matrix2;
@@ -55,21 +54,19 @@ class DisplayMatrixPaint extends CustomPainter {
 }
 
 void paintMatrix(
-  final Canvas canvas,
-  final Color pixelColor,
-  final int startX,
-  final int startY,
-  final Artifact matrix, {
-  final double pixelSize = 1,
+  Canvas canvas,
+  Color pixelColor,
+  int startX,
+  int startY,
+  Artifact matrix, {
+  double pixelSize = 1,
   Color? background,
 }) {
   final double gapForOn = pixelSize * (10 / 100); // 10%
   final double gapForOff = gapForOn * 2; // 20%
   final double sizeForOn = pixelSize - (gapForOn * 2);
   final double sizeForOff = pixelSize - (gapForOff * 2);
-  background ??= Colors.white.withAlpha(
-    50,
-  );
+  background ??= Colors.white.withAlpha(_withAlphaA);
 
   final paintBackground = Paint();
   paintBackground.style = PaintingStyle.fill;
@@ -112,12 +109,12 @@ void paintMatrix(
 }
 
 void paintOverlay(
-  final Canvas canvas,
-  final int startX,
-  final int startY,
-  final Artifact matrix1,
-  final Artifact matrix2, [
-  final double pixelSize = 1,
+  Canvas canvas,
+  int startX,
+  int startY,
+  Artifact matrix1,
+  Artifact matrix2, [
+  double pixelSize = 1,
 ]) {
   paintMatrix(
     canvas,
@@ -129,7 +126,7 @@ void paintOverlay(
   );
   paintMatrix(
     canvas,
-    Colors.yellow.withAlpha(130),
+    Colors.yellow.withAlpha(_paintOverlayWithAlphaA),
     startX,
     startY,
     matrix2,

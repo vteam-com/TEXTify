@@ -13,15 +13,28 @@ import 'package:textify_dashboard/generate_samples/generate_image.dart';
 import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
 
+const double _edgeInsetsAllValue = 8.0;
+const double _wrapSpacing = 4;
+const double _wrapRunSpacing = 8;
+const double _textStyleFontSize = 20;
+const double _buildDetailsOfCharacterTextStyleFontSize = 100;
+const double _buildDetailsOfCharacterWrapSpacing = 10;
+const double _buildDetailsOfCharacterWrapRunSpacing = 10;
+const double _buildDetailsOfCharacterTextStyleFontSize2 = 5;
+const double _characterGenerationBodyStateEdgeInsetsAllValue = 40.0;
+const int _updateSingleCharSingleFontValue = 40;
+const int _updateSingleCharSingleFontValue2 = 6;
+const int _generateImageDrawTextImageHeight = 60;
+const int _lengthLimit = 3;
+
 class CharacterGenerationScreen extends StatelessWidget {
   const CharacterGenerationScreen({
     super.key,
     required this.onComplete,
     required this.availableFonts,
   });
-  final Function onComplete;
   final List<String> availableFonts;
-
+  final Function onComplete;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,9 +53,8 @@ class CharacterGenerationBody extends StatefulWidget {
     required this.onComplete,
     required this.availableFonts,
   });
-  final Function onComplete;
   final List<String> availableFonts;
-
+  final Function onComplete;
   @override
   CharacterGenerationBodyState createState() => CharacterGenerationBodyState();
 }
@@ -56,15 +68,14 @@ class ProcessedCharacter {
 }
 
 class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
-  String _currentChar = '';
-  bool _completed = false;
   bool _cancel = false;
-  late final Textify textify;
+  bool _completed = false;
+  String _currentChar = '';
   List _supportedCharacters = [];
-  Map<String, ProcessedCharacter> processedCharacters = {};
   String displayDetailsForCharacter = '';
   String displayDetailsForCharacterProblems = '';
-
+  Map<String, ProcessedCharacter> processedCharacters = {};
+  late final Textify textify;
   @override
   void initState() {
     super.initState();
@@ -72,139 +83,16 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     _generateCharacters();
   }
 
-  Future<void> _generateCharacters() async {
-    this.textify = await Textify(
-      config: const TextifyConfig(excludeLongLines: false),
-    ).init();
-    // we only want to detect a single character, skip Space detections
-    _supportedCharacters = Textify.characterDefinitions.supportedCharacters;
-
-    for (String char in _supportedCharacters) {
-      if (char == ' ') {
-        processedCharacters[char] = (ProcessedCharacter(char));
-        continue;
-      }
-      if (_cancel) {
-        break;
-      }
-      setState(() {
-        _currentChar = char;
-      });
-      await updateEachCharactersForEveryFonts(char);
-    }
-    setState(() {
-      _completed = true;
-    });
-    widget.onComplete(); // Call the completion function when done
-  }
-
-  Color _getColorForCharacterBorder(final String char) {
-    ProcessedCharacter? pc = processedCharacters[char];
-    if (pc == null) {
-      return Colors.grey;
-    }
-    return pc.problems.isEmpty ? Colors.green : Colors.orange;
-  }
-
-  Widget _buildProgress() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Text(_completed ? 'Completed' : 'Processing'),
-        ),
-        Wrap(
-          spacing: 4,
-          runSpacing: 8,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: _supportedCharacters.map((char) {
-            // Check if the character is the current character
-            final bool isCurrentChar =
-                char == _currentChar && _completed == false;
-            return OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: _getColorForCharacterBorder(char)),
-              ),
-              onPressed: () {
-                setState(() {
-                  displayDetailsForCharacter = char;
-                  ProcessedCharacter? pc = processedCharacters[char];
-                  displayDetailsForCharacterProblems =
-                      pc!.description.join('\n');
-                });
-              },
-              child: Text(
-                char,
-                style: TextStyle(
-                  fontFamily: 'Courier',
-                  fontWeight: ui.FontWeight.bold,
-                  fontSize: 20, // Larger font for current char
-                  color: isCurrentChar && _completed == false
-                      ? Colors.blue
-                      : Colors.white, // Blue for current char
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailsOfCharacter(final String char) {
-    final ProcessedCharacter? pc = processedCharacters[char];
-
-    return Column(
-      children: [
-        Text(
-          displayDetailsForCharacter,
-          style: const TextStyle(fontSize: 100),
-        ),
-        Text(displayDetailsForCharacterProblems),
-        if (pc != null)
-          Expanded(
-            child: Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
-                children: pc.artifacts.map((artifact) {
-                  return DecoratedBox(
-                    decoration:
-                        BoxDecoration(border: Border.all(color: Colors.grey)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        style: TextStyle(
-                          fontFamily: 'Courier',
-                          fontSize: 5,
-                          color: pc.problems.isEmpty
-                              ? Colors.green
-                              : Colors.orange,
-                        ),
-                        artifact.gridToString(),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(40.0),
+      padding: const EdgeInsets.all(
+        _characterGenerationBodyStateEdgeInsetsAllValue,
+      ),
       child: Column(
         children: [
           Center(child: _buildProgress()),
-          Expanded(
-            child: _buildDetailsOfCharacter(displayDetailsForCharacter),
-          ),
+          Expanded(child: _buildDetailsOfCharacter(displayDetailsForCharacter)),
           gap(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -271,8 +159,9 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
   ) async {
     // Generate an image for the character and font
     final ui.Image newImageSource = await generateImageDrawText(
-      imageWidth: 40 * 6,
-      imageHeight: 60,
+      imageWidth:
+          _updateSingleCharSingleFontValue * _updateSingleCharSingleFontValue2,
+      imageHeight: _generateImageDrawTextImageHeight,
       // Surround the character with 'A' and 'W' for better detection
       text: 'A $char W',
       fontFamily: fontName,
@@ -297,9 +186,8 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
           .toList();
 
       // If there are exactly three artifacts (expected for a single character)
-      if (artifactsInTheFirstBandNoSpaces.length == 3) {
-        final targetArtifact = artifactsInTheFirstBandNoSpaces[
-            1]; // The middle artifact is the target
+      if (artifactsInTheFirstBandNoSpaces.length == _lengthLimit) {
+        final targetArtifact = artifactsInTheFirstBandNoSpaces[1]; // The middle artifact is the target
 
         // Create a normalized matrix for the character definition
         final Artifact matrix = targetArtifact.createNormalizeMatrix(
@@ -308,16 +196,20 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
         );
 
         // Update the character definition with the new matrix
-        final wasNewDefinition =
-            Textify.characterDefinitions.upsertTemplate(fontName, char, matrix);
+        final wasNewDefinition = Textify.characterDefinitions.upsertTemplate(
+          fontName,
+          char,
+          matrix,
+        );
 
         // If the matrix is empty, add a problem message
         if (matrix.isEmpty) {
           processedCharacter.problems.add('***** NO Content found');
         } else {
           // Add a description with the font name, whether it's a new definition, and the matrix
-          processedCharacter.description
-              .add('$fontName  IsNew:$wasNewDefinition    $matrix');
+          processedCharacter.description.add(
+            '$fontName  IsNew:$wasNewDefinition    $matrix',
+          );
         }
 
         // Add the target artifact to the processed character
@@ -332,8 +224,9 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
           for (int i = 1; i < artifactsInTheFirstBandNoSpaces.length; i++) {
             firstArtifact.mergeArtifact(artifactsInTheFirstBandNoSpaces[i]);
           }
-          processedCharacter.artifacts
-              .add(firstArtifact); // Add the merged artifact
+          processedCharacter.artifacts.add(
+            firstArtifact,
+          ); // Add the merged artifact
         } else {
           processedCharacter.problems.add(
             'No artifacts found',
@@ -341,5 +234,132 @@ class CharacterGenerationBodyState extends State<CharacterGenerationBody> {
         }
       }
     }
+  }
+
+  Widget _buildDetailsOfCharacter(String char) {
+    final ProcessedCharacter? pc = processedCharacters[char];
+
+    return Column(
+      children: [
+        Text(
+          displayDetailsForCharacter,
+          style: const TextStyle(
+            fontSize: _buildDetailsOfCharacterTextStyleFontSize,
+          ),
+        ),
+        Text(displayDetailsForCharacterProblems),
+        if (pc != null)
+          Expanded(
+            child: Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: _buildDetailsOfCharacterWrapSpacing,
+                runSpacing: _buildDetailsOfCharacterWrapRunSpacing,
+                children: pc.artifacts.map((artifact) {
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(_edgeInsetsAllValue),
+                      child: Text(
+                        style: TextStyle(
+                          fontFamily: 'Courier',
+                          fontSize: _buildDetailsOfCharacterTextStyleFontSize2,
+                          color: pc.problems.isEmpty
+                              ? Colors.green
+                              : Colors.orange,
+                        ),
+                        artifact.gridToString(),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildProgress() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(_edgeInsetsAllValue),
+          child: Text(_completed ? 'Completed' : 'Processing'),
+        ),
+        Wrap(
+          spacing: _wrapSpacing,
+          runSpacing: _wrapRunSpacing,
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: _supportedCharacters.map((char) {
+            // Check if the character is the current character
+            final bool isCurrentChar =
+                char == _currentChar && _completed == false;
+            return OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: _getColorForCharacterBorder(char)),
+              ),
+              onPressed: () {
+                setState(() {
+                  displayDetailsForCharacter = char;
+                  ProcessedCharacter? pc = processedCharacters[char];
+                  displayDetailsForCharacterProblems = pc!.description.join(
+                    '\n',
+                  );
+                });
+              },
+              child: Text(
+                char,
+                style: TextStyle(
+                  fontFamily: 'Courier',
+                  fontWeight: ui.FontWeight.bold,
+                  fontSize: _textStyleFontSize, // Larger font for current char
+                  color: isCurrentChar && _completed == false
+                      ? Colors.blue
+                      : Colors.white, // Blue for current char
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _generateCharacters() async {
+    this.textify = await Textify(
+      config: const TextifyConfig(excludeLongLines: false),
+    ).init();
+    // we only want to detect a single character, skip Space detections
+    _supportedCharacters = Textify.characterDefinitions.supportedCharacters;
+
+    for (String char in _supportedCharacters) {
+      if (char == ' ') {
+        processedCharacters[char] = (ProcessedCharacter(char));
+        continue;
+      }
+      if (_cancel) {
+        break;
+      }
+      setState(() {
+        _currentChar = char;
+      });
+      await updateEachCharactersForEveryFonts(char);
+    }
+    setState(() {
+      _completed = true;
+    });
+    widget.onComplete(); // Call the completion function when done
+  }
+
+  Color _getColorForCharacterBorder(String char) {
+    ProcessedCharacter? pc = processedCharacters[char];
+    if (pc == null) {
+      return Colors.grey;
+    }
+    return pc.problems.isEmpty ? Colors.green : Colors.orange;
   }
 }

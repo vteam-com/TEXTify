@@ -20,22 +20,21 @@ class MatchedArtifact extends StatelessWidget {
   final bool showCorrectionRow;
   @override
   Widget build(BuildContext context) {
-    const TextStyle style = TextStyle(
-      fontSize: 20,
-      fontFamily: 'Courier',
-    );
+    const TextStyle style = TextStyle(fontSize: 20, fontFamily: 'Courier');
 
     final TextStyle styleExpected = style.copyWith(color: Colors.white);
 
-    final TextStyle styleMatching =
-        style.copyWith(color: Colors.lightGreen.shade400);
+    final TextStyle styleMatching = style.copyWith(
+      color: Colors.lightGreen.shade400,
+    );
 
     final TextStyle styleNoMatch = style.copyWith(color: Colors.red);
 
     final TextStyle styleCorrected = style.copyWith(color: Colors.orange);
 
-    final String endResultChar =
-        showCorrectionRow ? characterCorrected : characterFound;
+    final String endResultChar = showCorrectionRow
+        ? characterCorrected
+        : characterFound;
 
     return Container(
       margin: const EdgeInsets.all(1),
@@ -43,12 +42,11 @@ class MatchedArtifact extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border.all(
           color: characterExpected == endResultChar
-              ? Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: _withValuesAlpha)
-              : Colors.orange
-                  .withValues(alpha: _matchedArtifactWithValuesAlpha),
+              ? Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: _withValuesAlpha)
+              : Colors.orange.withValues(
+                  alpha: _matchedArtifactWithValuesAlpha,
+                ),
           width: 1.0,
         ),
         borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),

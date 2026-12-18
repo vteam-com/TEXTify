@@ -2,11 +2,14 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:textify_dashboard/panel1_source/image_source_clipboard.dart';
+import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
+import 'package:textify_dashboard/panel1_source/image_source_samples.dart';
 
-import 'image_source_clipboard.dart';
-import 'image_source_generated.dart';
-import 'image_source_samples.dart';
 export 'package:textify_dashboard/panel1_source/panel1_content.dart';
+
+const int _buildContentValue = 2;
+const int _indexLimit = 2;
 
 class PanelStep1Source extends StatefulWidget {
   const PanelStep1Source({
@@ -20,7 +23,8 @@ class PanelStep1Source extends StatefulWidget {
     List<String> expectedText,
     String fontName,
     bool includeSpaceDetection,
-  ) onSourceChanged;
+  )
+  onSourceChanged;
   final TransformationController transformationController;
 
   @override
@@ -28,11 +32,7 @@ class PanelStep1Source extends StatefulWidget {
 }
 
 // Choice of Images sources
-final List<String> tabSourceViews = [
-  'Generate',
-  'Samples',
-  'Clipboard',
-];
+final List<String> tabSourceViews = ['Generate', 'Samples', 'Clipboard'];
 
 int lastestSourceViewIndex = 0;
 
@@ -44,24 +44,20 @@ class PanelStep1SourceState extends State<PanelStep1Source>
     with SingleTickerProviderStateMixin {
   List<String> _expectedText = [];
   String _fontName = 'Font???';
-  bool _includeSpaceDetection = true;
-
-  // Keep track of user choices
   ui.Image? _imageSelected;
-
+  bool _includeSpaceDetection = true;
   late TabController _tabController;
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: tabSourceViews.length, vsync: this);
     _loadLastTab();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   @override
@@ -74,8 +70,7 @@ class PanelStep1SourceState extends State<PanelStep1Source>
             TabBar(
               isScrollable: true,
               controller: _tabController,
-              tabs:
-                  tabSourceViews.map((final String e) => Tab(text: e)).toList(),
+              tabs: tabSourceViews.map((String e) => Tab(text: e)).toList(),
               onTap: (index) {
                 // TabBar already animates the controller to the tapped index.
                 _saveLastTab(index);
@@ -87,9 +82,7 @@ class PanelStep1SourceState extends State<PanelStep1Source>
                 );
               },
             ),
-            IntrinsicHeight(
-              child: _buildContent(),
-            ),
+            IntrinsicHeight(child: _buildContent()),
           ],
         );
       },
@@ -102,39 +95,41 @@ class PanelStep1SourceState extends State<PanelStep1Source>
       case 1:
         return ImageSourceSamples(
           transformationController: widget.transformationController,
-          onImageChanged: (
-            final ui.Image? image,
-            final List<String> expectedText,
-            bool includeSpaceDetection,
-          ) async {
-            // async call back we must double check that the user is still on the same Tab
-            if (_tabController.index == 1) {
-              _imageSelected = image;
-              _expectedText = expectedText;
-              _includeSpaceDetection =
-                  expectedText.any((string) => string.contains(' '));
-
-              if (mounted) {
-                setState(() {
-                  widget.onSourceChanged(
-                    _imageSelected,
-                    _expectedText,
-                    _fontName,
-                    _includeSpaceDetection,
+          onImageChanged:
+              (
+                ui.Image? image,
+                List<String> expectedText,
+                bool includeSpaceDetection,
+              ) async {
+                // async call back we must double check that the user is still on the same Tab
+                if (_tabController.index == 1) {
+                  _imageSelected = image;
+                  _expectedText = expectedText;
+                  _includeSpaceDetection = expectedText.any(
+                    (string) => string.contains(' '),
                   );
-                });
-              }
-            }
-          },
+
+                  if (mounted) {
+                    setState(() {
+                      widget.onSourceChanged(
+                        _imageSelected,
+                        _expectedText,
+                        _fontName,
+                        _includeSpaceDetection,
+                      );
+                    });
+                  }
+                }
+              },
         );
 
       // Image source is from the Clipboard
-      case 2:
+      case _buildContentValue:
         return ImageSourceClipboard(
           transformationController: widget.transformationController,
-          onImageChanged: (final ui.Image? newImage) {
+          onImageChanged: (ui.Image? newImage) {
             // async call back we must double check that the user is still on the same Tab
-            if (_tabController.index == 2) {
+            if (_tabController.index == _indexLimit) {
               _imageSelected = newImage;
               _expectedText = [];
               _includeSpaceDetection = true;
@@ -157,30 +152,31 @@ class PanelStep1SourceState extends State<PanelStep1Source>
       default:
         return ImageSourceGenerated(
           transformationController: widget.transformationController,
-          onImageChanged: (
-            final ui.Image? newImage,
-            final List<String> expectedText,
-            final String fontName,
-            final bool includeSpaceDetections,
-          ) {
-            // async call back we must double check that the user is still on the same Tab
-            if (_tabController.index == 0) {
-              _imageSelected = newImage;
-              _expectedText = expectedText;
-              _fontName = fontName;
+          onImageChanged:
+              (
+                ui.Image? newImage,
+                List<String> expectedText,
+                String fontName,
+                bool includeSpaceDetections,
+              ) {
+                // async call back we must double check that the user is still on the same Tab
+                if (_tabController.index == 0) {
+                  _imageSelected = newImage;
+                  _expectedText = expectedText;
+                  _fontName = fontName;
 
-              if (mounted) {
-                setState(() {
-                  widget.onSourceChanged(
-                    _imageSelected,
-                    _expectedText,
-                    _fontName,
-                    _includeSpaceDetection,
-                  );
-                });
-              }
-            }
-          },
+                  if (mounted) {
+                    setState(() {
+                      widget.onSourceChanged(
+                        _imageSelected,
+                        _expectedText,
+                        _fontName,
+                        _includeSpaceDetection,
+                      );
+                    });
+                  }
+                }
+              },
         );
     }
   }
@@ -192,8 +188,10 @@ class PanelStep1SourceState extends State<PanelStep1Source>
       // waiting on SharedPreferences; the controller is no longer usable.
       return;
     }
-    lastestSourceViewIndex = (prefs.getInt('last_tab_index') ?? 0)
-        .clamp(0, tabSourceViews.length - 1);
+    lastestSourceViewIndex = (prefs.getInt('last_tab_index') ?? 0).clamp(
+      0,
+      tabSourceViews.length - 1,
+    );
     setState(() {
       // Jump (no animation) so the content below matches the restored tab.
       _tabController.index = lastestSourceViewIndex;

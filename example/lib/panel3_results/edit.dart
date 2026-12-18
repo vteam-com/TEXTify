@@ -10,6 +10,25 @@ import 'package:textify/models/score_match.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';
 
+const double _edgeInsetsAllValue = 4;
+const double _borderRadiusCircularRadius = 8.0;
+const double _displayMatrixPixelSize = 4;
+const int _lengthLimit = 2;
+const int _count = 20;
+const int _withAlphaA = 100;
+const double _containerHeight = 100;
+const double _containerWidth = 250;
+const double _buildHeaderEdgeInsetsAllValue = 4.0;
+const double _textStyleFontSize = 14;
+const int _colorFromARGBA = 255;
+const int _colorFromARGBR = 169;
+const int _colorFromARGBG = 61;
+const int _colorFromARGBB = 2;
+const int _scoreFactor = 100;
+const int _buildTemplatesValue = 2;
+const int _buildTemplatesValue2 = 3;
+const int _toStringAsFixedFractionDigits = 2;
+
 class EditScreen extends StatefulWidget {
   const EditScreen({
     super.key,
@@ -18,11 +37,10 @@ class EditScreen extends StatefulWidget {
     required this.characterExpected,
     required this.characterFound,
   });
-  final Textify textify;
   final Artifact artifact;
   final String characterExpected;
   final String characterFound;
-
+  final Textify textify;
   @override
   State<EditScreen> createState() => _EditScreenState();
 }
@@ -40,43 +58,39 @@ class _EditScreenState extends State<EditScreen> {
           },
         ),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          child: _buildContent(context),
-        ),
-      ),
+      body: Center(child: SingleChildScrollView(child: _buildContent(context))),
     );
   }
 
-  String attributeOfMatrix(final String title, Artifact matrix) {
-    return '$title\n${matrix.cols}x${matrix.rows} E:${widget.artifact.enclosures} '
-        '${captionWithYesNo("VL", matrix.verticalLineLeft)} ${captionWithYesNo("VR", matrix.verticalLineRight)} ${captionWithYesNo("P", matrix.isPunctuation())}';
-  }
-
   String attributeOfCharacterDefinition(
-    final String title,
+    String title,
     CharacterDefinition template,
   ) {
     return '$title\n40x60 E:${template.enclosures} '
         '${captionWithYesNo("VL", template.lineLeft)} ${captionWithYesNo("VR", template.lineRight)} ${captionWithYesNo("P", template.isPunctuation)}';
   }
 
-  String captionWithYesNo(final String caption, final bool value) {
+  String attributeOfMatrix(String title, Artifact matrix) {
+    return '$title\n${matrix.cols}x${matrix.rows} E:${widget.artifact.enclosures} '
+        '${captionWithYesNo("VL", matrix.verticalLineLeft)} ${captionWithYesNo("VR", matrix.verticalLineRight)} ${captionWithYesNo("P", matrix.isPunctuation())}';
+  }
+
+  String captionWithYesNo(String caption, bool value) {
     return '$caption:${value ? 'Y' : 'N'}';
   }
 
   static Widget _buildArtifactGrid(
-    final String title,
-    final Color headerBackgroundColor,
-    final Artifact matrix1,
-    final Artifact? matrix2,
-    final textForClipboard,
+    String title,
+    Color headerBackgroundColor,
+    Artifact matrix1,
+    Artifact? matrix2,
+    textForClipboard,
   ) {
     return Container(
-      margin: EdgeInsets.all(4),
+      margin: EdgeInsets.all(_edgeInsetsAllValue),
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -95,16 +109,16 @@ class _EditScreenState extends State<EditScreen> {
           DisplayMatrix(
             matrix1: matrix1,
             matrix2: matrix2,
-            pixelSize: 4,
+            pixelSize: _displayMatrixPixelSize,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildContent(final BuildContext context) {
-    final List<ScoreMatch> scoreMatches =
-        widget.textify.getMatchingScoresOfNormalizedMatrix(widget.artifact);
+  Widget _buildContent(BuildContext context) {
+    final List<ScoreMatch> scoreMatches = widget.textify
+        .getMatchingScoresOfNormalizedMatrix(widget.artifact);
 
     final ScoreMatch scoreOfExpectedCharacter = scoreMatches.firstWhere(
       (scoreMatch) => scoreMatch.character == widget.characterExpected,
@@ -124,13 +138,13 @@ class _EditScreenState extends State<EditScreen> {
     // Make sure that we don't have redundant trailing entries
     final scoresMatchToDisplay = scoreMatches
         .fold<List<ScoreMatch>>([], (uniqueList, entry) {
-          if (uniqueList.length < 2 ||
+          if (uniqueList.length < _lengthLimit ||
               !uniqueList.any((e) => e.character == entry.character)) {
             uniqueList.add(entry);
           }
           return uniqueList;
         })
-        .take(20)
+        .take(_count)
         .toList();
 
     final int w = widget.textify.templateWidth;
@@ -150,11 +164,8 @@ class _EditScreenState extends State<EditScreen> {
 
       // Artifact Adjusted
       _buildArtifactGrid(
-        attributeOfMatrix(
-          'Artifact\nNormalized',
-          normalized,
-        ),
-        Colors.grey.withAlpha(100),
+        attributeOfMatrix('Artifact\nNormalized', normalized),
+        Colors.grey.withAlpha(_withAlphaA),
         normalized,
         null,
         normalized.gridToString(forCode: true),
@@ -175,37 +186,35 @@ class _EditScreenState extends State<EditScreen> {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child:
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: widgets),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: widgets,
+      ),
     );
   }
 
   static Widget _buildHeader(
-    final String title,
-    final Color headerBackgroundColor,
-    final Widget copyButton,
+    String title,
+    Color headerBackgroundColor,
+    Widget copyButton,
   ) {
     return Container(
-      height: 100,
-      width: 250,
+      height: _containerHeight,
+      width: _containerWidth,
       color: headerBackgroundColor,
-      padding: const EdgeInsets.all(4.0),
-      margin: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.all(_buildHeaderEdgeInsetsAllValue),
+      margin: const EdgeInsets.all(_buildHeaderEdgeInsetsAllValue),
       child: Stack(
         alignment: AlignmentDirectional.topStart,
         children: [
           Text(
             title,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: _textStyleFontSize,
               fontFamily: 'Courier',
             ),
           ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: copyButton,
-          ),
+          Positioned(bottom: 0, right: 0, child: copyButton),
         ],
       ),
     );
@@ -213,11 +222,11 @@ class _EditScreenState extends State<EditScreen> {
 
   List<Widget> _buildTemplates(
     List<ScoreMatch> scoreMatches,
-    final int w,
-    final int h,
-    final Artifact matrixNormalized,
+    int w,
+    int h,
+    Artifact matrixNormalized,
     // Expected
-    final String characterExpected,
+    String characterExpected,
   ) {
     List<Widget> widgets = [];
 
@@ -227,24 +236,31 @@ class _EditScreenState extends State<EditScreen> {
       if (match.score > 0) {
         String title = 'Match ${++index}';
         Color headerColor = index == 1
-            ? const Color.fromARGB(255, 169, 61, 2)
-            : Colors.red.withAlpha(100);
+            ? const Color.fromARGB(
+                _colorFromARGBA,
+                _colorFromARGBR,
+                _colorFromARGBG,
+                _colorFromARGBB,
+              )
+            : Colors.red.withAlpha(_withAlphaA);
         if (match.character == characterExpected) {
           title += ' EXPECTED';
-          headerColor = Colors.green.withAlpha(100);
+          headerColor = Colors.green.withAlpha(_withAlphaA);
         }
 
-        final CharacterDefinition? definition =
-            Textify.characterDefinitions.getDefinition(match.character);
+        final CharacterDefinition? definition = Textify.characterDefinitions
+            .getDefinition(match.character);
         if (definition != null) {
           final templateMatrix = definition.matrices[match.matrixIndex];
 
           title +=
-              '\n"${match.character}" [${templateMatrix.font}]\nScore ${(match.score * 100).toStringAsFixed(1)}% ${attributeOfCharacterDefinition('', definition)}';
+              '\n"${match.character}" [${templateMatrix.font}]\nScore ${(match.score * _scoreFactor).toStringAsFixed(1)}% ${attributeOfCharacterDefinition('', definition)}';
         }
 
-        final Artifact characterMatrix = Textify.characterDefinitions
-            .getMatrix(match.character, match.matrixIndex);
+        final Artifact characterMatrix = Textify.characterDefinitions.getMatrix(
+          match.character,
+          match.matrixIndex,
+        );
 
         widgets.add(
           Column(
@@ -259,9 +275,12 @@ class _EditScreenState extends State<EditScreen> {
               ..._buildVariations(
                 match.character,
                 matrixNormalized,
-                [0, 1, 2, 3]
-                    .where((number) => number != match.matrixIndex)
-                    .toList(),
+                [
+                  0,
+                  1,
+                  _buildTemplatesValue,
+                  _buildTemplatesValue2,
+                ].where((number) => number != match.matrixIndex).toList(),
               ),
             ],
           ),
@@ -271,10 +290,43 @@ class _EditScreenState extends State<EditScreen> {
     return widgets;
   }
 
+  Widget? _buildVariation(
+    String character,
+    Artifact matrixFound,
+    int matrixIndex,
+  ) {
+    final CharacterDefinition? definition = Textify.characterDefinitions
+        .getDefinition(character);
+    if (definition != null && matrixIndex < definition.matrices.length) {
+      final templatedMatrix = definition.matrices[matrixIndex];
+
+      final double scoreForThisVariation =
+          Artifact.hammingDistancePercentageOfTwoArtifacts(
+            matrixFound,
+            templatedMatrix,
+          ) *
+          100;
+
+      final Artifact characterMatrix = Textify.characterDefinitions.getMatrix(
+        character,
+        matrixIndex,
+      );
+
+      return _buildArtifactGrid(
+        '"$character" [${templatedMatrix.font}]\nScore ${scoreForThisVariation.toStringAsFixed(_toStringAsFixedFractionDigits)}%',
+        Colors.grey.shade900,
+        matrixFound,
+        characterMatrix,
+        characterMatrix..gridToString(forCode: true),
+      );
+    }
+    return null;
+  }
+
   List<Widget> _buildVariations(
-    final String character,
-    final Artifact matrixFound,
-    final List<int> matrixIndexes,
+    String character,
+    Artifact matrixFound,
+    List<int> matrixIndexes,
   ) {
     List<Widget> widgets = [];
     for (final matrixIndex in matrixIndexes) {
@@ -284,36 +336,5 @@ class _EditScreenState extends State<EditScreen> {
       }
     }
     return widgets;
-  }
-
-  Widget? _buildVariation(
-    final String character,
-    final Artifact matrixFound,
-    final int matrixIndex,
-  ) {
-    final CharacterDefinition? definition =
-        Textify.characterDefinitions.getDefinition(character);
-    if (definition != null && matrixIndex < definition.matrices.length) {
-      final templatedMatrix = definition.matrices[matrixIndex];
-
-      final double scoreForThisVariation =
-          Artifact.hammingDistancePercentageOfTwoArtifacts(
-                matrixFound,
-                templatedMatrix,
-              ) *
-              100;
-
-      final Artifact characterMatrix =
-          Textify.characterDefinitions.getMatrix(character, matrixIndex);
-
-      return _buildArtifactGrid(
-        '"$character" [${templatedMatrix.font}]\nScore ${scoreForThisVariation.toStringAsFixed(2)}%',
-        Colors.grey.shade900,
-        matrixFound,
-        characterMatrix,
-        characterMatrix..gridToString(forCode: true),
-      );
-    }
-    return null;
   }
 }

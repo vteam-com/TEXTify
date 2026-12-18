@@ -7,6 +7,15 @@ import 'package:textify_dashboard/generate_samples/generate_image.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';
 
+const double _defaultFontSize = 10;
+const int _lengthFactor = 2;
+const int _yOffset = 8;
+const double _drawTextFontSize = 8;
+const int _xOffset = 2;
+const int _paintArtifactsInRowYOffset = 2;
+const int _withAlphaA = 100;
+const int _topOffset = 20;
+
 class PaintArtifacts extends CustomPainter {
   PaintArtifacts({
     required this.textify,
@@ -64,10 +73,10 @@ class PaintArtifacts extends CustomPainter {
   /// - [borderColor]: The [Color] of the rectangle's border.
   /// - [borderWidth]: The width of the border. Defaults to 2.0.
   void _drawRectangle(
-    final Canvas canvas,
-    final IntRect bandRect,
-    final Color backgroundColor,
-    final Color borderColor,
+    Canvas canvas,
+    IntRect bandRect,
+    Color backgroundColor,
+    Color borderColor,
   ) {
     // Draw the filled rectangle
     final Paint fillPaint = Paint();
@@ -89,16 +98,13 @@ class PaintArtifacts extends CustomPainter {
     int x,
     int y,
     String text, [
-    double fontSize = 10,
+    double fontSize = _defaultFontSize,
     TextAlign textAlign = TextAlign.left,
   ]) {
     // Draw information about the band
     final textSpan = TextSpan(
       text: text,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: fontSize,
-      ),
+      style: TextStyle(color: Colors.white, fontSize: fontSize),
     );
     final textPainter = TextPainter(
       text: textSpan,
@@ -106,13 +112,10 @@ class PaintArtifacts extends CustomPainter {
       textDirection: TextDirection.ltr,
     );
     textPainter.layout();
-    textPainter.paint(
-      canvas,
-      Offset(x.toDouble(), y.toDouble()),
-    );
+    textPainter.paint(canvas, Offset(x.toDouble(), y.toDouble()));
   }
 
-  String _getBandTitle(final Band band) {
+  String _getBandTitle(Band band) {
     int id = textify.bands.list.indexOf(band) + 1;
     return '#$id$band';
   }
@@ -124,7 +127,7 @@ class PaintArtifacts extends CustomPainter {
   /// with each column filled from the bottom up based on the count of true cells.
   ///
   /// Returns a new Artifact representing the horizontal histogram.
-  Artifact getHistogramHorizontalArtifact(final Artifact artifact) {
+  Artifact getHistogramHorizontalArtifact(Artifact artifact) {
     int width = artifact.cols;
 
     // Step 1: Compute vertical projection (count active pixels per column)
@@ -144,15 +147,12 @@ class PaintArtifacts extends CustomPainter {
   }
 
   void _paintArtifactsInRow({
-    required final Canvas canvas,
-    required final List<Artifact> artifacts,
-    required final bool showRegions,
-    required final bool showHistogram,
+    required Canvas canvas,
+    required List<Artifact> artifacts,
+    required bool showRegions,
+    required bool showHistogram,
   }) {
-    List<Color> colors = [
-      Colors.blue.shade300,
-      Colors.green.shade300,
-    ];
+    List<Color> colors = [Colors.blue.shade300, Colors.green.shade300];
 
     // artifact in that band
     int id = 1;
@@ -170,19 +170,20 @@ class PaintArtifacts extends CustomPainter {
 
       _drawText(
         canvas,
-        artifact.rectAdjusted.topCenter.x - (id.toString().length * 2),
-        artifact.rectAdjusted.topCenter.y - 8,
+        artifact.rectAdjusted.topCenter.x -
+            (id.toString().length * _lengthFactor),
+        artifact.rectAdjusted.topCenter.y - _yOffset,
         id.toString(),
-        8,
+        _drawTextFontSize,
         TextAlign.left,
       );
 
       _drawText(
         canvas,
-        artifact.rectAdjusted.bottomCenter.x - 2,
-        artifact.rectAdjusted.bottomCenter.y - 2,
+        artifact.rectAdjusted.bottomCenter.x - _xOffset,
+        artifact.rectAdjusted.bottomCenter.y - _paintArtifactsInRowYOffset,
         artifact.matchingCharacter,
-        8,
+        _drawTextFontSize,
         TextAlign.center,
       );
       id++;
@@ -190,10 +191,10 @@ class PaintArtifacts extends CustomPainter {
   }
 
   void _paintArtifactsExactlyWhereTheyAreFound({
-    required final Canvas canvas,
-    required final List<Artifact> artifacts,
-    required final bool showRegions,
-    required final bool showHistogram,
+    required Canvas canvas,
+    required List<Artifact> artifacts,
+    required bool showRegions,
+    required bool showHistogram,
   }) {
     // Rainbow colors
     List<Color> colors = [
@@ -228,27 +229,22 @@ class PaintArtifacts extends CustomPainter {
   }
 
   void _paintBand({
-    required final Canvas canvas,
+    required Canvas canvas,
     required String title,
     required IntRect rect,
-    required final Color backgroundColor,
+    required Color backgroundColor,
   }) {
     // main region in blue
     _drawRectangle(
       canvas,
       rect,
       backgroundColor,
-      Colors.white.withAlpha(100),
+      Colors.white.withAlpha(_withAlphaA),
     );
 
     // information about the band
     if (title.isNotEmpty) {
-      _drawText(
-        canvas,
-        rect.left,
-        rect.top - 20,
-        title,
-      );
+      _drawText(canvas, rect.left, rect.top - _topOffset, title);
     }
   }
 }

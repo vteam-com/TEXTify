@@ -9,10 +9,15 @@ import 'package:textify_dashboard/background_ocr.dart';
 import 'package:textify_dashboard/panel1_source/debounce.dart';
 import 'package:textify_dashboard/panel1_source/panel1_source.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps.dart';
+import 'package:textify_dashboard/panel3_results/panel3_results.dart';
 import 'package:textify_dashboard/settings.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
-import 'panel3_results/panel3_results.dart';
+const int _durationMilliseconds = 1000;
+const double _edgeInsetsAllValue = 20.0;
+const double _borderRadiusCircularRadius = 13;
+const double _expansionPanelListMaterialGapSize = 10;
+const int _homeScreenStateValue = 2;
 
 ///
 class HomeScreen extends StatefulWidget {
@@ -24,21 +29,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Textify _textify;
   late TextifyConfig _config;
-
-  Debouncer debouncer = Debouncer(const Duration(milliseconds: 1000));
-
-  final Settings _settings = Settings();
-
-  ui.Image? _imageSource;
   String _fontName = '';
+  ui.Image? _imageSource;
+  final Settings _settings = Settings();
   List<String> _stringsExpectedToBeFoundInTheImage = [];
-  ViewAs viewAs = ViewAs.characters;
-
+  late Textify _textify;
   final TransformationController _transformationController =
       TransformationController();
-
+  Debouncer debouncer = Debouncer(
+    const Duration(milliseconds: _durationMilliseconds),
+  );
+  ViewAs viewAs = ViewAs.characters;
   @override
   void initState() {
     super.initState();
@@ -52,29 +54,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _settings.load();
   }
 
-  Future<void> _initInBackground() async {
-    // Load the raw JSON on the main isolate (async I/O, non-blocking)
-    final String jsonString = await rootBundle.loadString(
-      'packages/textify/assets/matrices.json',
-    );
-
-    // Parse on the main isolate — CharacterDefinitions is a static singleton
-    // that must be populated here. The cache avoids re-serializing later.
-    Textify.characterDefinitions.fromJsonString(jsonString);
-
-    if (mounted) {
-      _debouceStartConvertImageToText();
-    }
-  }
-
-  void _applyConfigAndRefresh(TextifyConfig config) {
-    setState(() {
-      _config = config;
-      _textify = Textify(config: _config);
-      _debouceStartConvertImageToText();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
@@ -83,12 +62,12 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: colorScheme.surfaceContainer,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(_edgeInsetsAllValue),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
             child: ExpansionPanelList(
               expandedHeaderPadding: const EdgeInsets.all(0),
-              materialGapSize: 10,
+              materialGapSize: _expansionPanelListMaterialGapSize,
               expansionCallback: (int index, bool isExpanded) {
                 setState(() {
                   switch (index) {
@@ -96,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _settings.isExpandedSource = isExpanded;
                     case 1:
                       _settings.isExpandedArtifactFound = isExpanded;
-                    case 2:
+                    case _homeScreenStateValue:
                       _settings.isExpandedResults = isExpanded;
                   }
                 });
@@ -113,23 +92,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   isExpanded: _settings.isExpandedSource,
                   content: PanelStep1Source(
                     transformationController: _transformationController,
-                    onSourceChanged: (
-                      final ui.Image? newImage,
-                      final List<String> expectedText,
-                      final String fontName,
-                      final bool includeSpaceDetection,
-                    ) {
-                      setState(() {
-                        _imageSource = newImage;
-                        centerViewers();
-                        _stringsExpectedToBeFoundInTheImage = expectedText
-                            .where((str) => str.isNotEmpty)
-                            .toList(); // remove empty entries
-                        _fontName = fontName;
-                      });
+                    onSourceChanged:
+                        (
+                          ui.Image? newImage,
+                          List<String> expectedText,
+                          String fontName,
+                          bool includeSpaceDetection,
+                        ) {
+                          setState(() {
+                            _imageSource = newImage;
+                            centerViewers();
+                            _stringsExpectedToBeFoundInTheImage = expectedText
+                                .where((str) => str.isNotEmpty)
+                                .toList(); // remove empty entries
+                            _fontName = fontName;
+                          });
 
-                      _debouceStartConvertImageToText();
-                    },
+                          _debouceStartConvertImageToText();
+                        },
                   ),
                 ),
 
@@ -152,13 +132,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                     kernelSizeDilate: _textify.config.dilationSize,
-                    displayChoicesChanged: (
-                      final int sizeDilate,
-                    ) {
+                    displayChoicesChanged: (int sizeDilate) {
                       _applyConfigAndRefresh(
-                        _config.copyWith(
-                          dilationSize: max(1, sizeDilate),
-                        ),
+                        _config.copyWith(dilationSize: max(1, sizeDilate)),
                       );
                     },
                     matchingThreshold: _textify.config.matchingThreshold,
@@ -234,6 +210,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return percentage;
   }
 
+  void _applyConfigAndRefresh(TextifyConfig config) {
+    setState(() {
+      _config = config;
+      _textify = Textify(config: _config);
+      _debouceStartConvertImageToText();
+    });
+  }
+
   void _clearState() {
     if (mounted) {
       setState(() {
@@ -246,6 +230,26 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _debouceStartConvertImageToText() {
+    if (_imageSource == null) {
+      _clearState();
+      return;
+    }
+
+    debouncer.run(() async {
+      final result = await processImageWithBackgroundIsolate(
+        image: _imageSource!,
+        config: _config,
+        characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
+      );
+      if (mounted) {
+        setState(() {
+          _textify = result;
+        });
+      }
+    });
+  }
+
   String _getDimensionOfImageSource(ui.Image? imageSource) {
     if (imageSource == null) {
       return '';
@@ -253,25 +257,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return '${imageSource.width} x ${imageSource.height}';
   }
 
-  void _debouceStartConvertImageToText() {
-    if (_imageSource == null) {
-      _clearState();
-      return;
-    }
-
-    debouncer.run(
-      () async {
-        final result = await processImageWithBackgroundIsolate(
-          image: _imageSource!,
-          config: _config,
-          characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
-        );
-        if (mounted) {
-          setState(() {
-            _textify = result;
-          });
-        }
-      },
+  Future<void> _initInBackground() async {
+    // Load the raw JSON on the main isolate (async I/O, non-blocking)
+    final String jsonString = await rootBundle.loadString(
+      'packages/textify/assets/matrices.json',
     );
+
+    // Parse on the main isolate — CharacterDefinitions is a static singleton
+    // that must be populated here. The cache avoids re-serializing later.
+    Textify.characterDefinitions.fromJsonString(jsonString);
+
+    if (mounted) {
+      _debouceStartConvertImageToText();
+    }
   }
 }

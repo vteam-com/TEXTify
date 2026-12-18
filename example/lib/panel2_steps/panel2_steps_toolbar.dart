@@ -41,27 +41,24 @@ class Panel2Toolbar extends StatefulWidget {
     required this.onMaxProcessingTimeChanged,
     required this.onReset,
   });
-
-  static const int timeoutStepMs = 1000;
-  static const int timeoutMinMs = 1000;
-
-  final ViewAs viewAsStep;
-  final Function(ViewAs) onViewChanged;
-  final TransformationController transformationController;
-  final bool showRegions;
   final bool excludeLongLines;
-  final Function(bool) onExcludeLongLinesChanged;
-  final bool showHistograms;
   final int kernelSizeDilate;
-  final Function(int) onDelateChanged;
   final double matchingThreshold;
-  final Function(double) onMatchingThresholdChanged;
   final int maxProcessingTimeMs;
+  final Function(int) onDelateChanged;
+  final Function(bool) onExcludeLongLinesChanged;
+  final Function(double) onMatchingThresholdChanged;
   final Function(int) onMaxProcessingTimeChanged;
-  final Function(bool) onShowRegionsChanged;
-  final Function(bool) onShowHistogramsChanged;
   final Function onReset;
-
+  final Function(bool) onShowHistogramsChanged;
+  final Function(bool) onShowRegionsChanged;
+  final Function(ViewAs) onViewChanged;
+  final bool showHistograms;
+  final bool showRegions;
+  static const int timeoutMinMs = 1000;
+  static const int timeoutStepMs = 1000;
+  final TransformationController transformationController;
+  final ViewAs viewAsStep;
   @override
   State<Panel2Toolbar> createState() => _Panel2ToolbarState();
 }
@@ -122,7 +119,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
                 onPressed: () {
                   widget.transformationController.value =
                       widget.transformationController.value *
-                          (1 / _panel2ToolbarStateValue);
+                      (1 / _panel2ToolbarStateValue);
                 },
                 child: const Text('-'),
               ),
@@ -138,9 +135,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
           ),
         ),
 
-        IntrinsicWidth(
-          child: _buildDilateButtons(),
-        ),
+        IntrinsicWidth(child: _buildDilateButtons()),
 
         IntrinsicWidth(
           child: Row(
@@ -194,8 +189,9 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
                 ),
               ),
               Text(
-                widget.matchingThreshold
-                    .toStringAsFixed(_toStringAsFixedFractionDigits),
+                widget.matchingThreshold.toStringAsFixed(
+                  _toStringAsFixedFractionDigits,
+                ),
               ),
             ],
           ),
@@ -234,10 +230,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
   }
 
   Widget _buildButton(String label, VoidCallback onPressed) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      child: Text(label),
-    );
+    return OutlinedButton(onPressed: onPressed, child: Text(label));
   }
 
   Widget _buildDilateButtons() {
@@ -246,19 +239,12 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
       children: [
         _buildButton('-', () {
           if (widget.kernelSizeDilate > 0) {
-            widget.onDelateChanged(
-              widget.kernelSizeDilate - 1,
-            );
+            widget.onDelateChanged(widget.kernelSizeDilate - 1);
           }
         }),
-        Text(
-          'Dilate\n${widget.kernelSizeDilate}',
-          textAlign: TextAlign.center,
-        ),
+        Text('Dilate\n${widget.kernelSizeDilate}', textAlign: TextAlign.center),
         _buildButton('+', () {
-          widget.onDelateChanged(
-            widget.kernelSizeDilate + 1,
-          );
+          widget.onDelateChanged(widget.kernelSizeDilate + 1);
         }),
       ],
     );

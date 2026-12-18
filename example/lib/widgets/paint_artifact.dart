@@ -3,18 +3,19 @@ import 'package:textify/artifact.dart';
 import 'package:textify/artifact_analysis.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';
 
+const double _displayArtifactValue = 4.0;
+const int _withAlphaA = 100;
+const double _borderRadiusCircularRadius = 4;
+const double _edgeInsetsOnlyBottom = 8;
+
 /// A widget that displays an artifact with its details.
 class DisplayArtifact extends StatelessWidget {
-  const DisplayArtifact({
-    super.key,
-    required this.artifact,
-  })  : showHistogram = false,
-        pixelSize = 4.0;
-
+  const DisplayArtifact({super.key, required this.artifact})
+    : showHistogram = false,
+      pixelSize = _displayArtifactValue;
   final Artifact artifact;
-  final bool showHistogram;
   final double pixelSize;
-
+  final bool showHistogram;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -24,10 +25,10 @@ class DisplayArtifact extends StatelessWidget {
         // Artifact visualization
         Container(
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.withAlpha(100)),
-            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: Colors.grey.withAlpha(_withAlphaA)),
+            borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
           ),
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: const EdgeInsets.only(bottom: _edgeInsetsOnlyBottom),
           child: SizedBox(
             width: artifact.cols * pixelSize,
             height: artifact.rows * pixelSize,
@@ -61,8 +62,8 @@ class _ArtifactPainter extends CustomPainter {
     final Color color = artifact.needsInspection
         ? Colors.red
         : artifact.wasPartOfSplit
-            ? Colors.lightGreenAccent
-            : Colors.blue.shade300;
+        ? Colors.lightGreenAccent
+        : Colors.blue.shade300;
 
     paintMatrix(
       canvas,
@@ -81,7 +82,7 @@ class _ArtifactPainter extends CustomPainter {
       oldDelegate.pixelSize != pixelSize;
 
   /// Creates a new Artifact representing the horizontal histogram of this artifact.
-  Artifact _getHistogramHorizontalArtifact(final Artifact artifact) {
+  Artifact _getHistogramHorizontalArtifact(Artifact artifact) {
     int width = artifact.cols;
 
     // Step 1: Compute vertical projection (count active pixels per column)

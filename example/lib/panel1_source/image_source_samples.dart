@@ -20,7 +20,8 @@ class ImageSourceSamples extends StatefulWidget {
     ui.Image?,
     List<String> expectedStrings,
     bool includeSpaceDetection,
-  ) onImageChanged;
+  )
+  onImageChanged;
   final TransformationController transformationController;
 
   @override
@@ -90,14 +91,8 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
           // cspell:disable-next-line
           'Tuca Cha E Cafe, PORTO',
     ),
-    ImageData(
-      'bank-statement.png',
-      '',
-    ),
-    ImageData(
-      'chase.webp',
-      '',
-    ),
+    ImageData('bank-statement.png', ''),
+    ImageData('chase.webp', ''),
     ImageData(
       'the-quick-brown-fox.png',
       'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG\nThe quick brown fox jumps over the lazy dog\n2025-12-31',
@@ -115,10 +110,7 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
       'mixed-case-sentence.png',
       'OpenAI Released GPT In 2020.\nVersion 4 Arrived In March 2023.',
     ),
-    ImageData(
-      'single-line-large.png',
-      'WAREHOUSE PICKUP 9AM',
-    ),
+    ImageData('single-line-large.png', 'WAREHOUSE PICKUP 9AM'),
     ImageData(
       'numbers-grid.png',
       '1001 2002 3003\n4004 5005 6006\n7007 8008 9009',
@@ -217,8 +209,9 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
   }
 
   void _loadCurrentImage() async {
-    final ui.Image image =
-        await getUiImageFromAsset(getSampleAssetName(_currentIndex));
+    final ui.Image image = await getUiImageFromAsset(
+      getSampleAssetName(_currentIndex),
+    );
 
     widget.onImageChanged(image, getSampleExpectedText(_currentIndex), true);
   }

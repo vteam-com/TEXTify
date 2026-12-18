@@ -13,10 +13,9 @@ class TextifyingImage extends StatefulWidget {
     required this.image,
     required this.expectedText,
   });
-  final Textify textify;
-  final ui.Image image;
   final String expectedText;
-
+  final ui.Image image;
+  final Textify textify;
   @override
   State<TextifyingImage> createState() => _TextifyingImageState();
 }

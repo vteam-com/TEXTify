@@ -9,6 +9,13 @@ import 'package:textify_dashboard/widgets/display_artifact.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/paint_artifact.dart';
 
+const double _sizedBoxWidth = 400;
+const double _rowSpacing = 40;
+const double _columnSpacing = 10;
+const double _textStyleFontSize = 20;
+const int _matchingScoreFactor = 100;
+const double _maxHeightOffset = 100;
+
 const int offsetX = 00;
 const int offsetY = 14;
 
@@ -20,19 +27,54 @@ class DisplayBandsAndArtifacts extends StatefulWidget {
     required this.showRegions,
     required this.showHistogram,
   });
-
+  final bool showHistogram;
+  final bool showRegions;
   final Textify textify;
   final ViewAs viewAs;
-  final bool showRegions;
-  final bool showHistogram;
-
   @override
   State<DisplayBandsAndArtifacts> createState() =>
       _DisplayBandsAndArtifactsState();
 }
 
 class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
-  void _handleTapDown(final TapDownDetails details) {
+  @override
+  Widget build(BuildContext context) {
+    int maxWidth = 0;
+    int maxHeight = 0;
+
+    for (final Band band in widget.textify.bands.list) {
+      if (band.artifacts.isNotEmpty) {
+        late IntRect rect;
+        if (widget.viewAs == ViewAs.characters) {
+          rect = band.rectangleAdjusted;
+        } else {
+          rect = band.rectangleOriginal;
+        }
+        maxWidth = max(maxWidth, rect.right + offsetX);
+        maxHeight = max(maxHeight, rect.bottom + offsetY);
+      }
+    }
+
+    return SizedBox(
+      width: maxWidth.toDouble(),
+      height: maxHeight + _maxHeightOffset,
+      child: GestureDetector(
+        onTapDown: _handleTapDown,
+        child: CustomPaint(
+          key: Key(widget.textify.processEnd.toString()),
+          painter: PaintArtifacts(
+            textify: widget.textify,
+            viewAs: widget.viewAs,
+            showRegions: widget.showRegions,
+            showHistogram: widget.showHistogram,
+          ),
+          size: Size(maxWidth.toDouble(), maxHeight.toDouble()),
+        ),
+      ),
+    );
+  }
+
+  void _handleTapDown(TapDownDetails details) {
     final IntOffset localPosition = IntOffset(
       details.localPosition.dx.toInt(),
       details.localPosition.dy.toInt(),
@@ -59,26 +101,24 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
         title: Text('Artifact ${artifact.matchingCharacterDescription}'),
         content: SingleChildScrollView(
           child: SizedBox(
-            width: 400,
+            width: _sizedBoxWidth,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: 40,
+              spacing: _rowSpacing,
               children: [
-                DisplayArtifact(
-                  artifact: artifact,
-                ),
+                DisplayArtifact(artifact: artifact),
                 Column(
-                  spacing: 10,
+                  spacing: _columnSpacing,
                   children: [
                     // Artifact details
                     Text(
                       '"${artifact.matchingCharacter}"',
-                      style: TextStyle(fontSize: 20),
+                      style: TextStyle(fontSize: _textStyleFontSize),
                     ),
                     Text(
-                      'Score: ${(artifact.matchingScore * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(fontSize: 20),
+                      'Score: ${(artifact.matchingScore * _matchingScoreFactor).toStringAsFixed(1)}%',
+                      style: TextStyle(fontSize: _textStyleFontSize),
                     ),
                     Text(
                       'Position: ${artifact.locationFound.x}, ${artifact.locationFound.y}',
@@ -108,43 +148,6 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
             child: const Text('Close'),
           ),
         ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    int maxWidth = 0;
-    int maxHeight = 0;
-
-    for (final Band band in widget.textify.bands.list) {
-      if (band.artifacts.isNotEmpty) {
-        late IntRect rect;
-        if (widget.viewAs == ViewAs.characters) {
-          rect = band.rectangleAdjusted;
-        } else {
-          rect = band.rectangleOriginal;
-        }
-        maxWidth = max(maxWidth, rect.right + offsetX);
-        maxHeight = max(maxHeight, rect.bottom + offsetY);
-      }
-    }
-
-    return SizedBox(
-      width: maxWidth.toDouble(),
-      height: maxHeight + 100,
-      child: GestureDetector(
-        onTapDown: _handleTapDown,
-        child: CustomPaint(
-          key: Key(widget.textify.processEnd.toString()),
-          painter: PaintArtifacts(
-            textify: widget.textify,
-            viewAs: widget.viewAs,
-            showRegions: widget.showRegions,
-            showHistogram: widget.showHistogram,
-          ),
-          size: Size(maxWidth.toDouble(), maxHeight.toDouble()),
-        ),
       ),
     );
   }

@@ -2,11 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:textify/band.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';
+import 'package:textify_dashboard/panel3_results/edit.dart';
+import 'package:textify_dashboard/panel3_results/matched_artifact.dart';
 import 'package:textify_dashboard/panel3_results/panel3_toolbar.dart';
 import 'package:textify_dashboard/settings.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
-import 'edit.dart';
-import 'matched_artifact.dart';
+
+const double _sizedBoxHeight = 300;
+const double _textStyleFontSize = 16.0;
+const double _selectableTextCursorWidth = 2.0;
+const double _radiusCircularRadius = 2.0;
+const double _edgeInsetsAllValue = 8.0;
+const double _edgeInsetsSymmetricVertical = 6.0;
+const double _columnSpacing = 10;
+const double _compareStringPercentageResult = 100.0;
+const int _compareStringPercentageValue = 100;
+const double _clampUpperLimit = 100.0;
 
 class PanelStep4Results extends StatefulWidget {
   const PanelStep4Results({
@@ -17,13 +28,11 @@ class PanelStep4Results extends StatefulWidget {
     required this.settings,
     required this.onSettingsChanged,
   });
-
-  final String font;
-  final Textify textify;
   final List<String> expectedStrings;
+  final String font;
   final Function onSettingsChanged;
   final Settings settings;
-
+  final Textify textify;
   @override
   State<PanelStep4Results> createState() => _PanelStep4ResultsState();
 }
@@ -38,7 +47,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
     }
   }
 
-  void onApplyDictionaryToggled(final bool onOff) async {
+  void onApplyDictionaryToggled(bool onOff) async {
     widget.settings.applyDictionary = (onOff == true);
     await widget.settings.save();
     await widget.onSettingsChanged();
@@ -46,85 +55,6 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
     setState(() {
       // update
     });
-  }
-
-  /// Builds a free-style results view for the `Textify` data, displaying the full text found in a selectable `Text` widget with a Courier font and blue cursor.
-  Widget _buildFreeStyleResults(final BuildContext context) {
-    return PanelStepContent(
-      top: panelStep4toolbar(
-        widget.settings.applyDictionary,
-        onApplyDictionaryToggled,
-      ),
-      center: SizedBox(
-        height: 300,
-        child: SingleChildScrollView(
-          child: SelectableText(
-            widget.textify.textFound,
-            style: const TextStyle(
-              fontFamily: 'Courier',
-              fontSize: 16.0,
-            ),
-            showCursor: true,
-            cursorColor: Colors.blue,
-            cursorWidth: 2.0,
-            cursorRadius: const Radius.circular(2.0),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Builds a list of matched artifacts for each band in the `Textify` data.
-  ///
-  /// This method iterates through the bands and lines in the `Textify` data,
-  /// and for each band, it builds a list of `MatchedArtifact` widgets that
-  /// represent the characters in the current line and the expected characters.
-  /// The resulting list of widgets is wrapped in a `SingleChildScrollView` and
-  /// `Row` to allow horizontal scrolling.
-  ///
-  /// Parameters:
-  /// - `context`: The `BuildContext` for the current widget.
-  ///
-  /// Returns:
-  /// A `Widget` that displays the list of matched artifacts.
-  Widget _buildListOfMatches(final BuildContext context) {
-    final List<Widget> widgets = [];
-    final List<String> stringsPerBand = widget.textify.textFound.split('\n');
-
-    for (int lineIndex = 0;
-        lineIndex < widget.textify.bands.length;
-        lineIndex++) {
-      // Band
-      final Band band = widget.textify.bands.list[lineIndex];
-
-      // Line
-      final String currentLine =
-          lineIndex < stringsPerBand.length ? stringsPerBand[lineIndex] : '';
-
-      // Line expected
-      final String expectedText = lineIndex < widget.expectedStrings.length
-          ? widget.expectedStrings[lineIndex]
-          : '';
-
-      widgets.addAll(
-        _buildArtifactsForBand(
-          context: context,
-          band: band,
-          currentLine: currentLine,
-          expectedText: expectedText,
-        ),
-      );
-
-      widgets.add(gap());
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: widgets,
-      ),
-    );
   }
 
   /// Builds a list of `MatchedArtifact` widgets for the given band, current line,
@@ -154,11 +84,13 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
 
       final Artifact artifact = entry.value;
 
-      final String expectedCharacter =
-          charIndex < expectedText.length ? expectedText[charIndex] : ' ';
+      final String expectedCharacter = charIndex < expectedText.length
+          ? expectedText[charIndex]
+          : ' ';
 
-      final String characterCorrected =
-          charIndex < currentLine.length ? currentLine[charIndex] : '!';
+      final String characterCorrected = charIndex < currentLine.length
+          ? currentLine[charIndex]
+          : '!';
 
       return InkWell(
         onTap: () {
@@ -184,6 +116,88 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
     }).toList();
   }
 
+  /// Builds a free-style results view for the `Textify` data, displaying the full text found in a selectable `Text` widget with a Courier font and blue cursor.
+  Widget _buildFreeStyleResults(BuildContext context) {
+    return PanelStepContent(
+      top: panelStep4toolbar(
+        widget.settings.applyDictionary,
+        onApplyDictionaryToggled,
+      ),
+      center: SizedBox(
+        height: _sizedBoxHeight,
+        child: SingleChildScrollView(
+          child: SelectableText(
+            widget.textify.textFound,
+            style: const TextStyle(
+              fontFamily: 'Courier',
+              fontSize: _textStyleFontSize,
+            ),
+            showCursor: true,
+            cursorColor: Colors.blue,
+            cursorWidth: _selectableTextCursorWidth,
+            cursorRadius: const Radius.circular(_radiusCircularRadius),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds a list of matched artifacts for each band in the `Textify` data.
+  ///
+  /// This method iterates through the bands and lines in the `Textify` data,
+  /// and for each band, it builds a list of `MatchedArtifact` widgets that
+  /// represent the characters in the current line and the expected characters.
+  /// The resulting list of widgets is wrapped in a `SingleChildScrollView` and
+  /// `Row` to allow horizontal scrolling.
+  ///
+  /// Parameters:
+  /// - `context`: The `BuildContext` for the current widget.
+  ///
+  /// Returns:
+  /// A `Widget` that displays the list of matched artifacts.
+  Widget _buildListOfMatches(BuildContext context) {
+    final List<Widget> widgets = [];
+    final List<String> stringsPerBand = widget.textify.textFound.split('\n');
+
+    for (
+      int lineIndex = 0;
+      lineIndex < widget.textify.bands.length;
+      lineIndex++
+    ) {
+      // Band
+      final Band band = widget.textify.bands.list[lineIndex];
+
+      // Line
+      final String currentLine = lineIndex < stringsPerBand.length
+          ? stringsPerBand[lineIndex]
+          : '';
+
+      // Line expected
+      final String expectedText = lineIndex < widget.expectedStrings.length
+          ? widget.expectedStrings[lineIndex]
+          : '';
+
+      widgets.addAll(
+        _buildArtifactsForBand(
+          context: context,
+          band: band,
+          currentLine: currentLine,
+          expectedText: expectedText,
+        ),
+      );
+
+      widgets.add(gap());
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: widgets,
+      ),
+    );
+  }
+
   /// Builds a widget that displays the matching characters for a given context.
   ///
   /// This method creates a `PanelContent` widget that contains a `Center` widget,
@@ -196,7 +210,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
   ///
   /// Returns:
   ///   A `Widget` that displays the matching characters for the given context.
-  Widget _buildMatchingCharacter(final BuildContext context) {
+  Widget _buildMatchingCharacter(BuildContext context) {
     return PanelStepContent(
       top: panelStep4toolbar(
         widget.settings.applyDictionary,
@@ -204,7 +218,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
       ),
       center: Center(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(_edgeInsetsAllValue),
           child: IntrinsicHeight(
             child: Row(
               children: [
@@ -228,11 +242,13 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
   ///   A `Widget` that displays the prefix text for the matched artifacts.
   Widget _buildPrefixTextForMatches() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      padding: const EdgeInsets.symmetric(
+        vertical: _edgeInsetsSymmetricVertical,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: 10,
+        spacing: _columnSpacing,
         children: [
           const Text('Found: '),
           if (widget.textify.config.applyDictionaryCorrection)
@@ -271,7 +287,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
 ///   strings, clamped between 0.0 and 100.0.
 double compareStringPercentage(String str1, String str2) {
   if (str1 == str2) {
-    return 100.0;
+    return _compareStringPercentageResult;
   }
   if (str1.isEmpty || str2.isEmpty) {
     return 0.0;
@@ -279,7 +295,10 @@ double compareStringPercentage(String str1, String str2) {
 
   final int distance = _levenshteinDistance(str1, str2);
   final int denominator = str1.length;
-  return ((1.0 - distance / denominator) * 100).clamp(0.0, 100.0);
+  return ((1.0 - distance / denominator) * _compareStringPercentageValue).clamp(
+    0.0,
+    _clampUpperLimit,
+  );
 }
 
 /// Calculates the minimum number of single-character edits (insertions,

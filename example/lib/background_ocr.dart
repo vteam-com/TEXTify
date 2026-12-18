@@ -162,11 +162,7 @@ Artifact _artifactFromRgbaBytes(Uint8List rgbaBytes, int width, int height) {
   }
 
   // Use the same threshold algorithm as the library
-  final int threshold = computeAdaptiveThreshold(
-    grayscaleRgba,
-    width,
-    height,
-  );
+  final int threshold = computeAdaptiveThreshold(grayscaleRgba, width, height);
 
   // Apply binary threshold and create Artifact via the same path
   final Uint8List bwPixels = Uint8List(expectedBytes);

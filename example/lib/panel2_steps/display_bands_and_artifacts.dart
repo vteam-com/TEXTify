@@ -85,9 +85,10 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
                     ),
                     Text('Size: ${artifact.cols} × ${artifact.rows}'),
                     if (artifact.needsInspection)
-                      const Text(
+                      Text(
                         'Needs Inspection',
-                        style: TextStyle(color: Colors.red),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                       ),
                     if (artifact.wasPartOfSplit)
                       const Text(

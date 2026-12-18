@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 

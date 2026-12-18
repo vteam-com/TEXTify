@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact_serialize.dart';
 import 'package:textify/band.dart';
 import 'package:textify/models/int_rect.dart';
@@ -88,7 +88,8 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
                       Text(
                         'Needs Inspection',
                         style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface),
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
                       ),
                     if (artifact.wasPartOfSplit)
                       const Text(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 
 class Panel2Toolbar extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
 import 'package:textify/artifact_analysis.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';

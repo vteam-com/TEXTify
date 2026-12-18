@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify/band.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/panel1_source/panel1_content.dart';

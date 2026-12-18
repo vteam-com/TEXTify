@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
 
@@ -25,7 +25,7 @@ void main() async {
 
   runApp(
     MaterialApp(
-      title: 'TEXTify example',
+      title: 'Textify example',
       home: Container(
         color: Colors.white,
         child: Text(

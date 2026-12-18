@@ -1,16 +1,17 @@
 import 'dart:math';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/background_ocr.dart';
 import 'package:textify_dashboard/panel1_source/debounce.dart';
-
 import 'package:textify_dashboard/panel1_source/panel1_source.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps.dart';
 import 'package:textify_dashboard/settings.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
+
 import 'panel3_results/panel3_results.dart';
 
 ///
@@ -248,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _getDimensionOfImageSource(imageSource) {
+  String _getDimensionOfImageSource(ui.Image? imageSource) {
     if (imageSource == null) {
       return '';
     }

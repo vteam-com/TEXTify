@@ -31,7 +31,7 @@ class PanelStep1Source extends StatefulWidget {
   final TransformationController transformationController;
 
   @override
-  PanelStep1SourceState createState() => PanelStep1SourceState();
+  State<PanelStep1Source> createState() => _PanelStep1SourceState();
 }
 
 // Choice of Images sources
@@ -46,7 +46,7 @@ String sourceTitle() {
 /// State class for panel step 1 source.
 ///
 /// Manages the state of the panel step 1 source widget including tab selection and image handling.
-class PanelStep1SourceState extends State<PanelStep1Source>
+class _PanelStep1SourceState extends State<PanelStep1Source>
     with SingleTickerProviderStateMixin {
   List<String> _expectedText = [];
   String _fontName = 'Font???';

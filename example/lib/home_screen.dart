@@ -200,7 +200,17 @@ class _HomeScreenState extends State<HomeScreen> {
     _transformationController.value = Matrix4.identity();
   }
 
-  String getPercentageText(String textFoundSingleString) {
+  /// Returns the percentage of characters found in the text.
+///
+/// This method calculates and formats the percentage of characters that were
+/// successfully identified in the processed text.
+///
+/// Parameters:
+///   - [textFoundSingleString]: The string containing the text found during processing.
+///
+/// Returns:
+///   A formatted string representing the percentage of characters found.
+String getPercentageText(String textFoundSingleString) {
     String percentage = '${textFoundSingleString.length} characters';
 
     if (_stringsExpectedToBeFoundInTheImage.isNotEmpty) {

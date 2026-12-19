@@ -19,9 +19,9 @@ dependencies:
 
   material_ui: any
   cupertino_ui: any
+
 dev_dependencies:
   flutter_lints: 6.0.0
-  flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
@@ -41,20 +41,3 @@ flutter:
     - family: Times New Roman
       fonts:
         - asset: ../assets/test/times_new_roman.ttf
-
-# dart run flutter_launcher_icons
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios:
-    remove_alpha_ios: true
-  image_path: "assets/icons/app_icon.png"
-  min_sdk_android: 21
-  web:
-    generate: true
-    image_path: "assets/icons/app_icon.png"
-  windows:
-    generate: true
-    image_path: "assets/icons/app_icon.png"
-  macos:
-    generate: true
-    image_path: "assets/icons/app_icon.png"

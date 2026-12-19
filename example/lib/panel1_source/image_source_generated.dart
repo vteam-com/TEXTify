@@ -70,25 +70,25 @@ class ImageSourceGenerated extends StatefulWidget {
 }
 
 class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
-  ui.Image? _imageGenerated;
-  final TextEditingController _textControllerLine1 = TextEditingController();
-  final TextEditingController _textControllerLine2 = TextEditingController();
-  final TextEditingController _textControllerLine3 = TextEditingController();
-  List<String> availableFonts = [
+ui.Image? _imageGenerated;
+final TextEditingController _textControllerLine1 = TextEditingController();
+final TextEditingController _textControllerLine2 = TextEditingController();
+final TextEditingController _textControllerLine3 = TextEditingController();
+List<String> availableFonts = [
     'Arial',
     'Courier',
     'Helvetica',
     'Times New Roman',
   ];
-  Debouncer debouncer = Debouncer(
+Debouncer debouncer = Debouncer(
     const Duration(milliseconds: _durationMilliseconds),
   );
-  Debouncer debouncerGenerateImage = Debouncer(
+Debouncer debouncerGenerateImage = Debouncer(
     const Duration(
       milliseconds: _imageSourceGeneratedStateDurationMilliseconds,
     ),
   );
-  @override
+@override
   void initState() {
     super.initState();
 
@@ -98,8 +98,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       });
     });
   }
-
-  @override
+@override
   Widget build(BuildContext context) {
     // adapt to screen size layout
     return Column(
@@ -125,8 +124,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ],
     );
   }
-
-  /// Builds the slider for font size adjustment.
+/// Builds the slider for font size adjustment.
   Widget buildFontSizeSlider() {
     return Row(
       children: [
@@ -156,8 +154,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ],
     );
   }
-
-  /// Builds the dropdown for font selection.
+/// Builds the dropdown for font selection.
   Widget buildPickFont() {
     return Row(
       children: [
@@ -182,65 +179,29 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ],
     );
   }
-
-  /// Builds a TextField for text input.
+/// Builds a TextField for text input.
   Widget buildTextInputLine1() {
-    return TextField(
-      controller: _textControllerLine1,
-      decoration: const InputDecoration(
-        border: OutlineInputBorder(),
-        hintText: 'Enter text for line 1',
-        labelText: 'Line 1',
-        fillColor: Colors.black,
-        filled: true,
-      ),
-      onChanged: (text) {
-        imageSettings.defaultTextLine1 = text;
-        saveText('textLine1', text);
-        inputHasChanged();
-      },
-    );
+    return _buildTextInputLine(_textControllerLine1, 'textLine1', 'Line 1');
   }
-
-  /// Builds a TextField for text input.
+/// Builds a TextField for text input.
   Widget buildTextInputLine2() {
-    return TextField(
-      controller: _textControllerLine2,
-      decoration: const InputDecoration(
-        border: OutlineInputBorder(),
-        hintText: 'Enter text for line 2',
-        labelText: 'Line 2',
-        fillColor: Colors.black,
-        filled: true,
-      ),
-      onChanged: (text) {
-        imageSettings.defaultTextLine2 = text;
-        saveText('textLine2', text);
-        inputHasChanged();
-      },
-    );
+    return _buildTextInputLine(_textControllerLine2, 'textLine2', 'Line 2');
   }
-
-  /// Builds a TextField for text input.
+/// Builds a TextField for text input.
   Widget buildTextInputLine3() {
-    return TextField(
-      controller: _textControllerLine3,
-      decoration: const InputDecoration(
-        border: OutlineInputBorder(),
-        hintText: 'Enter text for line 3',
-        labelText: 'Line 3',
-        fillColor: Colors.black,
-        filled: true,
-      ),
-      onChanged: (text) {
-        imageSettings.defaultTextLine3 = text;
-        saveText('textLine3', text);
-        inputHasChanged();
-      },
-    );
+    return _buildTextInputLine(_textControllerLine3, 'textLine3', 'Line 3');
   }
-
-  bool containsSpaces(List<String> linesOfText) {
+/// Checks if the given list of text lines contains spaces.
+///
+/// This method determines whether any of the provided text lines contain
+/// whitespace characters.
+///
+/// Parameters:
+///   - [linesOfText]: A list of strings representing text lines to check.
+///
+/// Returns:
+///   A boolean value indicating whether spaces were found in the text.
+bool containsSpaces(List<String> linesOfText) {
     for (final line in linesOfText) {
       if (line.contains(' ')) {
         return true;
@@ -248,22 +209,36 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     }
     return false;
   }
-
-  static Color getContrastColor(Color backgroundColor) {
+/// Determines the contrast color for a given color.
+///
+/// This method calculates an appropriate contrasting color for text display
+/// based on the background color to ensure readability.
+///
+/// Parameters:
+///   - [backgroundColor]: The background color for which to determine the contrast color.
+///
+/// Returns:
+///   A color that provides good contrast with the input color.
+static Color getContrastColor(Color backgroundColor) {
     // Get luminance directly from the color
     double luminance = backgroundColor.computeLuminance();
 
     // Return black for bright colors, white for dark colors
     return luminance > _luminanceLimit ? Colors.black : Colors.white;
   }
-
-  void inputHasChanged() {
+/// Checks if the input text has changed.
+///
+/// This method triggers a debounced update to regenerate the image when text input changes.
+void inputHasChanged() {
     debouncerGenerateImage.run(() {
       _generateImage();
     });
   }
-
-  Future<void> loadSavedText() async {
+/// Loads saved text from persistent storage.
+///
+/// This method retrieves previously saved text input values from shared preferences
+/// and updates the UI accordingly.
+Future<void> loadSavedText() async {
     final prefs = await SharedPreferences.getInstance();
     imageSettings.selectedFont = prefs.getString('font') ?? 'Arial';
     final textLine1 =
@@ -282,8 +257,11 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       imageSettings.lastUpdated = DateTime.now();
     });
   }
-
-  void notify() {
+/// Notifies the parent widget of changes.
+///
+/// This method sends updated image data and text information to the parent widget
+/// when input changes occur.
+void notify() {
     debouncer.run(() {
       final List<String> expectedLinesOfText = [
         reduceSpaces(_textControllerLine1.text),
@@ -299,8 +277,16 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       );
     });
   }
-
-  static Widget pickColor(
+/// Displays a color picker dialog.
+///
+/// This method shows an alert dialog with a color picker widget to allow users
+/// to select a color for text or background.
+///
+/// Parameters:
+///   - [context]: The build context for the dialog.
+///   - [color]: The initial color to display in the picker.
+///   - [onSelected]: A callback function that is called when a color is selected.
+static Widget pickColor(
     BuildContext context,
     String text,
     Color color,
@@ -338,12 +324,19 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ),
     );
   }
-
-  String reduceSpaces(String input) {
+/// Removes extra spaces from input text.
+///
+/// This method replaces multiple consecutive whitespace characters with a single space.
+///
+/// Parameters:
+///   - [input]: The input string to process.
+///
+/// Returns:
+///   A string with reduced spacing.
+String reduceSpaces(String input) {
     return input.replaceAll(RegExp(r'\s+'), ' ');
   }
-
-  void resetContent() async {
+void resetContent() async {
     imageSettings = ImageGeneratorInput.empty();
     _textControllerLine1.text = imageSettings.defaultTextLine1;
     _textControllerLine2.text = imageSettings.defaultTextLine2;
@@ -359,13 +352,11 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       _generateImage();
     });
   }
-
-  Future<void> saveText(String key, String value) async {
+Future<void> saveText(String key, String value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, value);
   }
-
-  void switchToGenerateUnitTestSamplesScreen() {
+void switchToGenerateUnitTestSamplesScreen() {
     Textify textify = Textify();
     textify.init();
 
@@ -377,8 +368,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ),
     );
   }
-
-  void switchToRegenerateTemplatesScreen() {
+void switchToRegenerateTemplatesScreen() {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -391,8 +381,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ),
     );
   }
-
-  Widget _buildActionButtons() {
+Widget _buildActionButtons() {
     return Row(
       spacing: _buildActionButtonsRowSpacing,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -421,8 +410,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ],
     );
   }
-
-  /// Builds the input dashboard, for customizing, FontSize,FontFamily and text input.
+/// Builds the input dashboard, for customizing, FontSize,FontFamily and text input.
   Widget _buildDashboardInputs() {
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -494,8 +482,38 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       ),
     );
   }
-
-  /// Builds a quick preview of the text with the selected font and size.
+/// Builds a TextField for text input.
+  Widget _buildTextInputLine(TextEditingController controller, String key, String labelText) {
+    return TextField(
+      controller: controller,
+      decoration: const InputDecoration(
+        border: OutlineInputBorder(),
+        hintText: 'Enter text for line 1',
+        labelText: 'Line 1',
+        fillColor: Colors.black,
+        filled: true,
+      ),
+      onChanged: (text) {
+        // Update the appropriate setting based on the key
+        switch(key) {
+          case 'textLine1':
+            imageSettings.defaultTextLine1 = text;
+            saveText('textLine1', text);
+            break;
+          case 'textLine2':
+            imageSettings.defaultTextLine2 = text;
+            saveText('textLine2', text);
+            break;
+          case 'textLine3':
+            imageSettings.defaultTextLine3 = text;
+            saveText('textLine3', text);
+            break;
+        }
+        inputHasChanged();
+      },
+    );
+  }
+/// Builds a quick preview of the text with the selected font and size.
   Future<void> _generateImage() async {
     if (lastImageSettingsUseForImageSource != imageSettings) {
       await createColorImageUsingTextPainter(

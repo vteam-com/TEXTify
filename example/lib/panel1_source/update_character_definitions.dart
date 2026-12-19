@@ -11,9 +11,8 @@ import 'package:textify/textify.dart';
 import 'package:textify_dashboard/background_ocr.dart';
 import 'package:textify_dashboard/generate_samples/generate_image.dart';
 import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
+import 'package:textify_dashboard/panel1_source/processed_character.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
-
-import 'processed_character.dart';
 part 'update_character_definitions.character_generation_body.dart';
 
 /// Screen for character generation.

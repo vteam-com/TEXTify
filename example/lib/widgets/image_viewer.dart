@@ -1,9 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
-
-import 'custom_interactive_viewer.dart';
-import 'image_painter.dart';
+import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
+import 'package:textify_dashboard/widgets/image_painter.dart';
 
 enum ViewAs { blackAndWhite, region, artifacts, characters }
 

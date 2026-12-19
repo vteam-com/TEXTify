@@ -82,7 +82,13 @@ class _ArtifactPainter extends CustomPainter {
       oldDelegate.pixelSize != pixelSize;
 
   /// Creates a new Artifact representing the horizontal histogram of this artifact.
-  Artifact _getHistogramHorizontalArtifact(Artifact artifact) {
+  ///
+  /// The horizontal histogram visualizes the count of true cells in each column
+  /// as a vertical bar. The resulting artifact has the same dimensions as the original,
+  /// with each column filled from the bottom up based on the count of true cells.
+  ///
+  /// Returns a new Artifact representing the horizontal histogram.
+  static Artifact _getHistogramHorizontalArtifact(Artifact artifact) {
     int width = artifact.cols;
 
     // Step 1: Compute vertical projection (count active pixels per column)

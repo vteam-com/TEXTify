@@ -9,12 +9,11 @@ import 'package:textify/image_helpers.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
 import 'package:textify_dashboard/generate_samples/generate_image.dart';
+import 'package:textify_dashboard/generate_samples/processed_character.dart';
 import 'package:textify_dashboard/generate_samples/textify_generated_image.dart';
 import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
-
-import 'processed_character.dart';
 
 const int _initialNumberOfImageToGenerate = 10;
 const double _edgeInsetsAllValue = 8;
@@ -120,7 +119,19 @@ class _ContentState extends State<GenerateImagesForUnitTestsScreen> {
     );
   }
 
-  Widget containerImageAndText(
+  /// Builds a widget that displays an image with associated text.
+///
+/// This widget combines an image and its corresponding text in a vertical layout
+/// with appropriate spacing and styling.
+///
+/// Parameters:
+///   - [title]: The title to display above the image and text.
+///   - [image]: The image to display.
+///   - [expectedText]: The text associated with the image.
+///
+/// Returns:
+///   A [Widget] that displays the image and text.
+Widget containerImageAndText(
     String title,
     ui.Image image,
     String expectedText,

@@ -8,11 +8,10 @@ import 'package:textify/textify.dart';
 import 'package:textify_dashboard/widgets/display_artifact.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/paint_artifact.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _sizedBoxWidth = 400;
 const double _rowSpacing = 40;
-const double _columnSpacing = 10;
-const double _textStyleFontSize = 20;
 const int _matchingScoreFactor = 100;
 const double _maxHeightOffset = 100;
 
@@ -77,6 +76,13 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
     );
   }
 
+  /// Handles tap down events on the display area.
+  ///
+  /// This method processes touch or mouse events to identify which artifact was tapped,
+  /// and shows details for that artifact if one is found at the tap location.
+  ///
+  /// Parameters:
+  ///   - [details]: The TapDownDetails containing information about the tap event.
   void _handleTapDown(TapDownDetails details) {
     final IntOffset localPosition = IntOffset(
       details.localPosition.dx.toInt(),
@@ -97,6 +103,13 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
     }
   }
 
+  /// Shows detailed information for a specific artifact.
+  ///
+  /// This method displays an AlertDialog with comprehensive details about the artifact,
+  /// including its character representation, matching score, position, and size.
+  ///
+  /// Parameters:
+  ///   - [artifact]: The Artifact object to display details for.
   void _showArtifactDetails(Artifact artifact) {
     showDialog(
       context: context,
@@ -112,16 +125,16 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
               children: [
                 DisplayArtifact(artifact: artifact),
                 Column(
-                  spacing: _columnSpacing,
+                  spacing: kSpacingSmall,
                   children: [
                     // Artifact details
                     Text(
                       '"${artifact.matchingCharacter}"',
-                      style: TextStyle(fontSize: _textStyleFontSize),
+                      style: TextStyle(fontSize: kTitleFontSize),
                     ),
                     Text(
                       'Score: ${(artifact.matchingScore * _matchingScoreFactor).toStringAsFixed(1)}%',
-                      style: TextStyle(fontSize: _textStyleFontSize),
+                      style: TextStyle(fontSize: kTitleFontSize),
                     ),
                     Text(
                       'Position: ${artifact.locationFound.x}, ${artifact.locationFound.y}',

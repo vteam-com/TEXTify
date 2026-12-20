@@ -4,15 +4,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pasteboard/pasteboard.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:textify_dashboard/panel1_source/debounce.dart';
-import 'package:textify_dashboard/panel1_source/panel1_content.dart';
-
-import '../../widgets/custom_interactive_viewer.dart';
-import '../../widgets/image_viewer.dart';
-
-const double _edgeInsetsAllValue = 8.0;
-const double _rowSpacing = 10;
+import 'package:textify_dashboard/core/debounce.dart';
+import 'package:textify_dashboard/core/preferences.dart';
+import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/panel1_content.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 /// Clipboard image source panel.
 ///
@@ -47,10 +43,10 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
     return PanelStepContent(
       // Paste button
       top: Padding(
-        padding: const EdgeInsets.all(_edgeInsetsAllValue),
+        padding: const EdgeInsets.all(kPadding),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: _rowSpacing,
+          spacing: kSpacingSmall,
           children: [
             OutlinedButton.icon(
               label: Text('Paste'),
@@ -92,14 +88,21 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
   }
 
   Widget _buildDisplayImage() {
-    return _image == null
-        ? const Center(child: Text('No image pasted'))
-        : CustomInteractiveViewer(
-            transformationController: widget.transformationController,
-            child: ImageViewer(image: _image!),
-          );
+    return buildInteractiveImageViewer(
+      _image,
+      widget.transformationController,
+      placeholder: const Center(child: Text('No image pasted')),
+    );
   }
 
+  /// Converts clipboard data to an image.
+  ///
+  /// This method handles the process of reading image data from the clipboard
+  /// and converting it into a usable ui.Image object.
+  ///
+  /// Parameters:
+  ///   - [context]: The BuildContext for accessing widget information.
+  ///   - [bytes]: The Uint8List containing the clipboard image data.
   void _clipboardToImage(BuildContext context, Uint8List bytes) async {
     try {
       // Update state with image bytes from clipboard
@@ -111,7 +114,7 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
 
       // Save the image bytes to SharedPreferences
       await _saveImageToPrefs(bytes);
-    } catch (e) {
+    } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -122,20 +125,25 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
     }
   }
 
+  /// Loads a saved image from preferences.
+  ///
+  /// This method retrieves previously saved clipboard image data from SharedPreferences
+  /// and loads it into the widget for display.
   Future<void> _loadSavedImage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? savedImage = prefs.getString('clipboard_image');
+    final String? savedImage = await loadPrefString(prefKeyClipboardImage);
     if (savedImage != null) {
       final Uint8List savedImageBytes = base64Decode(savedImage);
       await _updateImageFromBytes(savedImageBytes);
+      if (!mounted) {
+        return;
+      }
       setState(() {});
       widget.onImageChanged(_image);
     }
   }
 
   Future<void> _saveImageToPrefs(Uint8List bytes) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('clipboard_image', base64Encode(bytes));
+    await savePrefString(prefKeyClipboardImage, base64Encode(bytes));
   }
 
   Future<void> _updateImageFromBytes(Uint8List bytes) async {

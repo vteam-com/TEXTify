@@ -6,17 +6,16 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/image_helpers.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/background_ocr.dart';
-import 'package:textify_dashboard/generate_samples/generate_image.dart';
-import 'package:textify_dashboard/panel1_source/debounce.dart';
-import 'package:textify_dashboard/panel1_source/panel1_content.dart';
+import 'package:textify_dashboard/core/background_ocr.dart';
+import 'package:textify_dashboard/core/debounce.dart';
+import 'package:textify_dashboard/core/generate_image.dart';
 import 'package:textify_dashboard/panel2_steps/display_bands_and_artifacts.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps_toolbar.dart';
 import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/panel1_content.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
-const int _durationMilliseconds = 1000;
-const double _cupertinoActivityIndicatorRadius = 20.0;
 const int _withAlphaA = 200;
 const double _strokeWidthValue = 2.0;
 const int _iFactor = 2;
@@ -68,9 +67,7 @@ class _PanelStepsState extends State<PanelSteps> {
   bool _showHistograms = false;
   bool _showRegions = false;
   late ViewAs _viewAs;
-  Debouncer debouncer = Debouncer(
-    const Duration(milliseconds: _durationMilliseconds),
-  );
+  Debouncer debouncer = Debouncer(kDebounceDuration);
   ui.Image? imageToDisplay;
   @override
   void initState() {
@@ -147,6 +144,10 @@ class _PanelStepsState extends State<PanelSteps> {
     );
   }
 
+  /// Builds the centered content widget based on the current view state.
+  ///
+  /// Returns a widget that displays the image with appropriate overlays
+  /// depending on the current view mode (black and white, region, artifacts, or characters).
   Widget centerContent() {
     if (widget.imageSource == null) {
       return Center(child: Text('No input image'));
@@ -154,9 +155,7 @@ class _PanelStepsState extends State<PanelSteps> {
 
     if (_isReady == false) {
       return Center(
-        child: CupertinoActivityIndicator(
-          radius: _cupertinoActivityIndicatorRadius,
-        ),
+        child: CupertinoActivityIndicator(radius: kActivityIndicatorRadius),
       );
     }
 
@@ -181,6 +180,13 @@ class _PanelStepsState extends State<PanelSteps> {
     }
   }
 
+  /// Draws rectangles and histograms on an image based on detected regions.
+  ///
+  /// This method takes an input image and draws rectangles around detected regions,
+  /// optionally including histogram information for each region.
+  ///
+  /// [image] The input ui.Image to draw rectangles on
+  /// Returns a new ui.Image with rectangles and histograms drawn on it
   ui.Image drawRectanglesOnImage(ui.Image image) {
     // Draw rectangles found in regions over the image
     final recorder = ui.PictureRecorder();
@@ -243,6 +249,12 @@ class _PanelStepsState extends State<PanelSteps> {
     return picture.toImageSync(image.width, image.height);
   }
 
+  /// Updates the images by processing the input image through various OCR steps.
+  ///
+  /// This method handles the complete image processing pipeline including:
+  /// 1. Converting to black and white (lightweight task)
+  /// 2. Heavy processing on background isolate for dilation, region detection, etc.
+  /// 3. Converting results back to images for display
   void updateImages() {
     debouncer.run(() async {
       if (widget.imageSource == null) {
@@ -290,6 +302,18 @@ class _PanelStepsState extends State<PanelSteps> {
     });
   }
 
+  /// Builds a widget for displaying artifacts with interactive viewer.
+  ///
+  /// This method creates a [CustomInteractiveViewer] that allows users to
+  /// zoom and pan the artifact display. It wraps the [DisplayBandsAndArtifacts]
+  /// widget with transformation capabilities.
+  ///
+  /// Parameters:
+  ///   - `transformationController`: The controller managing the transformation
+  ///     state for the viewer.
+  ///
+  /// Returns:
+  ///   A widget that displays artifacts within an interactive viewer.
   Widget widgetForDisplayingArtifacts(
     TransformationController transformationController,
   ) {

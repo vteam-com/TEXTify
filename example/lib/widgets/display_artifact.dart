@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:textify/artifact_analysis.dart';
 import 'package:textify/band.dart';
 import 'package:textify/models/int_rect.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/generate_samples/generate_image.dart';
+import 'package:textify_dashboard/core/generate_image.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _defaultFontSize = 10;
 const int _lengthFactor = 2;
@@ -13,7 +13,6 @@ const int _yOffset = 8;
 const double _drawTextFontSize = 8;
 const int _xOffset = 2;
 const int _paintArtifactsInRowYOffset = 2;
-const int _withAlphaA = 100;
 const int _topOffset = 20;
 
 /// Widget for displaying artifacts.
@@ -50,14 +49,12 @@ class PaintArtifacts extends CustomPainter {
         _paintArtifactsExactlyWhereTheyAreFound(
           canvas: canvas,
           artifacts: band.artifacts,
-          showRegions: showRegions,
           showHistogram: showHistogram,
         );
       } else {
         _paintArtifactsInRow(
           canvas: canvas,
           artifacts: band.artifacts,
-          showRegions: showRegions,
           showHistogram: showHistogram,
         );
       }
@@ -96,6 +93,19 @@ class PaintArtifacts extends CustomPainter {
     canvas.drawRect(intRectToRectDouble(bandRect), borderPaint);
   }
 
+  /// Draws text on the canvas at the specified position.
+  ///
+  /// This method renders text information on a canvas at the given coordinates.
+  /// It uses a specific font size and text alignment for displaying artifact
+  /// information such as character labels or identification numbers.
+  ///
+  /// Parameters:
+  ///   - [canvas]: The canvas on which to draw the text.
+  ///   - [x]: The x-coordinate of the text position.
+  ///   - [y]: The y-coordinate of the text position.
+  ///   - [text]: The text string to render.
+  ///   - [fontSize]: The font size for the text (defaults to _defaultFontSize).
+  ///   - [textAlign]: The alignment of the text (defaults to TextAlign.left).
   void _drawText(
     Canvas canvas,
     int x,
@@ -123,36 +133,20 @@ class PaintArtifacts extends CustomPainter {
     return '#$id$band';
   }
 
-  /// Creates a new Artifact representing the horizontal histogram of this artifact.
+  /// Paints artifacts in a row layout.
   ///
-  /// The horizontal histogram visualizes the count of true cells in each column
-  /// as a vertical bar. The resulting artifact has the same dimensions as the original,
-  /// with each column filled from the bottom up based on the count of true cells.
+  /// This method displays a list of artifacts in a horizontal row format.
+  /// Each artifact is painted with its corresponding color and label, showing
+  /// identification numbers and character information. It can optionally show
+  /// histogram information for each artifact.
   ///
-  /// Returns a new Artifact representing the horizontal histogram.
-  Artifact getHistogramHorizontalArtifact(Artifact artifact) {
-    int width = artifact.cols;
-
-    // Step 1: Compute vertical projection (count active pixels per column)
-    List<int> histogram = artifact.getHistogramHorizontal();
-
-    // Step 2: Create an empty matrix for the projection
-    Artifact result = Artifact(artifact.cols, artifact.rows);
-
-    // Step 3: Fill the matrix from the bottom up based on the projection counts
-    for (int x = 0; x < width; x++) {
-      for (int y = 0; y < histogram[x]; y++) {
-        result.cellSet(x, artifact.rows - 1 - y, true);
-      }
-    }
-
-    return result;
-  }
-
+  /// Parameters:
+  ///   - [canvas]: The canvas on which to paint the artifacts.
+  ///   - [artifacts]: List of artifacts to display in row format.
+  ///   - [showHistogram]: Whether to show histogram information (defaults to false).
   void _paintArtifactsInRow({
     required Canvas canvas,
     required List<Artifact> artifacts,
-    required bool showRegions,
     required bool showHistogram,
   }) {
     List<Color> colors = [Colors.blue.shade300, Colors.green.shade300];
@@ -167,7 +161,7 @@ class PaintArtifacts extends CustomPainter {
             : colors[id % colors.length],
         artifact.rectAdjusted.left.toInt(),
         artifact.rectAdjusted.top.toInt(),
-        showHistogram ? getHistogramHorizontalArtifact(artifact) : artifact,
+        showHistogram ? histogramHorizontalArtifact(artifact) : artifact,
         background: artifact.matchingCharacter == ' ' ? Colors.grey : null,
       );
 
@@ -193,10 +187,20 @@ class PaintArtifacts extends CustomPainter {
     }
   }
 
+  /// Paints artifacts exactly where they are found.
+  ///
+  /// This method displays artifacts at their actual locations within the image.
+  /// Each artifact is painted with its corresponding color and can be displayed
+  /// with histogram information if requested. It uses a rainbow color scheme for
+  /// differentiating between various artifacts.
+  ///
+  /// Parameters:
+  ///   - [canvas]: The canvas on which to paint the artifacts.
+  ///   - [artifacts]: List of artifacts to display at their actual positions.
+  ///   - [showHistogram]: Whether to show histogram information (defaults to false).
   void _paintArtifactsExactlyWhereTheyAreFound({
     required Canvas canvas,
     required List<Artifact> artifacts,
-    required bool showRegions,
     required bool showHistogram,
   }) {
     // Rainbow colors
@@ -226,11 +230,22 @@ class PaintArtifacts extends CustomPainter {
         color,
         artifact.rectFound.left.toInt(),
         artifact.rectFound.top.toInt(),
-        showHistogram ? getHistogramHorizontalArtifact(artifact) : artifact,
+        showHistogram ? histogramHorizontalArtifact(artifact) : artifact,
       );
     }
   }
 
+  /// Paints a band with title and background.
+  ///
+  /// This method draws a rectangular region on the canvas with a specified
+  /// background color and border. It also displays a title text above the region,
+  /// providing context about the band being displayed.
+  ///
+  /// Parameters:
+  ///   - [canvas]: The canvas on which to draw the band.
+  ///   - [title]: The title text to display above the band.
+  ///   - [rect]: The rectangular area defining the band's position and size.
+  ///   - [backgroundColor]: The background color for the band.
   void _paintBand({
     required Canvas canvas,
     required String title,
@@ -242,7 +257,7 @@ class PaintArtifacts extends CustomPainter {
       canvas,
       rect,
       backgroundColor,
-      Colors.white.withAlpha(_withAlphaA),
+      Colors.white.withAlpha(kTranslucentAlpha),
     );
 
     // information about the band

@@ -1,16 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _containerHeight = 400;
 const double _edgeInsetsOnlyTop = 13;
 const double _edgeInsetsOnlyBottom = 3;
 const double _edgeInsetsAllValue = 2;
-const double _borderRadiusCircularRadius = 8.0;
-const int _withAlphaA = 100;
 const int _panelStepContentWithAlphaA = 150;
 const double _buildExpansionPanelEdgeInsetsAllValue = 8.0;
 const double _edgeInsetsOnlyLeft = 8.0;
 const double _edgeInsetsOnlyRight = 8.0;
-const double _textStyleFontSize = 20;
 
 /// Content widget for panel step.
 ///
@@ -43,14 +41,12 @@ class PanelStepContent extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.all(_edgeInsetsAllValue),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    _borderRadiusCircularRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(kBorderRadius),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.grey.shade900.withAlpha(_withAlphaA),
+                      Colors.grey.shade900.withAlpha(kTranslucentAlpha),
                       Colors.black.withAlpha(_panelStepContentWithAlphaA),
                     ],
                   ),
@@ -67,6 +63,10 @@ class PanelStepContent extends StatelessWidget {
   }
 }
 
+/// Builds an expansion panel for the source selection.
+///
+/// This method constructs and returns an expansion panel that allows users to select
+/// different image sources such as clipboard, generated images, or sample images.
 ExpansionPanel buildExpansionPanel({
   required BuildContext context,
   required String titleLeft,
@@ -80,8 +80,7 @@ ExpansionPanel buildExpansionPanel({
     backgroundColor: colorScheme.primaryContainer,
     canTapOnHeader: true,
     isExpanded: isExpanded,
-    headerBuilder: (BuildContext context, bool isExpanded) =>
-        buildPanelHeader(titleLeft, titleCenter, ''),
+    headerBuilder: (_, _) => buildPanelHeader(titleLeft, titleCenter, ''),
     // Use Material (not a colored Container) so descendant ListTiles can paint
     // their ink splashes and background on it.
     body: Material(
@@ -94,6 +93,9 @@ ExpansionPanel buildExpansionPanel({
   );
 }
 
+/// Builds the panel header with left, center and right titles.
+///
+/// This method creates a header widget for an expansion panel with three text sections.
 Widget buildPanelHeader(String left, String center, String right) {
   return Padding(
     padding: const EdgeInsets.only(
@@ -107,21 +109,21 @@ Widget buildPanelHeader(String left, String center, String right) {
           child: Text(
             left,
             textAlign: TextAlign.left,
-            style: const TextStyle(fontSize: _textStyleFontSize),
+            style: const TextStyle(fontSize: kTitleFontSize),
           ),
         ),
         Expanded(
           child: Text(
             center,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: _textStyleFontSize),
+            style: const TextStyle(fontSize: kTitleFontSize),
           ),
         ),
         Expanded(
           child: Text(
             right,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: _textStyleFontSize),
+            style: const TextStyle(fontSize: kTitleFontSize),
           ),
         ),
       ],

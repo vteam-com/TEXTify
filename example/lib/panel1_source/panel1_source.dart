@@ -1,12 +1,12 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:textify_dashboard/core/preferences.dart';
 import 'package:textify_dashboard/panel1_source/image_source_clipboard.dart';
 import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
 import 'package:textify_dashboard/panel1_source/image_source_samples.dart';
 
-export 'package:textify_dashboard/panel1_source/panel1_content.dart';
+export 'package:textify_dashboard/widgets/panel1_content.dart';
 
 const int _buildContentValue = 2;
 const int _indexLimit = 2;
@@ -39,6 +39,9 @@ final List<String> tabSourceViews = ['Generate', 'Samples', 'Clipboard'];
 
 int lastestSourceViewIndex = 0;
 
+/// Gets the title for the source selection panel.
+///
+/// This method returns a string that serves as the title for the image source selection panel.
 String sourceTitle() {
   return 'Source - "${tabSourceViews[lastestSourceViewIndex]}"';
 }
@@ -69,7 +72,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
   @override
   Widget build(BuildContext context) {
     return Builder(
-      builder: (BuildContext context) {
+      builder: (_) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -95,6 +98,12 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
     );
   }
 
+  /// Builds the content based on the selected tab.
+  ///
+  /// This method returns different widgets depending on which tab is currently selected:
+  /// - Tab 0: ImageSourceGenerated for creating custom images
+  /// - Tab 1: ImageSourceSamples for using pre-defined sample images
+  /// - Tab 2: ImageSourceClipboard for using clipboard images
   Widget _buildContent() {
     switch (_tabController.index) {
       // Image source is from Samples
@@ -102,11 +111,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
         return ImageSourceSamples(
           transformationController: widget.transformationController,
           onImageChanged:
-              (
-                ui.Image? image,
-                List<String> expectedText,
-                bool includeSpaceDetection,
-              ) async {
+              (ui.Image? image, List<String> expectedText, bool _) async {
                 // async call back we must double check that the user is still on the same Tab
                 if (_tabController.index == 1) {
                   _imageSelected = image;
@@ -163,7 +168,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
                 ui.Image? newImage,
                 List<String> expectedText,
                 String fontName,
-                bool includeSpaceDetections,
+                bool _,
               ) {
                 // async call back we must double check that the user is still on the same Tab
                 if (_tabController.index == 0) {
@@ -187,17 +192,23 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
     }
   }
 
+  /// Loads the last used tab from SharedPreferences.
+  ///
+  /// This method retrieves the previously selected tab index from local storage
+  /// and restores it when the widget is initialized. It ensures that users
+  /// return to their previous tab selection on app restart.
   Future<void> _loadLastTab() async {
-    final prefs = await SharedPreferences.getInstance();
+    final int lastTab = await loadPrefInt(prefKeyLastTabIndex) ?? 0;
+    // Changing the index makes the scrollable TabBar center the selected tab,
+    // which needs its viewport to be laid out. SharedPreferences can resolve
+    // before the first layout, so wait for the current frame to complete.
+    await WidgetsBinding.instance.endOfFrame;
     if (!mounted) {
       // The panel may have been collapsed (and this state disposed) while
-      // waiting on SharedPreferences; the controller is no longer usable.
+      // waiting; the controller is no longer usable.
       return;
     }
-    lastestSourceViewIndex = (prefs.getInt('last_tab_index') ?? 0).clamp(
-      0,
-      tabSourceViews.length - 1,
-    );
+    lastestSourceViewIndex = lastTab.clamp(0, tabSourceViews.length - 1);
     setState(() {
       // Jump (no animation) so the content below matches the restored tab.
       _tabController.index = lastestSourceViewIndex;
@@ -206,7 +217,6 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
 
   Future<void> _saveLastTab(int index) async {
     lastestSourceViewIndex = index;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('last_tab_index', lastestSourceViewIndex);
+    await savePrefInt(prefKeyLastTabIndex, lastestSourceViewIndex);
   }
 }

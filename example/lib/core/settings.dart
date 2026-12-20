@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:textify_dashboard/core/preferences.dart';
 
 /// Manages the application settings, including user preferences stored in SharedPreferences.
 class Settings {
@@ -14,10 +15,10 @@ class Settings {
   /// method uses default values.
   Future<void> load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    isExpandedSource = prefs.getBool('expanded_source') ?? true;
-    isExpandedArtifactFound = prefs.getBool('expanded_found') ?? true;
-    isExpandedResults = prefs.getBool('expanded_results') ?? true;
-    applyDictionary = prefs.getBool('apply_dictionary') ?? false;
+    isExpandedSource = prefs.getBool(prefKeyExpandedSource) ?? true;
+    isExpandedArtifactFound = prefs.getBool(prefKeyExpandedFound) ?? true;
+    isExpandedResults = prefs.getBool(prefKeyExpandedResults) ?? true;
+    applyDictionary = prefs.getBool(prefKeyApplyDictionary) ?? false;
   }
 
   /// Saves the application settings to the device's SharedPreferences.
@@ -27,9 +28,9 @@ class Settings {
   Future<void> save() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    await prefs.setBool('expanded_source', isExpandedSource);
-    await prefs.setBool('expanded_found', isExpandedArtifactFound);
-    await prefs.setBool('expanded_results', isExpandedResults);
-    await prefs.setBool('apply_dictionary', applyDictionary);
+    await prefs.setBool(prefKeyExpandedSource, isExpandedSource);
+    await prefs.setBool(prefKeyExpandedFound, isExpandedArtifactFound);
+    await prefs.setBool(prefKeyExpandedResults, isExpandedResults);
+    await prefs.setBool(prefKeyApplyDictionary, applyDictionary);
   }
 }

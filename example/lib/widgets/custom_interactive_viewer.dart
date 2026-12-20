@@ -39,7 +39,7 @@ class _CustomInteractiveViewerState extends State<CustomInteractiveViewer> {
           });
         }
       },
-      onPointerUp: (event) {
+      onPointerUp: (_) {
         setState(() {
           _isPanning = false;
         });

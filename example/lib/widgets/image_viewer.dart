@@ -23,12 +23,27 @@ class ImageViewer extends StatelessWidget {
   }
 }
 
+/// Builds an interactive image viewer widget.
+///
+/// This function creates a [CustomInteractiveViewer] that allows users to
+/// zoom and pan the displayed image. It wraps the provided [child] widget
+/// with transformation capabilities.
+///
+/// Parameters:
+///   - `imageToDisplay`: The UI image to be displayed within the interactive viewer.
+///   - `transformationController`: The controller managing the transformation
+///     state for the viewer.
+///   - `placeholder`: Shown instead when `imageToDisplay` is null.
+///
+/// Returns:
+///   A widget that displays the image within an interactive viewer.
 Widget buildInteractiveImageViewer(
   ui.Image? imageToDisplay,
-  TransformationController? transformationController,
-) {
+  TransformationController? transformationController, {
+  Widget placeholder = const SizedBox(),
+}) {
   if (imageToDisplay == null) {
-    return const SizedBox();
+    return placeholder;
   }
   return CustomInteractiveViewer(
     transformationController: transformationController,

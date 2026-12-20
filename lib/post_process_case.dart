@@ -4,7 +4,8 @@
 /// line-level case normalization, and name-like title-case formatting.
 library;
 
-import 'package:textify/correction.dart' show findClosestWord, isOcrConfusionPair, levenshteinDistance;
+import 'package:textify/correction.dart'
+    show findClosestWord, isOcrConfusionPair, levenshteinDistance;
 import 'package:textify/models/english_words.dart';
 import 'package:textify/post_process_helpers.dart';
 

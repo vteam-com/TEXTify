@@ -1,20 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/band.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/panel1_source/panel1_content.dart';
+import 'package:textify_dashboard/core/settings.dart';
 import 'package:textify_dashboard/panel3_results/edit.dart';
 import 'package:textify_dashboard/panel3_results/matched_artifact.dart';
 import 'package:textify_dashboard/panel3_results/panel3_toolbar.dart';
-import 'package:textify_dashboard/settings.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
+import 'package:textify_dashboard/widgets/panel1_content.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _sizedBoxHeight = 300;
 const double _textStyleFontSize = 16.0;
 const double _selectableTextCursorWidth = 2.0;
 const double _radiusCircularRadius = 2.0;
-const double _edgeInsetsAllValue = 8.0;
 const double _edgeInsetsSymmetricVertical = 6.0;
-const double _columnSpacing = 10;
 const double _compareStringPercentageResult = 100.0;
 const int _compareStringPercentageValue = 100;
 const double _clampUpperLimit = 100.0;
@@ -44,12 +43,21 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
   @override
   Widget build(BuildContext context) {
     if (widget.expectedStrings.isEmpty) {
-      return _buildFreeStyleResults(context);
+      return _buildFreeStyleResults();
     } else {
       return _buildMatchingCharacter(context);
     }
   }
 
+  /// Handles the toggle event for applying dictionary correction.
+  ///
+  /// This method is called when the user toggles the dictionary correction switch.
+  /// It updates the textify configuration to enable or disable dictionary-based
+  /// character correction during OCR processing.
+  ///
+  /// Parameters:
+  ///   - `onOff`: The new boolean value indicating whether dictionary correction
+  ///     should be applied.
   void onApplyDictionaryToggled(bool onOff) async {
     widget.settings.applyDictionary = (onOff == true);
     await widget.settings.save();
@@ -100,7 +108,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => EditScreen(
+              builder: (_) => EditScreen(
                 textify: widget.textify,
                 artifact: artifact,
                 characterExpected: expectedCharacter,
@@ -120,7 +128,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
   }
 
   /// Builds a free-style results view for the `Textify` data, displaying the full text found in a selectable `Text` widget with a Courier font and blue cursor.
-  Widget _buildFreeStyleResults(BuildContext context) {
+  Widget _buildFreeStyleResults() {
     return PanelStepContent(
       top: panelStep4toolbar(
         widget.settings.applyDictionary,
@@ -221,7 +229,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
       ),
       center: Center(
         child: Padding(
-          padding: const EdgeInsets.all(_edgeInsetsAllValue),
+          padding: const EdgeInsets.all(kPadding),
           child: IntrinsicHeight(
             child: Row(
               children: [
@@ -251,7 +259,7 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: _columnSpacing,
+        spacing: kSpacingSmall,
         children: [
           const Text('Found: '),
           if (widget.textify.config.applyDictionaryCorrection)

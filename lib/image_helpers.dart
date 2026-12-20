@@ -47,13 +47,58 @@ Future<Image> imageToBlackOnWhite(
   final int width = inputImage.width;
   final int height = inputImage.height;
   final Uint8List pixels = await imageToUint8List(inputImage);
+  final Uint8List bwPixels = rgbaToBlackOnWhite(
+    pixels,
+    width,
+    height,
+    contrast: contrast,
+  );
+
+  // Convert Uint8List back to Image
+  return await createImageFromPixels(bwPixels, width, height);
+}
+
+/// Converts raw RGBA pixels to binary (black and white) RGBA pixels.
+///
+/// This is the pixel-level core of [imageToBlackOnWhite], usable where no
+/// [Image] is available (for example inside a background isolate):
+/// 1. Converts each pixel to grayscale using weighted RGB values
+/// 2. Applies optional contrast adjustment
+/// 3. Applies adaptive (Otsu) thresholding to produce black or white pixels
+///
+/// Parameters:
+/// - [pixels]: RGBA bytes, at least `width * height * 4` long. Extra bytes are
+///   ignored.
+/// - [width]: The width of the image in pixels.
+/// - [height]: The height of the image in pixels.
+/// - [contrast]: Optional contrast adjustment level. 0 means no adjustment.
+///
+/// Returns a new RGBA buffer of `width * height * 4` bytes where every pixel
+/// is opaque black or opaque white.
+///
+/// Throws an [ArgumentError] when [pixels] is shorter than required.
+Uint8List rgbaToBlackOnWhite(
+  final Uint8List pixels,
+  final int width,
+  final int height, {
+  double contrast = 0,
+}) {
+  if (width <= 0 || height <= 0) {
+    return Uint8List(0);
+  }
+  final int requiredBytes = width * height * _bytesPerPixel;
+  if (pixels.length < requiredBytes) {
+    throw ArgumentError(
+      'Invalid RGBA length: expected at least $requiredBytes, got ${pixels.length}.',
+    );
+  }
 
   // Calculate contrast factor
   final double factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
 
-  // Create a new Uint8List for the output image
-  Uint8List outputPixels = Uint8List(pixels.length);
-  for (int i = 0; i < pixels.length; i += _bytesPerPixel) {
+  // Grayscale buffer (only the first width * height pixels are processed)
+  final Uint8List outputPixels = Uint8List(requiredBytes);
+  for (int i = 0; i < requiredBytes; i += _bytesPerPixel) {
     final int r = pixels[i + _redChannelOffset];
     final int g = pixels[i + _greenChannelOffset];
     final int b = pixels[i + _blueChannelOffset];
@@ -75,11 +120,11 @@ Future<Image> imageToBlackOnWhite(
   }
 
   // Compute threshold dynamically
-  int threshold = computeAdaptiveThreshold(outputPixels, width, height);
+  final int threshold = computeAdaptiveThreshold(outputPixels, width, height);
 
   // Apply binary threshold
-  Uint8List bwPixels = Uint8List(outputPixels.length);
-  for (int i = 0; i < outputPixels.length; i += _bytesPerPixel) {
+  final Uint8List bwPixels = Uint8List(requiredBytes);
+  for (int i = 0; i < requiredBytes; i += _bytesPerPixel) {
     final int gray = outputPixels[i];
     final int newColor = (gray > threshold) ? _maxChannelValue : 0;
 
@@ -89,8 +134,7 @@ Future<Image> imageToBlackOnWhite(
     bwPixels[i + _alphaChannelOffset] = _maxChannelValue; // Drop alpha
   }
 
-  // Convert Uint8List back to Image
-  return await createImageFromPixels(bwPixels, width, height);
+  return bwPixels;
 }
 
 /// Computes an adaptive threshold for converting a grayscale image to black and white.

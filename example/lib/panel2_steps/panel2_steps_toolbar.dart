@@ -1,15 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
-const double _wrapSpacing = 20;
 const double _wrapRunSpacing = 20;
-const double _rowSpacing = 10;
 const double _panel2ToolbarStateValue = 1.5;
 const double _valueFactor = 1.5;
 const double _panel2ToolbarStateRowSpacing = 20;
 const double _sizedBoxWidth = 160;
 const int _sliderDivisions = 20;
-const int _toStringAsFixedFractionDigits = 2;
 
 /// Toolbar for panel steps.
 ///
@@ -97,7 +95,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: _wrapSpacing,
+      spacing: kSpacingLarge,
       runSpacing: _wrapRunSpacing,
       children: [
         // TabsView
@@ -116,7 +114,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: _rowSpacing,
+            spacing: kSpacingSmall,
             children: [
               OutlinedButton(
                 onPressed: () {
@@ -178,7 +176,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: _rowSpacing,
+            spacing: kSpacingSmall,
             children: [
               const Text('Match'),
               SizedBox(
@@ -192,16 +190,14 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
                 ),
               ),
               Text(
-                widget.matchingThreshold.toStringAsFixed(
-                  _toStringAsFixedFractionDigits,
-                ),
+                widget.matchingThreshold.toStringAsFixed(kScoreFractionDigits),
               ),
             ],
           ),
         ),
         IntrinsicWidth(
           child: Row(
-            spacing: _rowSpacing,
+            spacing: kSpacingSmall,
             children: [
               _buildButton('-', () {
                 final int next =
@@ -243,7 +239,7 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
   /// @return A widget containing the dilate buttons
   Widget _buildDilateButtons() {
     return Row(
-      spacing: _rowSpacing,
+      spacing: kSpacingSmall,
       children: [
         _buildButton('-', () {
           if (widget.kernelSizeDilate > 0) {

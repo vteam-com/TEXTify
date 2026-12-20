@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -6,6 +7,7 @@ import 'package:textify/artifact.dart';
 import 'package:textify/artifact_analysis.dart';
 import 'package:textify/artifact_region.dart' as region;
 import 'package:textify/artifact_splitting.dart' as splitting;
+import 'package:textify/image_helpers.dart';
 
 void main() async {
   group('floodFill Tests', () {
@@ -185,6 +187,28 @@ void main() async {
 
       // No valleys, should return -1
       expect(splitting.calculateThreshold(histogram), -1);
+    });
+  });
+
+  group('rgbaToBlackOnWhite', () {
+    test('returns empty buffer for non-positive dimensions', () {
+      expect(rgbaToBlackOnWhite(Uint8List(0), 0, 0), isEmpty);
+      expect(rgbaToBlackOnWhite(Uint8List(4), -1, 1), isEmpty);
+    });
+
+    test('throws when the buffer is too short', () {
+      expect(() => rgbaToBlackOnWhite(Uint8List(4), 2, 1), throwsArgumentError);
+    });
+
+    test('binarizes dark text pixels to black and light ones to white', () {
+      // 2x1 image: one dark pixel, one light pixel, plus extra ignored bytes.
+      final Uint8List rgba = Uint8List.fromList([
+        10, 10, 10, 255, //
+        240, 240, 240, 255, //
+        0, 0, 0, 0, //
+      ]);
+      final Uint8List bw = rgbaToBlackOnWhite(rgba, 2, 1);
+      expect(bw, [0, 0, 0, 255, 255, 255, 255, 255]);
     });
   });
 }

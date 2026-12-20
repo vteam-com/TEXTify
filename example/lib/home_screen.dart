@@ -5,15 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/background_ocr.dart';
-import 'package:textify_dashboard/panel1_source/debounce.dart';
+import 'package:textify_dashboard/core/background_ocr.dart';
+import 'package:textify_dashboard/core/debounce.dart';
+import 'package:textify_dashboard/core/settings.dart';
 import 'package:textify_dashboard/panel1_source/panel1_source.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps.dart';
 import 'package:textify_dashboard/panel3_results/panel3_results.dart';
-import 'package:textify_dashboard/settings.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
-const int _durationMilliseconds = 1000;
 const double _edgeInsetsAllValue = 20.0;
 const double _borderRadiusCircularRadius = 13;
 const double _expansionPanelListMaterialGapSize = 10;
@@ -37,16 +37,14 @@ class _HomeScreenState extends State<HomeScreen> {
   late Textify _textify;
   final TransformationController _transformationController =
       TransformationController();
-  Debouncer debouncer = Debouncer(
-    const Duration(milliseconds: _durationMilliseconds),
-  );
+  Debouncer debouncer = Debouncer(kDebounceDuration);
   ViewAs viewAs = ViewAs.characters;
   @override
   void initState() {
     super.initState();
 
     _config = const TextifyConfig();
-    _textify = Textify(config: _config);
+    _resetTextify();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initInBackground();
@@ -97,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ui.Image? newImage,
                           List<String> expectedText,
                           String fontName,
-                          bool includeSpaceDetection,
+                          bool _,
                         ) {
                           setState(() {
                             _imageSource = newImage;
@@ -201,16 +199,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Returns the percentage of characters found in the text.
-///
-/// This method calculates and formats the percentage of characters that were
-/// successfully identified in the processed text.
-///
-/// Parameters:
-///   - [textFoundSingleString]: The string containing the text found during processing.
-///
-/// Returns:
-///   A formatted string representing the percentage of characters found.
-String getPercentageText(String textFoundSingleString) {
+  ///
+  /// This method calculates and formats the percentage of characters that were
+  /// successfully identified in the processed text.
+  ///
+  /// Parameters:
+  ///   - [textFoundSingleString]: The string containing the text found during processing.
+  ///
+  /// Returns:
+  ///   A formatted string representing the percentage of characters found.
+  String getPercentageText(String textFoundSingleString) {
     String percentage = '${textFoundSingleString.length} characters';
 
     if (_stringsExpectedToBeFoundInTheImage.isNotEmpty) {
@@ -227,23 +225,30 @@ String getPercentageText(String textFoundSingleString) {
   void _applyConfigAndRefresh(TextifyConfig config) {
     setState(() {
       _config = config;
-      _textify = Textify(config: _config);
+      _resetTextify();
       _debouceStartConvertImageToText();
     });
   }
 
+  /// Clears the current state.
+  ///
+  /// This method resets the application state, clearing any previous OCR results
+  /// and preparing for a new image processing session.
   void _clearState() {
     if (mounted) {
       setState(() {
         _config = _config.copyWith(
           applyDictionaryCorrection: _settings.applyDictionary,
         );
-        _textify = Textify(config: _config);
-        _textify.textFound = '';
+        _resetTextify();
       });
     }
   }
 
+  /// Debounces the start of image to text conversion.
+  ///
+  /// This method delays the OCR processing to avoid excessive calls when
+  /// the user is rapidly changing inputs.
   void _debouceStartConvertImageToText() {
     if (_imageSource == null) {
       _clearState();
@@ -271,6 +276,10 @@ String getPercentageText(String textFoundSingleString) {
     return '${imageSource.width} x ${imageSource.height}';
   }
 
+  /// Initializes the application in the background.
+  ///
+  /// This method loads character definitions from JSON and prepares the OCR system
+  /// for processing images. It's called during app initialization to load required data.
   Future<void> _initInBackground() async {
     // Load the raw JSON on the main isolate (async I/O, non-blocking)
     final String jsonString = await rootBundle.loadString(
@@ -284,5 +293,10 @@ String getPercentageText(String textFoundSingleString) {
     if (mounted) {
       _debouceStartConvertImageToText();
     }
+  }
+
+  /// Replaces the OCR results with an empty [Textify] using the current config.
+  void _resetTextify() {
+    _textify = Textify(config: _config);
   }
 }

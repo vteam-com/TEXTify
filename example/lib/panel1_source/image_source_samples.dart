@@ -2,12 +2,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:textify_dashboard/panel1_source/debounce.dart';
-import 'package:textify_dashboard/panel1_source/panel1_content.dart';
+import 'package:textify_dashboard/core/debounce.dart';
+import 'package:textify_dashboard/core/preferences.dart';
 import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
-
-const double _rowSpacing = 20;
+import 'package:textify_dashboard/widgets/panel1_content.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 /// Widget for displaying image source samples.
 ///
@@ -150,7 +149,7 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     return PanelStepContent(
       top: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: _rowSpacing,
+        spacing: kSpacingLarge,
         children: [
           OutlinedButton(
             onPressed: _currentIndex > 0
@@ -181,11 +180,17 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     );
   }
 
+  /// Gets the sample asset name for a given index.
+  ///
+  /// This method returns the name of the asset file corresponding to the specified sample index.
   String getSampleAssetName(int index) {
     index = index.clamp(0, imageFileData.length - 1);
     return 'assets/samples/${imageFileData[index].file}';
   }
 
+  /// Gets the sample expected text for a given index.
+  ///
+  /// This method returns the expected text associated with the specified sample index.
   List<String> getSampleExpectedText(int index) {
     index = index.clamp(0, imageFileData.length - 1);
     if (imageFileData[index].expected.isEmpty) {
@@ -195,6 +200,9 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     }
   }
 
+  /// Gets the UI image from an asset path.
+  ///
+  /// This method loads and returns a UI image from the specified asset path.
   Future<ui.Image> getUiImageFromAsset(String assetPath) async {
     // Load the asset as a byte array
     final ByteData data = await rootBundle.load(assetPath);
@@ -220,18 +228,17 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
   }
 
   Future<void> _loadLastIndex() async {
-    final prefs = await SharedPreferences.getInstance();
+    final int lastIndex = await loadPrefInt(prefKeyLastSampleIndex) ?? 0;
     if (mounted) {
       setState(() {
-        _currentIndex = prefs.getInt('last_sample_index') ?? 0;
+        _currentIndex = lastIndex;
       });
     }
     _loadCurrentImage();
   }
 
   Future<void> _saveLastIndex() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('last_sample_index', _currentIndex);
+    await savePrefInt(prefKeyLastSampleIndex, _currentIndex);
   }
 }
 

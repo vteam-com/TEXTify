@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
+import 'package:textify/artifact_analysis.dart';
 part 'paint_grid.display_matrix_paint.dart';
 
 const int _withAlphaA = 50;
@@ -43,6 +44,44 @@ class DisplayMatrix extends StatelessWidget {
   }
 }
 
+/// Creates a new Artifact representing the horizontal histogram of [artifact].
+///
+/// The horizontal histogram visualizes the count of true cells in each column
+/// as a vertical bar. The resulting artifact has the same dimensions as the
+/// original, with each column filled from the bottom up based on the count of
+/// true cells.
+Artifact histogramHorizontalArtifact(Artifact artifact) {
+  int width = artifact.cols;
+
+  // Step 1: Compute vertical projection (count active pixels per column)
+  List<int> histogram = artifact.getHistogramHorizontal();
+
+  // Step 2: Create an empty matrix for the projection
+  Artifact result = Artifact(artifact.cols, artifact.rows);
+
+  // Step 3: Fill the matrix from the bottom up based on the projection counts
+  for (int x = 0; x < width; x++) {
+    for (int y = 0; y < histogram[x]; y++) {
+      result.cellSet(x, artifact.rows - 1 - y, true);
+    }
+  }
+
+  return result;
+}
+
+/// Paints the [matrix] artifact on the [canvas].
+///
+/// Each cell is drawn as a square of [pixelSize]: "on" cells are filled with
+/// [pixelColor], "off" cells with [background] (defaults to translucent white).
+///
+/// Parameters:
+///   - `canvas`: The [Canvas] to draw on.
+///   - `pixelColor`: The color used for "on" cells.
+///   - `startX`: The starting X coordinate for drawing.
+///   - `startY`: The starting Y coordinate for drawing.
+///   - `matrix`: The [Artifact] to draw.
+///   - `pixelSize`: The size of each cell (default: 1).
+///   - `background`: Optional color for "off" cells.
 void paintMatrix(
   Canvas canvas,
   Color pixelColor,
@@ -98,6 +137,19 @@ void paintMatrix(
   }
 }
 
+/// Paints an overlay of two matrix artifacts on the canvas.
+///
+/// This method draws two matrix artifacts on the provided [Canvas] with different
+/// colors to distinguish between them. It first draws the first matrix in blue,
+/// then overlays the second matrix in yellow with transparency.
+///
+/// Parameters:
+///   - `canvas`: The [Canvas] to draw on.
+///   - `startX`: The starting X coordinate for drawing.
+///   - `startY`: The starting Y coordinate for drawing.
+///   - `matrix1`: The first artifact matrix to draw (in blue).
+///   - `matrix2`: The second artifact matrix to draw (in yellow with transparency).
+///   - `pixelSize`: The size of each pixel in the display (default: 1.0).
 void paintOverlay(
   Canvas canvas,
   int startX,

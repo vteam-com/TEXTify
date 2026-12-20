@@ -1,5 +1,6 @@
 // ignore_for_file: unnecessary_this
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _imageGeneratorInputFontSize = 40;
@@ -9,9 +10,7 @@ const double _imageGeneratorInputFontSize = 40;
 /// Allows users to input parameters for generating images with text.
 class ImageGeneratorInput {
   ImageGeneratorInput({
-    required this.defaultTextLine1,
-    required this.defaultTextLine2,
-    required this.defaultTextLine3,
+    required this.textLines,
     required this.fontSize,
     required this.imageBackgroundColor,
     required this.imageForegroundColor,
@@ -21,9 +20,7 @@ class ImageGeneratorInput {
 
   factory ImageGeneratorInput.empty() {
     return ImageGeneratorInput(
-      defaultTextLine1: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-      defaultTextLine2: 'abcdefghijklmnopqrstuvwxyz',
-      defaultTextLine3: '0123456789/\\(){}[]<>,;:.!@#\$&*-+=?',
+      textLines: List.of(defaultTextLines),
       fontSize: _imageGeneratorInputFontSize,
       imageBackgroundColor: Colors.yellow.shade100,
       imageForegroundColor: Colors.pink,
@@ -32,9 +29,15 @@ class ImageGeneratorInput {
     );
   }
 
-  String defaultTextLine1;
-  String defaultTextLine2;
-  String defaultTextLine3;
+  /// The default text of each line, top to bottom.
+  static const List<String> defaultTextLines = [
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    'abcdefghijklmnopqrstuvwxyz',
+    '0123456789/\\(){}[]<>,;:.!@#\$&*-+=?',
+  ];
+
+  /// The text of each line, top to bottom.
+  List<String> textLines;
   double fontSize;
   Color imageBackgroundColor;
   Color imageForegroundColor;
@@ -53,9 +56,7 @@ class ImageGeneratorInput {
     }
 
     return other is ImageGeneratorInput &&
-        defaultTextLine1 == other.defaultTextLine1 &&
-        defaultTextLine2 == other.defaultTextLine2 &&
-        defaultTextLine3 == other.defaultTextLine3 &&
+        listEquals(textLines, other.textLines) &&
         fontSize == other.fontSize &&
         imageForegroundColor == other.imageForegroundColor &&
         imageBackgroundColor == other.imageBackgroundColor &&
@@ -65,9 +66,7 @@ class ImageGeneratorInput {
 
   @override
   int get hashCode {
-    return defaultTextLine1.hashCode ^
-        defaultTextLine2.hashCode ^
-        defaultTextLine3.hashCode ^
+    return Object.hashAll(textLines) ^
         fontSize.hashCode ^
         imageBackgroundColor.hashCode ^
         imageForegroundColor.hashCode ^
@@ -83,9 +82,7 @@ class ImageGeneratorInput {
   /// @return A new ImageGeneratorInput widget with cloned properties
   ImageGeneratorInput clone() {
     return ImageGeneratorInput(
-      defaultTextLine1: this.defaultTextLine1,
-      defaultTextLine2: this.defaultTextLine2,
-      defaultTextLine3: this.defaultTextLine3,
+      textLines: List.of(this.textLines),
       fontSize: this.fontSize,
       imageBackgroundColor: this.imageBackgroundColor,
       imageForegroundColor: this.imageForegroundColor,
@@ -94,3 +91,10 @@ class ImageGeneratorInput {
     );
   }
 }
+
+/// The current settings used to generate the source image.
+ImageGeneratorInput imageSettings = ImageGeneratorInput.empty();
+
+/// The settings last used to generate the image source, used to detect changes.
+ImageGeneratorInput lastImageSettingsUseForImageSource =
+    ImageGeneratorInput.empty();

@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/background_ocr.dart';
-
-const double _cupertinoActivityIndicatorRadius = 20.0;
+import 'package:textify_dashboard/core/background_ocr.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 /// Widget for textifying generated images.
 ///
@@ -12,13 +12,15 @@ const double _cupertinoActivityIndicatorRadius = 20.0;
 class TextifyingImage extends StatefulWidget {
   const TextifyingImage({
     super.key,
-    required this.textify,
+    required this.config,
     required this.image,
     required this.expectedText,
   });
+
+  /// The OCR configuration used to process [image].
+  final TextifyConfig config;
   final String expectedText;
   final ui.Image image;
-  final Textify textify;
   @override
   State<TextifyingImage> createState() => _TextifyingImageState();
 }
@@ -46,9 +48,7 @@ class _TextifyingImageState extends State<TextifyingImage> {
   Widget build(BuildContext context) {
     if (_isProcessing) {
       return const Center(
-        child: CupertinoActivityIndicator(
-          radius: _cupertinoActivityIndicatorRadius,
-        ),
+        child: CupertinoActivityIndicator(radius: kActivityIndicatorRadius),
       );
     }
 
@@ -58,6 +58,15 @@ class _TextifyingImageState extends State<TextifyingImage> {
     return Text(_lastError);
   }
 
+  /// Processes a generated image to extract text information.
+  ///
+  /// This method takes a generated image, performs OCR processing on it,
+  /// and extracts character information. It handles the complete pipeline of
+  /// image processing including background removal, artifact detection, and
+  /// text recognition.
+  ///
+  /// The method returns a result containing the extracted characters and their
+  /// positions within the image.
   Future<void> _processImage() async {
     if (_isProcessing) {
       return;
@@ -70,7 +79,7 @@ class _TextifyingImageState extends State<TextifyingImage> {
     try {
       final result = await processImageWithBackgroundIsolate(
         image: widget.image,
-        config: widget.textify.config,
+        config: widget.config,
         characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
       );
       setState(() {

@@ -12,7 +12,7 @@ import 'package:textify/models/textify_config.dart';
 import 'package:textify/image_helpers.dart';
 
 // ignore: avoid_relative_lib_imports
-import '../example/lib/generate_samples/generate_image.dart';
+import '../example/lib/core/generate_image.dart';
 
 Future<void> loadTestFont() async {
   // Load Roboto font

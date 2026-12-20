@@ -1,12 +1,8 @@
 part of 'update_character_definitions.dart';
 
-const double _edgeInsetsAllValue = 8.0;
-
 const double _wrapSpacing = 4;
 
 const double _wrapRunSpacing = 8;
-
-const double _textStyleFontSize = 20;
 
 const double _buildDetailsOfCharacterTextStyleFontSize = 100;
 
@@ -25,6 +21,11 @@ const int _updateSingleCharSingleFontValue2 = 6;
 const int _generateImageDrawTextImageHeight = 60;
 
 const int _lengthLimit = 3;
+
+/// OCR configuration used to recognize each generated character image.
+const TextifyConfig _singleCharacterConfig = TextifyConfig(
+  excludeLongLines: false,
+);
 
 /// Body widget for character generation.
 ///
@@ -50,7 +51,6 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
   String displayDetailsForCharacter = '';
   String displayDetailsForCharacterProblems = '';
   Map<String, ProcessedCharacter> processedCharacters = {};
-  late final Textify textify;
   @override
   void initState() {
     super.initState();
@@ -103,6 +103,10 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     );
   }
 
+  /// Updates each character for every font.
+  ///
+  /// This method processes and updates characters across different fonts, ensuring
+  /// proper generation and handling of character definitions.
   Future<void> updateEachCharactersForEveryFonts(String char) async {
     final processedCharacter = ProcessedCharacter(char);
 
@@ -146,7 +150,7 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     // Run OCR on background isolate to avoid UI freeze
     final Textify result = await processImageWithBackgroundIsolate(
       image: newImageSource,
-      config: textify.config,
+      config: _singleCharacterConfig,
       characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
     );
 
@@ -211,6 +215,13 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     }
   }
 
+  /// Builds the details view for a specific character.
+  ///
+  /// This method displays information about a selected character, including
+  /// its artifacts and any problems found during processing.
+  ///
+  /// Parameters:
+  ///   - [char]: The character to display details for.
   Widget _buildDetailsOfCharacter(String char) {
     final ProcessedCharacter? pc = processedCharacters[char];
 
@@ -236,7 +247,7 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
                       border: Border.all(color: Colors.grey),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(_edgeInsetsAllValue),
+                      padding: const EdgeInsets.all(kPadding),
                       child: Text(
                         style: TextStyle(
                           fontFamily: 'Courier',
@@ -257,11 +268,15 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     );
   }
 
+  /// Builds the progress indicator for character generation.
+  ///
+  /// This method displays a progress view showing which characters have been processed
+  /// and their current status (completed, in progress, or with problems).
   Widget _buildProgress() {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(_edgeInsetsAllValue),
+          padding: const EdgeInsets.all(kPadding),
           child: Text(_completed ? 'Completed' : 'Processing'),
         ),
         Wrap(
@@ -291,7 +306,7 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
                 style: TextStyle(
                   fontFamily: 'Courier',
                   fontWeight: ui.FontWeight.bold,
-                  fontSize: _textStyleFontSize, // Larger font for current char
+                  fontSize: kTitleFontSize, // Larger font for current char
                   color: isCurrentChar && _completed == false
                       ? Colors.blue
                       : Colors.white, // Blue for current char
@@ -304,10 +319,14 @@ class _CharacterGenerationBodyState extends State<CharacterGenerationBody> {
     );
   }
 
+  /// Generates characters for all supported characters.
+  ///
+  /// This method initializes the Textify system and processes each character
+  /// to generate artifacts and detect problems. It updates the UI as processing
+  /// progresses and calls the completion callback when finished.
   Future<void> _generateCharacters() async {
-    this.textify = await Textify(
-      config: const TextifyConfig(excludeLongLines: false),
-    ).init();
+    // Start from the bundled definitions, not ones edited during this session.
+    await Textify.characterDefinitions.loadDefinitions();
     // we only want to detect a single character, skip Space detections
     _supportedCharacters = Textify.characterDefinitions.supportedCharacters;
 

@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
   intl: 0.20.3
   pasteboard: 0.6.2
-  flutter_colorpicker: ^1.1.0
   shared_preferences: 2.5.6
   textify:
     path: ../

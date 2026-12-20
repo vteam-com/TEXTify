@@ -8,11 +8,13 @@ import 'package:textify/artifact_serialize.dart';
 import 'package:textify/character_definition.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
-import 'package:textify_dashboard/background_ocr.dart';
-import 'package:textify_dashboard/generate_samples/generate_image.dart';
-import 'package:textify_dashboard/panel1_source/image_source_generated.dart';
-import 'package:textify_dashboard/panel1_source/processed_character.dart';
+import 'package:textify_dashboard/core/background_ocr.dart';
+import 'package:textify_dashboard/core/generate_image.dart';
+import 'package:textify_dashboard/core/image_generator_input.dart';
+import 'package:textify_dashboard/core/processed_character.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
+
 part 'update_character_definitions.character_generation_body.dart';
 
 /// Screen for character generation.

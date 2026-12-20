@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
 import 'package:textify/models/int_rect.dart';
 
-const int _toDoubleFactor = 2;
-const int _createColorImageUsingTextPainterToDoubleFactor = 4;
+const int _lineSpacingFactor = 2;
 const int _myDrawTextValue = 4;
 const int _imageFromMatrixValue = 4;
 const int _colorOffset = 16;
@@ -73,49 +72,22 @@ Future<ui.Image> generateImageDrawText({
   return image;
 }
 
-/// Creates a color image using text painter with specified parameters.
+/// Creates a color image with one row per entry of [lines].
 ///
-/// This function generates an image by rendering multiple lines of text using
-/// Flutter's TextPainter and applying the specified font and color settings.
+/// Each line is rendered with [textColor] on [backgroundColor] using
+/// [fontFamily] and [fontSize]. The image is wide enough for the longest line.
 /// It's used for creating sample images for testing and demonstration purposes.
 ///
 /// @param backgroundColor The background color of the image
-/// @param text1 First line of text to render
-/// @param textColor1 Color of the first line of text
-/// @param text2 Second line of text to render
-/// @param textColor2 Color of the second line of text
-/// @param text3 Third line of text to render
-/// @param textColor3 Color of the third line of text
+/// @param lines The lines of text to render, top to bottom
+/// @param textColor The color of the text
 /// @param fontFamily The font family to use for rendering
 /// @param fontSize The font size to use
 /// @return A future that completes with a ui.Image containing the rendered text
-/// Creates a color image using text painter.
-///
-/// This function generates an image with specified background and text colors,
-/// rendering the provided text content into an image.
-///
-/// @param backgroundColor The background color for the image
-/// @param text1 First text string to render
-/// @param textColor1 Color of first text string
-/// @param text2 Second text string to render (optional)
-/// @param textColor2 Color of second text string (optional)
-/// @param text3 Third text string to render (optional)
-/// @param textColor3 Color of third text string (optional)
-/// @param fontFamily Font family for the text
-/// @param fontSize Font size for the text
-/// @return A future that completes with the generated ui.Image
 Future<ui.Image> createColorImageUsingTextPainter({
   required Color backgroundColor,
-  // text 1
-  required String text1,
-  required Color textColor1,
-  // text 2
-  required String text2,
-  required Color textColor2,
-  // text 3
-  required String text3,
-  required Color textColor3,
-  // Font
+  required List<String> lines,
+  required Color textColor,
   required String fontFamily,
   required int fontSize,
 }) async {
@@ -126,16 +98,18 @@ Future<ui.Image> createColorImageUsingTextPainter({
   paint.color = backgroundColor;
   paint.style = ui.PaintingStyle.fill;
 
-  const letterSpacing = 4;
-
-  final int maxWidthLine1 = text1.length * (fontSize + letterSpacing);
-  final int maxWidthLine2 = text2.length * (fontSize + letterSpacing);
-  final int maxWidthLine3 = text2.length * (fontSize + letterSpacing);
-
+  const int letterSpacing = 4;
   const int padding = 20;
+
+  final int longestLine = lines.fold(
+    0,
+    (int longest, String line) => max(longest, line.length),
+  );
   final int imageWidth =
-      padding + max(1, max(max(maxWidthLine1, maxWidthLine2), maxWidthLine3));
-  final int imageHeight = padding + (5 * fontSize);
+      padding + max(1, longestLine * (fontSize + letterSpacing));
+  // Lines start every 2 font sizes; the last one needs 1 font size of height.
+  final int imageHeight =
+      padding + max(1, (_lineSpacingFactor * lines.length - 1) * fontSize);
 
   newCanvas.drawRect(
     ui.Rect.fromPoints(
@@ -145,47 +119,20 @@ Future<ui.Image> createColorImageUsingTextPainter({
     paint,
   );
 
-  // Line 1
-  TextPainter textPainter = myDrawText(
-    paint: paint,
-    width: imageWidth,
-    text: text1,
-    color: textColor1,
-    fontSize: fontSize,
-    fontFamily: fontFamily,
-  );
-  textPainter.paint(newCanvas, Offset(padding.toDouble(), padding.toDouble()));
-
-  // Line 2
-  TextPainter textPainter2 = myDrawText(
-    paint: paint,
-    width: imageWidth,
-    text: text2,
-    color: textColor2,
-    fontSize: fontSize,
-    fontFamily: fontFamily,
-  );
-  textPainter2.paint(
-    newCanvas,
-    Offset(padding.toDouble(), _toDoubleFactor * fontSize.toDouble()),
-  );
-
-  // Line 3
-  TextPainter textPainter3 = myDrawText(
-    paint: paint,
-    width: imageWidth,
-    text: text3,
-    color: textColor3,
-    fontSize: fontSize,
-    fontFamily: fontFamily,
-  );
-  textPainter3.paint(
-    newCanvas,
-    Offset(
-      padding.toDouble(),
-      _createColorImageUsingTextPainterToDoubleFactor * fontSize.toDouble(),
-    ),
-  );
+  for (int i = 0; i < lines.length; i++) {
+    final TextPainter textPainter = myDrawText(
+      paint: paint,
+      width: imageWidth,
+      text: lines[i],
+      color: textColor,
+      fontSize: fontSize,
+      fontFamily: fontFamily,
+    );
+    final double top = i == 0
+        ? padding.toDouble()
+        : (_lineSpacingFactor * i * fontSize).toDouble();
+    textPainter.paint(newCanvas, Offset(padding.toDouble(), top));
+  }
 
   final ui.Picture picture = recorder.endRecording();
   final ui.Image image = await picture.toImage(imageWidth, imageHeight);
@@ -204,18 +151,6 @@ Future<ui.Image> createColorImageUsingTextPainter({
 /// @param fontFamily The font family to use
 /// @param width The maximum width for text layout
 /// @return A TextPainter configured with the specified parameters
-/// Draws text using a text painter.
-///
-/// This utility function draws text onto a canvas using Flutter's TextPainter,
-/// allowing for precise control over text rendering with custom fonts and colors.
-///
-/// @param paint The Paint object to use for drawing
-/// @param color The color of the text to draw
-/// @param text The text string to render
-/// @param fontSize The font size for the text
-/// @param fontFamily The font family for the text
-/// @param width The maximum width for the text
-/// @return A TextPainter object that was used to draw the text
 TextPainter myDrawText({
   required Paint paint,
   required Color color,
@@ -250,13 +185,6 @@ TextPainter myDrawText({
 ///
 /// @param matrix The artifact matrix to convert
 /// @return A future that completes with a ui.Image representation of the matrix
-/// Creates an image from an artifact matrix.
-///
-/// This function generates a ui.Image from an Artifact object's matrix representation,
-/// converting the matrix data into a visual image format.
-///
-/// @param matrix The Artifact matrix to convert to an image
-/// @return A future that completes with the generated ui.Image
 Future<ui.Image> imageFromMatrix(Artifact matrix) async {
   final int width = matrix.cols;
   final int height = matrix.rows;

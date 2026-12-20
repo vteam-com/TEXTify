@@ -10,17 +10,6 @@ import 'package:textify/image_helpers.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
 
-const int _iOffset = 3;
-
-const int _bytesPerPixel = 4;
-const int _maxChannelValue = 255;
-const int _channelOffsetRed = 0;
-const int _channelOffsetGreen = 1;
-const int _channelOffsetBlue = 2;
-const double _redLumaWeight = 0.299;
-const double _greenLumaWeight = 0.587;
-const double _blueLumaWeight = 0.114;
-
 /// Result of processing an image through OCR steps.
 ///
 /// Contains the processed image data, regions found, and histograms for each region.
@@ -48,15 +37,6 @@ class StepProcessingResult {
 /// @param config The TextifyConfig instance with configuration settings
 /// @param characterDefinitionsJson JSON string containing character definitions
 /// @return A future that completes with the processed Textify result
-/// Processes an image using a background isolate.
-///
-/// This function processes an image with OCR and other steps in a background isolate
-/// to avoid blocking the UI thread.
-///
-/// @param image The image to process
-/// @param config Configuration for the processing
-/// @param characterDefinitionsJson JSON string containing character definitions
-/// @return A Textify object containing the processed results
 Future<Textify> processImageWithBackgroundIsolate({
   required ui.Image image,
   required TextifyConfig config,
@@ -121,6 +101,11 @@ Future<StepProcessingResult> processImageForStepsWithBackgroundIsolate({
   );
 }
 
+/// Isolate entry point that runs the full OCR pipeline.
+///
+/// Rebuilds the binary image from the transferred RGBA bytes, loads the
+/// character definitions sent from the main isolate, and returns a [Textify]
+/// instance holding the recognized text, bands and artifacts.
 Future<Textify> _runOcrOnIsolate(_BackgroundOcrRequest request) async {
   final Uint8List rgbaBytes = request.rgbaBytes.materialize().asUint8List();
   final Artifact imageAsMatrix = _artifactFromRgbaBytes(
@@ -138,6 +123,11 @@ Future<Textify> _runOcrOnIsolate(_BackgroundOcrRequest request) async {
   return textify;
 }
 
+/// Isolate entry point that computes the intermediate steps shown in the UI.
+///
+/// Produces the binary image, its dilation (kernel size clamped to the image
+/// bounds), the sub-regions found in the dilated image, and a column
+/// histogram for each region.
 StepProcessingResult _runStepPipelineOnIsolate(_BackgroundStepRequest request) {
   final Uint8List rgbaBytes = request.rgbaBytes.materialize().asUint8List();
   final Artifact binaryImage = _artifactFromRgbaBytes(
@@ -162,51 +152,20 @@ StepProcessingResult _runStepPipelineOnIsolate(_BackgroundStepRequest request) {
   );
 }
 
+/// Converts raw RGBA bytes into a black-on-white binary [Artifact].
+///
+/// Uses the library's [rgbaToBlackOnWhite], the same conversion as
+/// `imageToBlackOnWhite`, so isolate results match the main-isolate path.
+/// Returns an empty artifact for non-positive dimensions and throws an
+/// [ArgumentError] if [rgbaBytes] is too short.
 Artifact _artifactFromRgbaBytes(Uint8List rgbaBytes, int width, int height) {
   if (width <= 0 || height <= 0) {
     return Artifact(0, 0);
   }
-
-  final int pixelCount = width * height;
-  final int expectedBytes = pixelCount * _bytesPerPixel;
-  if (rgbaBytes.length < expectedBytes) {
-    throw ArgumentError(
-      'Invalid RGBA length: expected at least $expectedBytes, got ${rgbaBytes.length}.',
-    );
-  }
-
-  // Convert to grayscale in RGBA format (matching imageToBlackOnWhite path)
-  final Uint8List grayscaleRgba = Uint8List(expectedBytes);
-  for (int i = 0; i < expectedBytes; i += _bytesPerPixel) {
-    final int r = rgbaBytes[i + _channelOffsetRed];
-    final int g = rgbaBytes[i + _channelOffsetGreen];
-    final int b = rgbaBytes[i + _channelOffsetBlue];
-
-    final int gray =
-        (_redLumaWeight * r + _greenLumaWeight * g + _blueLumaWeight * b)
-            .toInt()
-            .clamp(0, _maxChannelValue);
-    grayscaleRgba[i + _channelOffsetRed] = gray;
-    grayscaleRgba[i + _channelOffsetGreen] = gray;
-    grayscaleRgba[i + _channelOffsetBlue] = gray;
-    grayscaleRgba[i + _iOffset] = _maxChannelValue;
-  }
-
-  // Use the same threshold algorithm as the library
-  final int threshold = computeAdaptiveThreshold(grayscaleRgba, width, height);
-
-  // Apply binary threshold and create Artifact via the same path
-  final Uint8List bwPixels = Uint8List(expectedBytes);
-  for (int i = 0; i < expectedBytes; i += _bytesPerPixel) {
-    final int gray = grayscaleRgba[i];
-    final int newColor = gray > threshold ? _maxChannelValue : 0;
-    bwPixels[i + _channelOffsetRed] = newColor;
-    bwPixels[i + _channelOffsetGreen] = newColor;
-    bwPixels[i + _channelOffsetBlue] = newColor;
-    bwPixels[i + _iOffset] = _maxChannelValue;
-  }
-
-  return Artifact.fromUint8List(bwPixels, width);
+  return Artifact.fromUint8List(
+    rgbaToBlackOnWhite(rgbaBytes, width, height),
+    width,
+  );
 }
 
 List<List<int>> _getHistograms(Artifact binaryImage, List<IntRect> regions) {
@@ -217,6 +176,10 @@ List<List<int>> _getHistograms(Artifact binaryImage, List<IntRect> regions) {
   return regionHistograms;
 }
 
+/// Returns the count of foreground pixels in each column of [region].
+///
+/// The returned list has one entry per column, from `region.left` to
+/// `region.right` (exclusive).
 List<int> _getHistogramForRegion(Artifact binaryImage, IntRect region) {
   final List<int> histogram = List<int>.filled(region.width, 0);
   int column = 0;

@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/artifact.dart';
-import 'package:textify/artifact_analysis.dart';
 import 'package:textify_dashboard/widgets/paint_grid.dart';
+import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _displayArtifactValue = 4.0;
-const int _withAlphaA = 100;
 const double _borderRadiusCircularRadius = 4;
 const double _edgeInsetsOnlyBottom = 8;
 
@@ -25,7 +24,7 @@ class DisplayArtifact extends StatelessWidget {
         // Artifact visualization
         Container(
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.withAlpha(_withAlphaA)),
+            border: Border.all(color: Colors.grey.withAlpha(kTranslucentAlpha)),
             borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
           ),
           margin: const EdgeInsets.only(bottom: _edgeInsetsOnlyBottom),
@@ -70,7 +69,7 @@ class _ArtifactPainter extends CustomPainter {
       color,
       0,
       0,
-      showHistogram ? _getHistogramHorizontalArtifact(artifact) : artifact,
+      showHistogram ? histogramHorizontalArtifact(artifact) : artifact,
       pixelSize: pixelSize,
     );
   }
@@ -80,30 +79,4 @@ class _ArtifactPainter extends CustomPainter {
       oldDelegate.artifact != artifact ||
       oldDelegate.showHistogram != showHistogram ||
       oldDelegate.pixelSize != pixelSize;
-
-  /// Creates a new Artifact representing the horizontal histogram of this artifact.
-  ///
-  /// The horizontal histogram visualizes the count of true cells in each column
-  /// as a vertical bar. The resulting artifact has the same dimensions as the original,
-  /// with each column filled from the bottom up based on the count of true cells.
-  ///
-  /// Returns a new Artifact representing the horizontal histogram.
-  static Artifact _getHistogramHorizontalArtifact(Artifact artifact) {
-    int width = artifact.cols;
-
-    // Step 1: Compute vertical projection (count active pixels per column)
-    List<int> histogram = artifact.getHistogramHorizontal();
-
-    // Step 2: Create an empty matrix for the projection
-    Artifact result = Artifact(artifact.cols, artifact.rows);
-
-    // Step 3: Fill the matrix from the bottom up based on the projection counts
-    for (int x = 0; x < width; x++) {
-      for (int y = 0; y < histogram[x]; y++) {
-        result.cellSet(x, artifact.rows - 1 - y, true);
-      }
-    }
-
-    return result;
-  }
 }

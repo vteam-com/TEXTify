@@ -4,6 +4,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.5.5 2026-12-20
+
+### Added
+
+- `rgbaToBlackOnWhite(pixels, width, height)` in `image_helpers.dart`: converts a raw RGBA buffer to a black-on-white buffer, for callers that already hold pixel bytes (e.g. background isolates). `imageToBlackOnWhite` now uses it.
+
+### Example
+
+- Panels show an animated busy state while results are recomputed; out-of-date results are dimmed and never shown as current.
+- Fixed results from older runs overwriting newer ones, and switching source tabs reusing the previous tab's image.
+- Replaced `flutter_colorpicker` with a built-in color swatch picker.
+- Fixed a TabBar crash when restoring the last selected tab.
+- Restructured to reach 100% `fcheck` compliance.
+
+### Changed
+
+- `tool/check.sh` also runs `fcheck --strict` on the example, and stops with a summary when a step fails.
+
 ## 0.5.4 2026-05-01
 
 ### Changed

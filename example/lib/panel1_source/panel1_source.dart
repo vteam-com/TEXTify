@@ -18,6 +18,7 @@ class PanelStep1Source extends StatefulWidget {
   const PanelStep1Source({
     super.key,
     required this.transformationController,
+    required this.onSourcePending,
     required this.onSourceChanged,
   });
 
@@ -28,6 +29,11 @@ class PanelStep1Source extends StatefulWidget {
     bool includeSpaceDetection,
   )
   onSourceChanged;
+
+  /// Called as soon as the source starts changing, before the new image is
+  /// ready, so that results computed from the previous image can be marked as
+  /// out of date.
+  final VoidCallback onSourcePending;
   final TransformationController transformationController;
 
   @override
@@ -81,14 +87,17 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
               controller: _tabController,
               tabs: tabSourceViews.map((String e) => Tab(text: e)).toList(),
               onTap: (index) {
+                if (index == lastestSourceViewIndex) {
+                  // Re-tapping the current tab keeps the same source widget,
+                  // which will not report a new image.
+                  return;
+                }
                 // TabBar already animates the controller to the tapped index.
                 _saveLastTab(index);
-                widget.onSourceChanged(
-                  _imageSelected,
-                  _expectedText,
-                  _fontName,
-                  _includeSpaceDetection,
-                );
+                // The newly shown source loads its image and reports it
+                // through onSourceChanged; until then the results are stale.
+                widget.onSourcePending();
+                setState(() {});
               },
             ),
             IntrinsicHeight(child: _buildContent()),
@@ -110,6 +119,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
       case 1:
         return ImageSourceSamples(
           transformationController: widget.transformationController,
+          onImagePending: widget.onSourcePending,
           onImageChanged:
               (ui.Image? image, List<String> expectedText, bool _) async {
                 // async call back we must double check that the user is still on the same Tab
@@ -138,6 +148,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
       case _buildContentValue:
         return ImageSourceClipboard(
           transformationController: widget.transformationController,
+          onImagePending: widget.onSourcePending,
           onImageChanged: (ui.Image? newImage) {
             // async call back we must double check that the user is still on the same Tab
             if (_tabController.index == _indexLimit) {
@@ -163,6 +174,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
       default:
         return ImageSourceGenerated(
           transformationController: widget.transformationController,
+          onImagePending: widget.onSourcePending,
           onImageChanged:
               (
                 ui.Image? newImage,

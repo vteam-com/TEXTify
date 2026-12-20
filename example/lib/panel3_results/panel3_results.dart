@@ -5,6 +5,7 @@ import 'package:textify_dashboard/core/settings.dart';
 import 'package:textify_dashboard/panel3_results/edit.dart';
 import 'package:textify_dashboard/panel3_results/matched_artifact.dart';
 import 'package:textify_dashboard/panel3_results/panel3_toolbar.dart';
+import 'package:textify_dashboard/widgets/busy_overlay.dart';
 import 'package:textify_dashboard/widgets/gap.dart';
 import 'package:textify_dashboard/widgets/panel1_content.dart';
 import 'package:textify_dashboard/widgets/ui_constants.dart';
@@ -25,6 +26,7 @@ class PanelStep4Results extends StatefulWidget {
   const PanelStep4Results({
     super.key,
     required this.textify,
+    required this.isProcessing,
     required this.expectedStrings,
     required this.font,
     required this.settings,
@@ -32,6 +34,9 @@ class PanelStep4Results extends StatefulWidget {
   });
   final List<String> expectedStrings;
   final String font;
+
+  /// Whether [textify] is out of date and being recomputed.
+  final bool isProcessing;
   final Function onSettingsChanged;
   final Settings settings;
   final Textify textify;
@@ -134,19 +139,22 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
         widget.settings.applyDictionary,
         onApplyDictionaryToggled,
       ),
-      center: SizedBox(
-        height: _sizedBoxHeight,
-        child: SingleChildScrollView(
-          child: SelectableText(
-            widget.textify.textFound,
-            style: const TextStyle(
-              fontFamily: 'Courier',
-              fontSize: _textStyleFontSize,
+      center: BusyOverlay(
+        isBusy: widget.isProcessing,
+        child: SizedBox(
+          height: _sizedBoxHeight,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              widget.textify.textFound,
+              style: const TextStyle(
+                fontFamily: 'Courier',
+                fontSize: _textStyleFontSize,
+              ),
+              showCursor: true,
+              cursorColor: Colors.blue,
+              cursorWidth: _selectableTextCursorWidth,
+              cursorRadius: const Radius.circular(_radiusCircularRadius),
             ),
-            showCursor: true,
-            cursorColor: Colors.blue,
-            cursorWidth: _selectableTextCursorWidth,
-            cursorRadius: const Radius.circular(_radiusCircularRadius),
           ),
         ),
       ),
@@ -227,15 +235,18 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
         widget.settings.applyDictionary,
         onApplyDictionaryToggled,
       ),
-      center: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(kPadding),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                _buildPrefixTextForMatches(),
-                Expanded(child: _buildListOfMatches(context)),
-              ],
+      center: BusyOverlay(
+        isBusy: widget.isProcessing,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(kPadding),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  _buildPrefixTextForMatches(),
+                  Expanded(child: _buildListOfMatches(context)),
+                ],
+              ),
             ),
           ),
         ),

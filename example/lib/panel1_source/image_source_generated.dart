@@ -8,12 +8,12 @@ import 'package:textify_dashboard/core/image_generator_input.dart';
 import 'package:textify_dashboard/core/preferences.dart';
 import 'package:textify_dashboard/generate_samples/generate_unit_test_sample_images.dart';
 import 'package:textify_dashboard/panel1_source/update_character_definitions.dart';
+import 'package:textify_dashboard/widgets/busy_overlay.dart';
 import 'package:textify_dashboard/widgets/color_swatch_picker.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/panel1_content.dart';
 import 'package:textify_dashboard/widgets/ui_constants.dart';
 
-const int _durationMilliseconds = 700;
 const int _imageSourceGeneratedStateDurationMilliseconds = 400;
 const double _edgeInsetsSymmetricVertical = 20.0;
 const double _sizedBoxWidth = 80;
@@ -45,6 +45,7 @@ class ImageSourceGenerated extends StatefulWidget {
   const ImageSourceGenerated({
     super.key,
     required this.transformationController,
+    required this.onImagePending,
     required this.onImageChanged,
   });
 
@@ -56,6 +57,9 @@ class ImageSourceGenerated extends StatefulWidget {
   )
   onImageChanged;
 
+  /// Called as soon as an input changes, before the new image is generated.
+  final VoidCallback onImagePending;
+
   final TransformationController transformationController;
 
   @override
@@ -63,7 +67,12 @@ class ImageSourceGenerated extends StatefulWidget {
 }
 
 class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
+  /// Incremented for every generation request; older images are dropped.
+  int _generateRunId = 0;
   ui.Image? _imageGenerated;
+
+  /// True from an input change until the matching image is generated.
+  bool _isGenerating = true;
   final List<TextEditingController> _textControllers = List.generate(
     ImageGeneratorInput.defaultTextLines.length,
     (_) => TextEditingController(),
@@ -74,9 +83,6 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     'Helvetica',
     'Times New Roman',
   ];
-  Debouncer debouncer = Debouncer(
-    const Duration(milliseconds: _durationMilliseconds),
-  );
   Debouncer debouncerGenerateImage = Debouncer(
     const Duration(
       milliseconds: _imageSourceGeneratedStateDurationMilliseconds,
@@ -88,9 +94,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
 
     loadSavedText().then((_) {
       if (mounted) {
-        setState(() {
-          inputHasChanged();
-        });
+        inputHasChanged();
       }
     });
   }
@@ -113,10 +117,13 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         Expanded(
           child: PanelStepContent(
             top: _buildActionButtons(),
-            center: buildInteractiveImageViewer(
-              _imageGenerated,
-              widget.transformationController,
-              placeholder: const Center(child: Text('Loading...')),
+            center: BusyOverlay(
+              isBusy: _isGenerating,
+              label: 'Generating...',
+              child: buildInteractiveImageViewer(
+                _imageGenerated,
+                widget.transformationController,
+              ),
             ),
           ),
         ),
@@ -222,6 +229,12 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
   ///
   /// This method triggers a debounced update to regenerate the image when text input changes.
   void inputHasChanged() {
+    widget.onImagePending();
+    if (!_isGenerating) {
+      setState(() {
+        _isGenerating = true;
+      });
+    }
     debouncerGenerateImage.run(() {
       _generateImage();
     });
@@ -252,19 +265,17 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
   /// This method sends updated image data and text information to the parent widget
   /// when input changes occur.
   void notify() {
-    debouncer.run(() {
-      final List<String> expectedLinesOfText = [
-        for (final TextEditingController controller in _textControllers)
-          reduceSpaces(controller.text),
-      ];
+    final List<String> expectedLinesOfText = [
+      for (final TextEditingController controller in _textControllers)
+        reduceSpaces(controller.text),
+    ];
 
-      widget.onImageChanged(
-        _imageGenerated,
-        expectedLinesOfText,
-        imageSettings.selectedFont,
-        containsSpaces(expectedLinesOfText),
-      );
-    });
+    widget.onImageChanged(
+      _imageGenerated,
+      expectedLinesOfText,
+      imageSettings.selectedFont,
+      containsSpaces(expectedLinesOfText),
+    );
   }
 
   /// Displays a color picker dialog.
@@ -340,10 +351,9 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       savePrefString(prefKeyTextLine(i), imageSettings.textLines[i]);
     }
 
-    // Let the parent know Trigger image regeneration
-    setState(() {
-      _generateImage();
-    });
+    // Show the reset values and regenerate the image.
+    setState(() {});
+    inputHasChanged();
   }
 
   /// Switches to the generate unit test samples screen.
@@ -507,25 +517,56 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     );
   }
 
-  /// Builds a quick preview of the text with the selected font and size.
+  /// Builds a quick preview of the text with the selected font and size,
+  /// then reports it to the parent.
   Future<void> _generateImage() async {
-    if (lastImageSettingsUseForImageSource != imageSettings) {
-      await createColorImageUsingTextPainter(
-        fontFamily: imageSettings.selectedFont,
-        backgroundColor: imageSettings.imageBackgroundColor,
-        lines: [
-          for (final TextEditingController controller in _textControllers)
-            controller.text,
-        ],
-        textColor: imageSettings.imageForegroundColor,
-        fontSize: imageSettings.fontSize.toInt(),
-      ).then((newImageSource) {
-        _imageGenerated = newImageSource;
-        imageSettings.lastUpdated = DateTime.now();
-        lastImageSettingsUseForImageSource = imageSettings.clone();
-        notify();
-      });
+    final int runId = ++_generateRunId;
+
+    // Coming back to this tab creates a new state without an image, so
+    // generate even when the settings did not change.
+    if (_imageGenerated == null ||
+        lastImageSettingsUseForImageSource != imageSettings) {
+      final ImageGeneratorInput settingsUsed = imageSettings.clone();
+      ui.Image? newImage;
+      Object? failure;
+      try {
+        newImage = await createColorImageUsingTextPainter(
+          fontFamily: settingsUsed.selectedFont,
+          backgroundColor: settingsUsed.imageBackgroundColor,
+          lines: [
+            for (final TextEditingController controller in _textControllers)
+              controller.text,
+          ],
+          textColor: settingsUsed.imageForegroundColor,
+          fontSize: settingsUsed.fontSize.toInt(),
+        );
+      } catch (error) {
+        failure = error;
+      }
+      if (!mounted || runId != _generateRunId) {
+        // The inputs changed while generating; a newer request will finish.
+        return;
+      }
+      if (newImage == null) {
+        // Keep the previous image; reporting it again ends the pending state.
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Image generation failed: $failure')),
+        );
+      } else {
+        _imageGenerated = newImage;
+        // Stamp both with the same time so that unchanged settings compare
+        // equal and do not regenerate the image.
+        final DateTime now = DateTime.now();
+        imageSettings.lastUpdated = now;
+        settingsUsed.lastUpdated = now;
+        lastImageSettingsUseForImageSource = settingsUsed;
+      }
     }
+
+    setState(() {
+      _isGenerating = false;
+    });
+    notify();
   }
 
   /// Shows [textLines] in the text fields and stores them in [imageSettings].

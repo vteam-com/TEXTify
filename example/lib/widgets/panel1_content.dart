@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify_dashboard/widgets/ui_constants.dart';
 
@@ -73,6 +74,7 @@ ExpansionPanel buildExpansionPanel({
   required String titleCenter,
   required bool isExpanded,
   required Widget content,
+  bool isBusy = false,
 }) {
   final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
@@ -80,7 +82,8 @@ ExpansionPanel buildExpansionPanel({
     backgroundColor: colorScheme.primaryContainer,
     canTapOnHeader: true,
     isExpanded: isExpanded,
-    headerBuilder: (_, _) => buildPanelHeader(titleLeft, titleCenter, ''),
+    headerBuilder: (_, _) =>
+        buildPanelHeader(titleLeft, titleCenter, '', isBusy: isBusy),
     // Use Material (not a colored Container) so descendant ListTiles can paint
     // their ink splashes and background on it.
     body: Material(
@@ -95,8 +98,15 @@ ExpansionPanel buildExpansionPanel({
 
 /// Builds the panel header with left, center and right titles.
 ///
-/// This method creates a header widget for an expansion panel with three text sections.
-Widget buildPanelHeader(String left, String center, String right) {
+/// This method creates a header widget for an expansion panel with three text
+/// sections. When [isBusy] is true, an animated activity indicator replaces
+/// the [right] text to show that the panel's content is being recomputed.
+Widget buildPanelHeader(
+  String left,
+  String center,
+  String right, {
+  bool isBusy = false,
+}) {
   return Padding(
     padding: const EdgeInsets.only(
       left: _edgeInsetsOnlyLeft,
@@ -120,11 +130,16 @@ Widget buildPanelHeader(String left, String center, String right) {
           ),
         ),
         Expanded(
-          child: Text(
-            right,
-            textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: kTitleFontSize),
-          ),
+          child: isBusy
+              ? const Align(
+                  alignment: Alignment.centerRight,
+                  child: CupertinoActivityIndicator(),
+                )
+              : Text(
+                  right,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: kTitleFontSize),
+                ),
         ),
       ],
     ),

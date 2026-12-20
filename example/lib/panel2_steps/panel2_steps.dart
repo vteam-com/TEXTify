@@ -11,6 +11,7 @@ import 'package:textify_dashboard/core/debounce.dart';
 import 'package:textify_dashboard/core/generate_image.dart';
 import 'package:textify_dashboard/panel2_steps/display_bands_and_artifacts.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps_toolbar.dart';
+import 'package:textify_dashboard/widgets/busy_overlay.dart';
 import 'package:textify_dashboard/widgets/custom_interactive_viewer.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/panel1_content.dart';
@@ -28,6 +29,7 @@ class PanelSteps extends StatefulWidget {
   const PanelSteps({
     super.key,
     required this.textify,
+    required this.isProcessing,
     required this.imageSource,
     required this.regions,
     required this.excludeLongLines,
@@ -44,6 +46,9 @@ class PanelSteps extends StatefulWidget {
   final Function(int) displayChoicesChanged;
   final bool excludeLongLines;
   final ui.Image? imageSource;
+
+  /// Whether the OCR result in [textify] is out of date and being recomputed.
+  final bool isProcessing;
   final int kernelSizeDilate;
   final double matchingThreshold;
   final int maxProcessingTimeMs;
@@ -61,11 +66,17 @@ class PanelSteps extends StatefulWidget {
 class _PanelStepsState extends State<PanelSteps> {
   ui.Image? _imageBW;
   ui.Image? _imageDilated;
+
+  /// Error of the last [updateImages] run, shown instead of the images.
+  String? _imageError;
   bool _isReady = false;
   List<IntRect> _regions = [];
   List<List<int>> _regionsHistograms = [];
   bool _showHistograms = false;
   bool _showRegions = false;
+
+  /// Incremented for every [updateImages] request; older results are dropped.
+  int _updateRunId = 0;
   late ViewAs _viewAs;
   Debouncer debouncer = Debouncer(kDebounceDuration);
   ui.Image? imageToDisplay;
@@ -73,6 +84,8 @@ class _PanelStepsState extends State<PanelSteps> {
   void initState() {
     super.initState();
     _viewAs = ViewAs.blackAndWhite;
+    // The panel is rebuilt from scratch when it is expanded again.
+    updateImages();
   }
 
   @override
@@ -82,6 +95,7 @@ class _PanelStepsState extends State<PanelSteps> {
         oldWidget.kernelSizeDilate != widget.kernelSizeDilate) {
       setState(() {
         _isReady = false;
+        _imageError = null;
       });
       updateImages();
     }
@@ -136,11 +150,13 @@ class _PanelStepsState extends State<PanelSteps> {
         onReset: widget.onReset,
       ),
       center: centerContent(),
-      bottom: buildPanelHeader(
-        '${widget.textify.bands.totalArtifacts} Artifacts',
-        '',
-        '${NumberFormat.decimalPattern().format(widget.textify.duration)}ms',
-      ),
+      bottom: widget.isProcessing
+          ? buildPanelHeader('', 'Processing...', '', isBusy: true)
+          : buildPanelHeader(
+              '${widget.textify.bands.totalArtifacts} Artifacts',
+              '',
+              '${NumberFormat.decimalPattern().format(widget.textify.duration)}ms',
+            ),
     );
   }
 
@@ -153,31 +169,25 @@ class _PanelStepsState extends State<PanelSteps> {
       return Center(child: Text('No input image'));
     }
 
-    if (_isReady == false) {
+    if (_imageError != null) {
+      return Center(child: Text(_imageError!));
+    }
+
+    if (_imageBW == null || _imageDilated == null) {
+      // Nothing computed yet: there is no previous result to show.
       return Center(
         child: CupertinoActivityIndicator(radius: kActivityIndicatorRadius),
       );
     }
 
-    switch (_viewAs) {
-      case ViewAs.blackAndWhite:
-        imageToDisplay = _imageBW;
-        return buildInteractiveImageViewer(
-          drawRectanglesOnImage(imageToDisplay!),
-          widget.transformationController,
-        );
+    // The B&W and region views depend on this panel's own processing; the
+    // artifact and character views depend on the OCR result.
+    final bool isBusy = switch (_viewAs) {
+      ViewAs.blackAndWhite || ViewAs.region => !_isReady,
+      ViewAs.artifacts || ViewAs.characters => widget.isProcessing,
+    };
 
-      case ViewAs.region:
-        imageToDisplay = _imageDilated;
-        return buildInteractiveImageViewer(
-          drawRectanglesOnImage(imageToDisplay!),
-          widget.transformationController,
-        );
-
-      case ViewAs.artifacts:
-      case ViewAs.characters:
-        return widgetForDisplayingArtifacts(widget.transformationController);
-    }
+    return BusyOverlay(isBusy: isBusy, child: _buildView());
   }
 
   /// Draws rectangles and histograms on an image based on detected regions.
@@ -256,11 +266,13 @@ class _PanelStepsState extends State<PanelSteps> {
   /// 2. Heavy processing on background isolate for dilation, region detection, etc.
   /// 3. Converting results back to images for display
   void updateImages() {
+    final int runId = ++_updateRunId;
     debouncer.run(() async {
       if (widget.imageSource == null) {
         if (mounted) {
           setState(() {
             _isReady = true;
+            _imageError = null;
             _regions = [];
             _regionsHistograms = [];
             _imageBW = null;
@@ -270,32 +282,49 @@ class _PanelStepsState extends State<PanelSteps> {
         return;
       }
 
-      //
-      // Task 1 - Convert to B&W (lightweight, OK on main isolate)
-      //
-      final ui.Image imageBW = await imageToBlackOnWhite(widget.imageSource!);
+      try {
+        //
+        // Task 1 - Convert to B&W (lightweight, OK on main isolate)
+        //
+        final ui.Image imageBW = await imageToBlackOnWhite(widget.imageSource!);
 
-      //
-      // Task 2-5 - Heavy processing on background isolate
-      //
-      final StepProcessingResult result =
-          await processImageForStepsWithBackgroundIsolate(
-            image: imageBW,
-            kernelSize: widget.kernelSizeDilate,
-          );
+        //
+        // Task 2-5 - Heavy processing on background isolate
+        //
+        final StepProcessingResult result =
+            await processImageForStepsWithBackgroundIsolate(
+              image: imageBW,
+              kernelSize: widget.kernelSizeDilate,
+            );
 
-      //
-      // Convert dilated matrix back to image for display
-      //
-      final imageDilated = await imageFromMatrix(result.dilatedImage);
+        //
+        // Convert dilated matrix back to image for display
+        //
+        final imageDilated = await imageFromMatrix(result.dilatedImage);
 
-      _regions = result.regions;
-      _regionsHistograms = result.regionHistograms;
-      _imageBW = imageBW;
-      _imageDilated = imageDilated;
-
-      if (mounted) {
+        if (!mounted || runId != _updateRunId) {
+          // The input changed while processing; a newer request will finish.
+          return;
+        }
         setState(() {
+          _regions = result.regions;
+          _regionsHistograms = result.regionHistograms;
+          _imageBW = imageBW;
+          _imageDilated = imageDilated;
+          _imageError = null;
+          _isReady = true;
+        });
+      } catch (error) {
+        if (!mounted || runId != _updateRunId) {
+          return;
+        }
+        // Never show the previous image's steps as if they were this one's.
+        setState(() {
+          _regions = [];
+          _regionsHistograms = [];
+          _imageBW = null;
+          _imageDilated = null;
+          _imageError = 'Processing failed: $error';
           _isReady = true;
         });
       }
@@ -326,5 +355,28 @@ class _PanelStepsState extends State<PanelSteps> {
         showHistogram: _showHistograms,
       ),
     );
+  }
+
+  /// Builds the image or artifacts view selected by [_viewAs].
+  Widget _buildView() {
+    switch (_viewAs) {
+      case ViewAs.blackAndWhite:
+        imageToDisplay = _imageBW;
+        return buildInteractiveImageViewer(
+          drawRectanglesOnImage(imageToDisplay!),
+          widget.transformationController,
+        );
+
+      case ViewAs.region:
+        imageToDisplay = _imageDilated;
+        return buildInteractiveImageViewer(
+          drawRectanglesOnImage(imageToDisplay!),
+          widget.transformationController,
+        );
+
+      case ViewAs.artifacts:
+      case ViewAs.characters:
+        return widgetForDisplayingArtifacts(widget.transformationController);
+    }
   }
 }

@@ -19,10 +19,14 @@ class ImageSourceClipboard extends StatefulWidget {
   const ImageSourceClipboard({
     super.key,
     required this.transformationController,
+    required this.onImagePending,
     required this.onImageChanged,
   });
 
   final Function(ui.Image?) onImageChanged;
+
+  /// Called as soon as a paste starts, before the pasted image is decoded.
+  final VoidCallback onImagePending;
   final TransformationController transformationController;
 
   @override
@@ -104,9 +108,13 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
   ///   - [context]: The BuildContext for accessing widget information.
   ///   - [bytes]: The Uint8List containing the clipboard image data.
   void _clipboardToImage(BuildContext context, Uint8List bytes) async {
+    widget.onImagePending();
     try {
       // Update state with image bytes from clipboard
       await _updateImageFromBytes(bytes);
+      if (!mounted) {
+        return;
+      }
       setState(() {});
 
       // Notify the widget's parent about the image change
@@ -115,6 +123,8 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
       // Save the image bytes to SharedPreferences
       await _saveImageToPrefs(bytes);
     } catch (_) {
+      // Keep the previous image: report it again to end the pending state.
+      widget.onImageChanged(_image);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -134,12 +144,14 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
     if (savedImage != null) {
       final Uint8List savedImageBytes = base64Decode(savedImage);
       await _updateImageFromBytes(savedImageBytes);
-      if (!mounted) {
-        return;
-      }
-      setState(() {});
-      widget.onImageChanged(_image);
     }
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    // Always report, even without a saved image, so the results of the
+    // previously selected source are cleared.
+    widget.onImageChanged(_image);
   }
 
   Future<void> _saveImageToPrefs(Uint8List bytes) async {

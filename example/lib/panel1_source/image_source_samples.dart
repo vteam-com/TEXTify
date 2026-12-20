@@ -15,6 +15,7 @@ class ImageSourceSamples extends StatefulWidget {
   const ImageSourceSamples({
     super.key,
     required this.transformationController,
+    required this.onImagePending,
     required this.onImageChanged,
   });
 
@@ -24,6 +25,9 @@ class ImageSourceSamples extends StatefulWidget {
     bool includeSpaceDetection,
   )
   onImageChanged;
+
+  /// Called as soon as another sample is selected, before its image is loaded.
+  final VoidCallback onImagePending;
   final TransformationController transformationController;
 
   @override
@@ -210,21 +214,38 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
   }
 
   void _changeIndex(int newIndex) {
+    widget.onImagePending();
+    setState(() {
+      _currentIndex = newIndex;
+    });
     _saveLastIndex();
-    if (mounted) {
-      setState(() {
-        _currentIndex = newIndex;
-        _loadCurrentImage();
-      });
-    }
+    _loadCurrentImage();
   }
 
+  /// Loads the selected sample and reports it, or reports no image when the
+  /// sample cannot be loaded.
   void _loadCurrentImage() async {
-    final ui.Image image = await getUiImageFromAsset(
-      getSampleAssetName(_currentIndex),
-    );
-
-    widget.onImageChanged(image, getSampleExpectedText(_currentIndex), true);
+    final int index = _currentIndex;
+    ui.Image? image;
+    Object? failure;
+    try {
+      image = await getUiImageFromAsset(getSampleAssetName(index));
+    } catch (error) {
+      failure = error;
+    }
+    if (!mounted || index != _currentIndex) {
+      // Another sample was selected while this one was loading.
+      return;
+    }
+    if (image == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load sample: $failure')),
+      );
+      // Report no image so the previous sample's results are cleared.
+      widget.onImageChanged(null, [], true);
+      return;
+    }
+    widget.onImageChanged(image, getSampleExpectedText(index), true);
   }
 
   Future<void> _loadLastIndex() async {

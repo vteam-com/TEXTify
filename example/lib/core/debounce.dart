@@ -32,6 +32,12 @@ class Debouncer {
     _timer?.cancel();
     _timer = Timer(duration, callback);
   }
+
+  /// Cancels the pending callback, if any.
+  void cancel() {
+    _timer?.cancel();
+    _timer = null;
+  }
 }
 
 /// Converts a [Uint8List] of image bytes to a [ui.Image] object.

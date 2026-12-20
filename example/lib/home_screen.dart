@@ -30,9 +30,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late TextifyConfig _config;
+  bool _definitionsLoaded = false;
   String _fontName = '';
   ui.Image? _imageSource;
+
+  /// True from the moment an input changes until its OCR result is shown.
+  /// Starts true because the character definitions are still loading.
+  bool _isProcessing = true;
+
+  /// Incremented for every OCR request; results of older requests are dropped.
+  int _ocrRunId = 0;
   final Settings _settings = Settings();
+
+  /// True while the source is producing a new image that it has not reported
+  /// yet. Starts true because no source has reported its first image.
+  bool _sourcePending = true;
   List<String> _stringsExpectedToBeFoundInTheImage = [];
   late Textify _textify;
   final TransformationController _transformationController =
@@ -90,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   isExpanded: _settings.isExpandedSource,
                   content: PanelStep1Source(
                     transformationController: _transformationController,
+                    onSourcePending: _onSourcePending,
                     onSourceChanged:
                         (
                           ui.Image? newImage,
@@ -98,6 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           bool _,
                         ) {
                           setState(() {
+                            _sourcePending = false;
                             _imageSource = newImage;
                             centerViewers();
                             _stringsExpectedToBeFoundInTheImage = expectedText
@@ -106,7 +120,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             _fontName = fontName;
                           });
 
-                          _debouceStartConvertImageToText();
+                          // The sources debounce their own input already.
+                          _scheduleOcr(debounce: false);
                         },
                   ),
                 ),
@@ -119,29 +134,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   titleLeft: 'Steps',
                   titleCenter: _getDimensionOfImageSource(_imageSource),
                   isExpanded: _settings.isExpandedArtifactFound,
+                  isBusy: _isProcessing,
                   content: PanelSteps(
                     textify: _textify,
+                    isProcessing: _isProcessing,
                     imageSource: _imageSource,
                     regions: _textify.regionsFromDilated,
-                    excludeLongLines: _textify.config.excludeLongLines,
+                    excludeLongLines: _config.excludeLongLines,
                     onExcludeLongLinesChanged: (bool value) {
                       _applyConfigAndRefresh(
                         _config.copyWith(excludeLongLines: value),
                       );
                     },
-                    kernelSizeDilate: _textify.config.dilationSize,
+                    kernelSizeDilate: _config.dilationSize,
                     displayChoicesChanged: (int sizeDilate) {
                       _applyConfigAndRefresh(
                         _config.copyWith(dilationSize: max(1, sizeDilate)),
                       );
                     },
-                    matchingThreshold: _textify.config.matchingThreshold,
+                    matchingThreshold: _config.matchingThreshold,
                     onMatchingThresholdChanged: (double value) {
                       _applyConfigAndRefresh(
                         _config.copyWith(matchingThreshold: value),
                       );
                     },
-                    maxProcessingTimeMs: _textify.config.maxProcessingTimeMs,
+                    maxProcessingTimeMs: _config.maxProcessingTimeMs,
                     onMaxProcessingTimeChanged: (int value) {
                       _applyConfigAndRefresh(
                         _config.copyWith(maxProcessingTimeMs: value),
@@ -166,9 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 buildExpansionPanel(
                   context: context,
                   titleLeft: 'Results',
-                  titleCenter: getPercentageText(_textify.textFound),
+                  titleCenter: _isProcessing
+                      ? 'Processing...'
+                      : getPercentageText(_textify.textFound),
                   isExpanded: _settings.isExpandedResults,
+                  isBusy: _isProcessing,
                   content: PanelStep4Results(
+                    isProcessing: _isProcessing,
                     font: _fontName,
                     expectedStrings: _stringsExpectedToBeFoundInTheImage,
                     textify: _textify,
@@ -222,12 +243,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return percentage;
   }
 
+  /// Applies [config] and reprocesses the current image with it.
+  ///
+  /// The previous result stays on screen, marked as processing, until the
+  /// new one is ready.
   void _applyConfigAndRefresh(TextifyConfig config) {
+    // Rebuild now so the controls show the new values right away.
     setState(() {
       _config = config;
-      _resetTextify();
-      _debouceStartConvertImageToText();
     });
+    _scheduleOcr();
   }
 
   /// Clears the current state.
@@ -241,32 +266,9 @@ class _HomeScreenState extends State<HomeScreen> {
           applyDictionaryCorrection: _settings.applyDictionary,
         );
         _resetTextify();
+        _isProcessing = false;
       });
     }
-  }
-
-  /// Debounces the start of image to text conversion.
-  ///
-  /// This method delays the OCR processing to avoid excessive calls when
-  /// the user is rapidly changing inputs.
-  void _debouceStartConvertImageToText() {
-    if (_imageSource == null) {
-      _clearState();
-      return;
-    }
-
-    debouncer.run(() async {
-      final result = await processImageWithBackgroundIsolate(
-        image: _imageSource!,
-        config: _config,
-        characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
-      );
-      if (mounted) {
-        setState(() {
-          _textify = result;
-        });
-      }
-    });
   }
 
   String _getDimensionOfImageSource(ui.Image? imageSource) {
@@ -289,14 +291,102 @@ class _HomeScreenState extends State<HomeScreen> {
     // Parse on the main isolate — CharacterDefinitions is a static singleton
     // that must be populated here. The cache avoids re-serializing later.
     Textify.characterDefinitions.fromJsonString(jsonString);
+    _definitionsLoaded = true;
 
     if (mounted) {
-      _debouceStartConvertImageToText();
+      _scheduleOcr(debounce: false);
     }
+  }
+
+  /// Marks the results as out of date as soon as an input starts changing,
+  /// before the (debounced) new input arrives.
+  void _markPending() {
+    if (mounted && !_isProcessing) {
+      setState(() {
+        _isProcessing = true;
+      });
+    }
+  }
+
+  /// Called when the source starts producing a new image.
+  void _onSourcePending() {
+    _sourcePending = true;
+    _markPending();
   }
 
   /// Replaces the OCR results with an empty [Textify] using the current config.
   void _resetTextify() {
     _textify = Textify(config: _config);
+  }
+
+  /// Runs the OCR request [runId] in a background isolate and shows its
+  /// result, unless a newer request was made in the meantime.
+  Future<void> _runOcr(int runId) async {
+    final ui.Image? image = _imageSource;
+    if (image == null || runId != _ocrRunId) {
+      return;
+    }
+
+    Textify? result;
+    try {
+      result = await processImageWithBackgroundIsolate(
+        image: image,
+        config: _config,
+        characterDefinitionsJson: Textify.characterDefinitions.toJsonString(),
+      );
+    } catch (error) {
+      if (mounted && runId == _ocrRunId) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('OCR failed: $error')));
+      }
+    }
+
+    if (!mounted || runId != _ocrRunId) {
+      // A newer request is running; its result will be shown instead.
+      return;
+    }
+    setState(() {
+      if (result == null) {
+        // Never show the previous image's result as if it were this one's.
+        _resetTextify();
+      } else {
+        _textify = result;
+      }
+      _isProcessing = false;
+    });
+  }
+
+  /// Runs OCR on the current image with the current config.
+  ///
+  /// The results are marked as processing immediately. With [debounce], the
+  /// run waits until the input stops changing, to avoid excessive calls while
+  /// the user drags a slider. Only the result of the latest request is shown.
+  void _scheduleOcr({bool debounce = true}) {
+    final int runId = ++_ocrRunId;
+    debouncer.cancel();
+
+    if (!_definitionsLoaded) {
+      // _initInBackground schedules a run once the definitions are loaded.
+      _markPending();
+      return;
+    }
+
+    if (_imageSource == null) {
+      if (_sourcePending) {
+        // The source is still producing its image; it reports it when ready.
+        _markPending();
+      } else {
+        _clearState();
+      }
+      return;
+    }
+
+    _markPending();
+
+    if (debounce) {
+      debouncer.run(() => _runOcr(runId));
+    } else {
+      _runOcr(runId);
+    }
   }
 }

@@ -333,19 +333,26 @@ void main() async {
 
       final List<ScoreMatch> first = instance
           .getMatchingScoresOfNormalizedMatrix(artifact);
+      final List<ScoreMatch>? cached = artifact.cachedScores;
+      expect(cached, isNotNull);
+
+      // Callers get their own editable copy; the cache is computed once.
+      final List<ScoreMatch> second = instance
+          .getMatchingScoresOfNormalizedMatrix(artifact);
+      expect(identical(second, first), isFalse);
+      expect(identical(artifact.cachedScores, cached), isTrue);
       expect(
-        identical(
-          instance.getMatchingScoresOfNormalizedMatrix(artifact),
-          first,
-        ),
-        isTrue,
+        second.map((m) => m.character),
+        orderedEquals(first.map((m) => m.character)),
       );
-      expect(() => first.add(ScoreMatch()), throwsUnsupportedError);
+      second.removeAt(0);
+      expect(cached!.length, first.length);
+      expect(() => cached.add(ScoreMatch()), throwsUnsupportedError);
 
       // A different character filter is a different cache entry.
       final List<ScoreMatch> filtered = instance
           .getMatchingScoresOfNormalizedMatrix(artifact, 'ABC');
-      expect(identical(filtered, first), isFalse);
+      expect(identical(artifact.cachedScores, cached), isFalse);
       expect(filtered.every((m) => 'ABC'.contains(m.character)), isTrue);
 
       // A filter that rules out every template yields no scores (no crash).
@@ -356,9 +363,9 @@ void main() async {
 
       // Changing the grid drops the cached scores.
       artifact.cellSet(1, 1, true);
-      final List<ScoreMatch> afterChange = instance
-          .getMatchingScoresOfNormalizedMatrix(artifact);
-      expect(identical(afterChange, first), isFalse);
+      expect(artifact.cachedScores, isNull);
+      instance.getMatchingScoresOfNormalizedMatrix(artifact);
+      expect(artifact.cachedScores, isNotNull);
     },
   );
 

@@ -304,10 +304,8 @@ _UppercaseTrailingISplitCandidate? _bestTrailingUppercaseISplit(
       rect: IntRect.fromLTWH(cut, 0, artifact.cols - cut, artifact.rows),
     );
 
-    final List<ScoreMatch> leftScores = instance
-        .getMatchingScoresOfNormalizedMatrix(left);
-    final List<ScoreMatch> rightScores = instance
-        .getMatchingScoresOfNormalizedMatrix(right);
+    final List<ScoreMatch> leftScores = instance._scoresOf(left);
+    final List<ScoreMatch> rightScores = instance._scoresOf(right);
     if (leftScores.isEmpty || rightScores.isEmpty) {
       continue;
     }
@@ -374,8 +372,7 @@ void _repairSplitUppercaseLA(Textify instance, Band band) {
   while (index < band.artifacts.length - 1) {
     final Artifact current = band.artifacts[index];
     final Artifact next = band.artifacts[index + 1];
-    final List<ScoreMatch> nextScores = instance
-        .getMatchingScoresOfNormalizedMatrix(next);
+    final List<ScoreMatch> nextScores = instance._scoresOf(next);
     if (!_shouldTryUppercaseLASplit(
       band,
       current,
@@ -516,10 +513,8 @@ _UppercaseLASplitCandidate? _bestUppercaseLASplit(
       continue;
     }
 
-    final List<ScoreMatch> leftScores = instance
-        .getMatchingScoresOfNormalizedMatrix(left);
-    final List<ScoreMatch> rightScores = instance
-        .getMatchingScoresOfNormalizedMatrix(right);
+    final List<ScoreMatch> leftScores = instance._scoresOf(left);
+    final List<ScoreMatch> rightScores = instance._scoresOf(right);
     if (leftScores.isEmpty || rightScores.isEmpty) {
       continue;
     }
@@ -669,8 +664,7 @@ void _refineLowercaseLikeToken(
 ) {
   for (int i = start; i < end; i++) {
     final Artifact artifact = artifacts[i];
-    final List<ScoreMatch> scores = instance
-        .getMatchingScoresOfNormalizedMatrix(artifact);
+    final List<ScoreMatch> scores = instance._scoresOf(artifact);
 
     if (artifact.matchingCharacter == 'l' && i > start && i < end - 1) {
       final double? iScore = _scoreForCharacter(scores, 'i');
@@ -831,8 +825,7 @@ void _refineCodeLikeToken(
     if (digitBefore && digitAfter) {
       for (int i = index; i < runEnd; i++) {
         final Artifact artifact = artifacts[i];
-        final List<ScoreMatch> scores = instance
-            .getMatchingScoresOfNormalizedMatrix(artifact);
+        final List<ScoreMatch> scores = instance._scoresOf(artifact);
         final ScoreMatch? candidate = _bestCodeLikeUppercaseCandidate(
           artifact,
           scores,
@@ -920,8 +913,7 @@ void _refineStructuredTitleCaseToken(
   final Artifact first = artifacts[start];
   if (isLetter(first.matchingCharacter) &&
       !isUppercaseLetter(first.matchingCharacter)) {
-    final List<ScoreMatch> scores = instance
-        .getMatchingScoresOfNormalizedMatrix(first);
+    final List<ScoreMatch> scores = instance._scoresOf(first);
     final ScoreMatch? uppercaseCandidate = _bestCaseCandidate(
       first,
       scores,
@@ -940,8 +932,7 @@ void _refineStructuredTitleCaseToken(
       continue;
     }
 
-    final List<ScoreMatch> scores = instance
-        .getMatchingScoresOfNormalizedMatrix(artifact);
+    final List<ScoreMatch> scores = instance._scoresOf(artifact);
     final double? iScore = _scoreForCharacter(scores, 'i');
     if (iScore == null ||
         (artifact.matchingScore - iScore) >
@@ -967,8 +958,7 @@ void _refineStructuredUppercaseToken(
       continue;
     }
 
-    final List<ScoreMatch> scores = instance
-        .getMatchingScoresOfNormalizedMatrix(artifact);
+    final List<ScoreMatch> scores = instance._scoresOf(artifact);
 
     if (artifact.matchingCharacter == 'F') {
       final double? eScore = _scoreForCharacter(scores, 'E');

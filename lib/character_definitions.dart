@@ -50,6 +50,10 @@ class CharacterDefinitions {
   }
 
   /// Returns an unmodifiable list of all character definitions.
+  ///
+  /// Treat their template matrices as read-only: change a template with
+  /// [upsertTemplate], which also drops the scores and template data cached
+  /// for matching. A matrix edited in place keeps those caches stale.
   List<CharacterDefinition> get definitions {
     return List.unmodifiable(_definitions);
   }
@@ -72,7 +76,8 @@ class CharacterDefinitions {
   /// [character] The character to find the definition for.
   ///
   /// Returns the [CharacterDefinition] for the specified character,
-  /// or null if not found.
+  /// or null if not found. Its template matrices are read-only, as for
+  /// [definitions].
   CharacterDefinition? getDefinition(final String character) {
     try {
       return _definitions.firstWhere((t) => t.character == character);
@@ -110,7 +115,8 @@ class CharacterDefinitions {
   ///   definition. Different indices may represent variations or different representations of the character.
   ///
   /// Returns:
-  /// - A [Artifact] object representing the character at the specified index.
+  /// - A copy of the [Artifact] for the character at the specified index:
+  ///   editing it does not change the template (use [upsertTemplate]).
   /// - Returns an empty [Artifact] if:
   ///   - No definition is found for the character.
   ///   - The matricesIndex is negative.
@@ -123,7 +129,7 @@ class CharacterDefinitions {
         matricesIndex >= definition.matrices.length) {
       return Artifact(0, 0);
     }
-    return definition.matrices[matricesIndex];
+    return Artifact.fromMatrix(definition.matrices[matricesIndex]);
   }
 
   /// Loads character definitions from a JSON file.

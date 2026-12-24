@@ -32,7 +32,15 @@ const int stackedPartsMinimum = 2;
 /// left over when a glyph is cut into columns, fall well below this share.
 const double stackedPartsMinInkFraction = 0.3;
 
-/// Spans cached per template matrix; templates are not edited in place.
+/// Largest share of a multi-part glyph's height its smallest part may take.
+///
+/// Stacked glyphs are built from a small piece (the dots of `:`, `;`, `!`,
+/// `i`, the bars of `=`); a letter cut in two by a lost thin stroke leaves
+/// two pieces each about half the glyph's height, and is not one.
+const double stackedPartsMaxSmallestFraction = 0.4;
+
+/// Spans cached per template matrix. Templates are replaced, never edited in
+/// place (see `CharacterDefinitions.upsertTemplate`), so entries stay valid.
 final Expando<List<RowSpan>> _templateSpansCache = Expando<List<RowSpan>>();
 
 /// Returns the ink row spans of [artifact], top to bottom.
@@ -69,15 +77,20 @@ bool _rowHasInk(final Artifact artifact, final int y) {
 
 /// Returns true when [spans] describe a plausible multi-part glyph.
 ///
-/// There must be at least [stackedPartsMinimum] parts, and together they
-/// must cover at least [stackedPartsMinInkFraction] of the glyph's height.
+/// There must be at least [stackedPartsMinimum] parts, together covering at
+/// least [stackedPartsMinInkFraction] of the glyph's height, and the smallest
+/// may take at most [stackedPartsMaxSmallestFraction] of it.
 bool isStackedGlyphLayout(final List<RowSpan> spans) {
   if (spans.length < stackedPartsMinimum) {
     return false;
   }
   final int inkRows = spans.fold(0, (sum, span) => sum + span.height);
   final int glyphRows = spans.last.end - spans.first.start;
-  return inkRows >= glyphRows * stackedPartsMinInkFraction;
+  final int smallestPart = spans
+      .map((span) => span.height)
+      .reduce((a, b) => a < b ? a : b);
+  return inkRows >= glyphRows * stackedPartsMinInkFraction &&
+      smallestPart <= glyphRows * stackedPartsMaxSmallestFraction;
 }
 
 /// Compares the relative heights of two stacked-part layouts.

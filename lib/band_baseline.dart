@@ -12,6 +12,11 @@ const int baselineMinimumGlyphs = 2;
 /// by a row or so.
 const double descentMinimumRatio = 0.1;
 
+/// Fewest rows below the baseline that count as descending, whatever the
+/// text size: in small text one anti-aliased row of overshoot is already
+/// more than [descentMinimumRatio] of the height.
+const int descentMinimumRows = 2;
+
 /// Returns the row just below the baseline of a line whose [artifacts] all
 /// start at the line's top edge, or null when too few glyphs reach it.
 ///
@@ -44,5 +49,6 @@ bool descendsBelowBaseline(final Artifact artifact) {
     return false;
   }
   final int descent = artifact.getContentRect().bottom - baseline;
-  return descent > baseline * descentMinimumRatio;
+  return descent >= descentMinimumRows &&
+      descent > baseline * descentMinimumRatio;
 }

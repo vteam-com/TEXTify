@@ -29,8 +29,12 @@ const double _xHeightMaxCapHeightRatio = 0.85;
 /// from short lowercase letters, cap height from capitals, digits and
 /// ascender letters. Nothing changes unless the line has both and they are
 /// clearly different. A twin closer to the x-height becomes lowercase, one
-/// closer to the cap height becomes uppercase.
-void refineCaseTwinsByHeight(final Band band) {
+/// closer to the cap height becomes uppercase, unless [supportedCharacters]
+/// is not empty and leaves that case out.
+void refineCaseTwinsByHeight(
+  final Band band, {
+  final String supportedCharacters = '',
+}) {
   final List<int> xHeights = <int>[];
   final List<int> capHeights = <int>[];
   for (final Artifact artifact in band.artifacts) {
@@ -61,9 +65,12 @@ void refineCaseTwinsByHeight(final Band band) {
     if (!_caseTwinLetters.contains(character.toLowerCase())) {
       continue;
     }
-    artifact.matchingCharacter = artifact.getContentRect().height < midpoint
+    final String recased = artifact.getContentRect().height < midpoint
         ? character.toLowerCase()
         : character.toUpperCase();
+    if (supportedCharacters.isEmpty || supportedCharacters.contains(recased)) {
+      artifact.matchingCharacter = recased;
+    }
   }
 }
 

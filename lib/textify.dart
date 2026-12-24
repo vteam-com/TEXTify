@@ -577,7 +577,7 @@ class Textify {
             continue;
           }
 
-          final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
+          final List<ScoreMatch> scores = _scoresOf(
             artifact,
             supportedCharacters,
           );
@@ -657,7 +657,7 @@ class Textify {
       _refineTitleCaseTokensInMixedCaseBand(this, band);
       _refineStructuredFieldTokenCase(this, band);
       _refineCodeLikeTokenCharacters(this, band);
-      refineCaseTwinsByHeight(band);
+      refineCaseTwinsByHeight(band, supportedCharacters: supportedCharacters);
       _refinePunctuationDominantBand(band);
       _removeFalseSpacesInPunctuationBand(band);
       for (int i = 0; i < band.artifacts.length; i++) {
@@ -725,10 +725,7 @@ class Textify {
       return false;
     }
 
-    final List<ScoreMatch> nextScores = getMatchingScoresOfNormalizedMatrix(
-      next,
-      supportedCharacters,
-    );
+    final List<ScoreMatch> nextScores = _scoresOf(next, supportedCharacters);
     if (nextScores.isEmpty) {
       return false;
     }
@@ -736,7 +733,7 @@ class Textify {
     final Artifact merged = Artifact.fromMatrix(current);
     merged.mergeArtifact(next);
 
-    final List<ScoreMatch> mergedScores = getMatchingScoresOfNormalizedMatrix(
+    final List<ScoreMatch> mergedScores = _scoresOf(
       merged,
       supportedCharacters,
     );
@@ -767,12 +764,23 @@ class Textify {
   ///
   /// [artifact] is the normalized character image.
   /// [supportedCharacters] optionally limits matching to specific characters.
-  /// Returns an unmodifiable list of match scores, best matches first.
+  /// Returns a new list of match scores, best matches first, that the caller
+  /// may sort or edit.
   ///
-  /// Results are cached on the artifact: the refinement passes re-score the
-  /// same unchanged artifacts many times. The cache is dropped when the
-  /// artifact's grid changes or the character definitions are modified.
+  /// The scores are computed once per artifact and cached on it; the cache is
+  /// dropped when the artifact's grid changes or the character definitions
+  /// are modified.
   List<ScoreMatch> getMatchingScoresOfNormalizedMatrix(
+    final Artifact artifact, [
+    final String supportedCharacters = '',
+  ]) {
+    return List<ScoreMatch>.of(_scoresOf(artifact, supportedCharacters));
+  }
+
+  /// The cached, unmodifiable scores behind
+  /// [getMatchingScoresOfNormalizedMatrix], shared by the refinement passes
+  /// that re-score the same unchanged artifacts many times.
+  List<ScoreMatch> _scoresOf(
     final Artifact artifact, [
     final String supportedCharacters = '',
   ]) {
@@ -939,9 +947,7 @@ class Textify {
 
       // Re-score and pick best letter only if competitive with original
       final double originalScore = artifact.matchingScore;
-      final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
-        artifact,
-      );
+      final List<ScoreMatch> scores = _scoresOf(artifact);
       final double allowedPromotionDelta = leftIsLetter && rightIsLetter
           ? _bandContextPromotionDelta
           : _punctuationToLetterPromotionDelta;
@@ -1007,9 +1013,7 @@ class Textify {
           continue;
         }
 
-        final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
-          artifact,
-        );
+        final List<ScoreMatch> scores = _scoresOf(artifact);
         for (final ScoreMatch score in scores) {
           if (!isDigit(score.character)) {
             continue;
@@ -1059,11 +1063,7 @@ class Textify {
 
       artifact.matchingCharacter = '-';
       artifact.matchingScore =
-          _scoreForCharacter(
-            getMatchingScoresOfNormalizedMatrix(artifact),
-            '-',
-          ) ??
-          0;
+          _scoreForCharacter(_scoresOf(artifact), '-') ?? 0;
     }
   }
 
@@ -1095,7 +1095,7 @@ class Textify {
 
       final String uppercaseCandidate = current.matchingCharacter.toUpperCase();
       final double? uppercaseScore = _scoreForCharacter(
-        getMatchingScoresOfNormalizedMatrix(current),
+        _scoresOf(current),
         uppercaseCandidate,
       );
       if (uppercaseScore == null ||
@@ -1134,9 +1134,7 @@ class Textify {
         continue;
       }
 
-      final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
-        artifact,
-      );
+      final List<ScoreMatch> scores = _scoresOf(artifact);
       final double? iScore = _scoreForCharacter(scores, 'i');
       if (iScore == null ||
           (artifact.matchingScore - iScore) > _lowercaseILPromotionDelta) {
@@ -1185,9 +1183,7 @@ class Textify {
       final Artifact merged = Artifact.fromMatrix(current);
       merged.mergeArtifact(next);
 
-      final List<ScoreMatch> mergedScores = getMatchingScoresOfNormalizedMatrix(
-        merged,
-      );
+      final List<ScoreMatch> mergedScores = _scoresOf(merged);
       if (mergedScores.isEmpty ||
           mergedScores.first.score < _mergeScoreThreshold) {
         continue;
@@ -1243,9 +1239,7 @@ class Textify {
       final Artifact merged = Artifact.fromMatrix(current);
       merged.mergeArtifact(next);
 
-      final List<ScoreMatch> mergedScores = getMatchingScoresOfNormalizedMatrix(
-        merged,
-      );
+      final List<ScoreMatch> mergedScores = _scoresOf(merged);
       if (mergedScores.isEmpty) {
         continue;
       }
@@ -1332,9 +1326,7 @@ class Textify {
     }
 
     for (final Artifact artifact in band.artifacts) {
-      final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
-        artifact,
-      );
+      final List<ScoreMatch> scores = _scoresOf(artifact);
       if (scores.isEmpty) {
         continue;
       }
@@ -1584,10 +1576,7 @@ class Textify {
   ) {
     double total = 0;
     for (final Artifact part in parts) {
-      final List<ScoreMatch> s = getMatchingScoresOfNormalizedMatrix(
-        part,
-        supportedCharacters,
-      );
+      final List<ScoreMatch> s = _scoresOf(part, supportedCharacters);
       total += s.isEmpty ? 0 : s.first.score;
     }
     return (total / parts.length) > originalScore;
@@ -1713,9 +1702,7 @@ class Textify {
       }
 
       final double originalScore = artifact.matchingScore;
-      final List<ScoreMatch> scores = getMatchingScoresOfNormalizedMatrix(
-        artifact,
-      );
+      final List<ScoreMatch> scores = _scoresOf(artifact);
       if (uppercaseProseBand && artifact.matchingCharacter == 'T') {
         final double? iScore = _scoreForCharacter(scores, 'I');
         final double? lProxyScore = _scoreForCharacter(scores, 'l');

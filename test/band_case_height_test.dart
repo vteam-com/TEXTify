@@ -38,6 +38,22 @@ void main() {
       expect(_text(band), 'TsnOb1');
     });
 
+    test('keeps a twin when the other case is not supported', () {
+      final Band band = _band([
+        _glyph('T', 20),
+        _glyph('S', 10),
+        _glyph('n', 10),
+        _glyph('o', 20),
+        _glyph('b', 20),
+      ]);
+      // Lowercase letters only: `S` may become `s`, `o` may not become `O`.
+      refineCaseTwinsByHeight(
+        band,
+        supportedCharacters: 'abcdefghijklmnopqrstuvwxyzT',
+      );
+      expect(_text(band), 'Tsnob');
+    });
+
     test('leaves the band unchanged without both references', () {
       final Band upperOnly = _band([_glyph('A', 20), _glyph('s', 10)]);
       refineCaseTwinsByHeight(upperOnly);

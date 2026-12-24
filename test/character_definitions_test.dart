@@ -225,11 +225,19 @@ void main() {
 
       // Test retrieving the first matrix
       final result1 = definitions.getMatrix('A', 0);
-      expect(result1, artifact1);
+      expect(result1.gridToStrings(), artifact1.gridToStrings());
 
       // Test retrieving the second matrix
       final result2 = definitions.getMatrix('A', 1);
-      expect(result2, artifact2);
+      expect(result2.gridToStrings(), artifact2.gridToStrings());
+
+      // A copy: editing it leaves the template unchanged.
+      expect(identical(result1, artifact1), isFalse);
+      result1.cellSet(0, 0, !artifact1.cellGet(0, 0));
+      expect(
+        definitions.getMatrix('A', 0).gridToStrings(),
+        artifact1.gridToStrings(),
+      );
     });
   });
 

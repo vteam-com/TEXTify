@@ -126,6 +126,18 @@ void main() {
       expect(descendsBelowBaseline(_cell(14, 24)), isFalse);
       expect(descendsBelowBaseline(Artifact(4, 30)..baselineRow = 20), false);
     });
+
+    test('ignores a one-row overshoot in small text', () {
+      // Baseline at row 8: one row is more than 10% of it, but not 2 rows.
+      expect(
+        descendsBelowBaseline(_cell(6, 9, rows: 12)..baselineRow = 8),
+        isFalse,
+      );
+      expect(
+        descendsBelowBaseline(_cell(6, 10, rows: 12)..baselineRow = 8),
+        isTrue,
+      );
+    });
   });
 
   test('copies and split pieces keep the baseline row', () {

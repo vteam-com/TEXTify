@@ -4,6 +4,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `CharacterDefinition.descendsBelowBaseline` (stored in `assets/matrices.json`, `false` when absent) and `CharacterDefinitions.setDescendsBelowBaseline`: whether a character reaches below the text baseline, measured from renders. Punctuation is only compared with templates that agree, so a period is not read as a comma.
+- `Artifact.baselineRow`: the row below the text line's baseline, set when a band pads its artifacts; punctuation is matched in the cap-height-to-baseline frame the templates use.
+- `tool/update_font_templates_test.dart` renders at 40 px (smoother templates), includes Courier (Courier Prime), keeps the indented JSON layout, and takes `TEMPLATE_SET=letters|digits|symbols|all`, `TEMPLATE_CHARS`, `TEMPLATE_FONTS` and `TEMPLATE_MODE=images|flags`.
+
+### Changed
+
+- 2-11x faster recognition: scores are cached per artifact, grids are compared 8 pixels at a time, and `assets/matrices.json` shrinks from 43.5 MB to 1.5 MB.
+- `getMatchingScoresOfNormalizedMatrix` returns a new list on every call (the cached scores stay internal), so callers may sort or edit it.
+- `CharacterDefinitions.getMatrix` returns a copy; change templates with `upsertTemplate`.
+- Recognition: stacked glyphs (`:`, `;`, `i`, `!`, `=`) are compared with templates of the same shape, lowercase/uppercase twins (`c o s u v w x z`) are cased by height, punctuation is ranked by its best template font, and the duplicate `-` template is removed. Raw (pre-post-processing) reads improve; OCR eval stays at 100%.
+- `normalizeNumericGaps` no longer inserts a decimal point before a number that already has one (`3 l2.99` stayed two numbers instead of becoming `3.12.99`).
+
+### Example
+
+- EditScreen shows the matrix actually used for matching.
+
 ## 0.5.5 2026-12-20
 
 ### Added

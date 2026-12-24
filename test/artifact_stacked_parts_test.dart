@@ -48,6 +48,16 @@ void main() {
         isStackedGlyphLayout(const [RowSpan(0, 2), RowSpan(14, 15)]),
         isFalse,
       );
+      // A letter cut in two by a lost stroke: two halves, none of them small.
+      expect(
+        isStackedGlyphLayout(const [RowSpan(0, 9), RowSpan(10, 20)]),
+        isFalse,
+      );
+      // `=`: two bars of 4 rows around a 2-row gap.
+      expect(
+        isStackedGlyphLayout(const [RowSpan(0, 4), RowSpan(6, 10)]),
+        isTrue,
+      );
     });
 
     test('profile similarity compares relative part heights', () {

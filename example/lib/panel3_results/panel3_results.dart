@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/band.dart';
 import 'package:textify/textify.dart';
@@ -6,11 +7,9 @@ import 'package:textify_dashboard/panel3_results/edit.dart';
 import 'package:textify_dashboard/panel3_results/matched_artifact.dart';
 import 'package:textify_dashboard/panel3_results/panel3_toolbar.dart';
 import 'package:textify_dashboard/widgets/busy_overlay.dart';
-import 'package:textify_dashboard/widgets/gap.dart';
 import 'package:textify_dashboard/widgets/panel1_content.dart';
 import 'package:textify_dashboard/widgets/ui_constants.dart';
 
-const double _sizedBoxHeight = 300;
 const double _textStyleFontSize = 16.0;
 const double _selectableTextCursorWidth = 2.0;
 const double _radiusCircularRadius = 2.0;
@@ -132,17 +131,14 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
     }).toList();
   }
 
-  /// Builds a free-style results view for the `Textify` data, displaying the full text found in a selectable `Text` widget with a Courier font and blue cursor.
+  /// Builds the results view used when the expected text is unknown: the
+  /// text found, selectable.
   Widget _buildFreeStyleResults() {
     return PanelStepContent(
-      top: panelStep4toolbar(
-        widget.settings.applyDictionary,
-        onApplyDictionaryToggled,
-      ),
+      top: _buildToolbar('No expected text for this source.'),
       center: BusyOverlay(
         isBusy: widget.isProcessing,
-        child: SizedBox(
-          height: _sizedBoxHeight,
+        child: SizedBox.expand(
           child: SingleChildScrollView(
             child: SelectableText(
               widget.textify.textFound,
@@ -161,21 +157,12 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
     );
   }
 
-  /// Builds a list of matched artifacts for each band in the `Textify` data.
+  /// Builds one row per line of text, each comparing the characters found
+  /// with the expected ones, under its own labels.
   ///
-  /// This method iterates through the bands and lines in the `Textify` data,
-  /// and for each band, it builds a list of `MatchedArtifact` widgets that
-  /// represent the characters in the current line and the expected characters.
-  /// The resulting list of widgets is wrapped in a `SingleChildScrollView` and
-  /// `Row` to allow horizontal scrolling.
-  ///
-  /// Parameters:
-  /// - `context`: The `BuildContext` for the current widget.
-  ///
-  /// Returns:
-  /// A `Widget` that displays the list of matched artifacts.
+  /// The rows scroll down together, and sideways together for long lines.
   Widget _buildListOfMatches(BuildContext context) {
-    final List<Widget> widgets = [];
+    final List<Widget> lines = [];
     final List<String> stringsPerBand = widget.textify.textFound.split('\n');
 
     for (
@@ -196,88 +183,84 @@ class _PanelStep4ResultsState extends State<PanelStep4Results> {
           ? widget.expectedStrings[lineIndex]
           : '';
 
-      widgets.addAll(
-        _buildArtifactsForBand(
-          context: context,
-          band: band,
-          currentLine: currentLine,
-          expectedText: expectedText,
+      lines.add(
+        IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildPrefixTextForMatches(),
+              ..._buildArtifactsForBand(
+                context: context,
+                band: band,
+                currentLine: currentLine,
+                expectedText: expectedText,
+              ),
+            ],
+          ),
         ),
       );
-
-      widgets.add(gap());
     }
 
     return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: widgets,
-      ),
-    );
-  }
-
-  /// Builds a widget that displays the matching characters for a given context.
-  ///
-  /// This method creates a `PanelContent` widget that contains a `Center` widget,
-  /// which in turn contains a `Padding` widget with a `SizedBox` that has a
-  /// `Row` with two children: the result of calling `_buildPrefixTextForMatches()`
-  /// and the result of calling `_buildListOfMatches(context)`.
-  ///
-  /// Parameters:
-  ///   - `context`: The `BuildContext` for the current widget.
-  ///
-  /// Returns:
-  ///   A `Widget` that displays the matching characters for the given context.
-  Widget _buildMatchingCharacter(BuildContext context) {
-    return PanelStepContent(
-      top: panelStep4toolbar(
-        widget.settings.applyDictionary,
-        onApplyDictionaryToggled,
-      ),
-      center: BusyOverlay(
-        isBusy: widget.isProcessing,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(kPadding),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  _buildPrefixTextForMatches(),
-                  Expanded(child: _buildListOfMatches(context)),
-                ],
-              ),
-            ),
-          ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: kSpacingSmall,
+          children: lines,
         ),
       ),
     );
   }
 
-  /// Builds a widget that displays the prefix text for the matched artifacts.
-  ///
-  /// This method creates a `Padding` widget that contains a `Column` with three
-  /// `Text` widgets, one for each of the "Expected:", "Found:", and "Corrected:"
-  /// labels.
-  ///
-  /// Returns:
-  ///   A `Widget` that displays the prefix text for the matched artifacts.
+  /// Builds the results view used when the expected text is known: every
+  /// character found next to the expected one, line by line.
+  Widget _buildMatchingCharacter(BuildContext context) {
+    return PanelStepContent(
+      top: _buildToolbar('Tap a character to see how it was matched.'),
+      center: BusyOverlay(
+        isBusy: widget.isProcessing,
+        child: Padding(
+          padding: const EdgeInsets.all(kPadding),
+          child: _buildListOfMatches(context),
+        ),
+      ),
+    );
+  }
+
+  /// Builds the labels of the three rows of a line: the character matched,
+  /// the final text (after any correction) and the expected character.
   Widget _buildPrefixTextForMatches() {
     return Padding(
       padding: const EdgeInsets.symmetric(
         vertical: _edgeInsetsSymmetricVertical,
       ),
-      child: Column(
+      child: const Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: kSpacingSmall,
-        children: [
-          const Text('Found: '),
-          if (widget.textify.config.applyDictionaryCorrection)
-            const Text('Corrected: '),
-          const Text('Expected: '),
-        ],
+        children: [Text('Found: '), Text('Final: '), Text('Expected: ')],
       ),
+    );
+  }
+
+  /// Builds the toolbar above the results, with [hint] about them.
+  Widget _buildToolbar(String hint) {
+    return ResultsToolbar(
+      applyDictionary: widget.settings.applyDictionary,
+      onApplyDictionaryToggled: onApplyDictionaryToggled,
+      onCopy: widget.isProcessing || widget.textify.textFound.isEmpty
+          ? null
+          : _copyText,
+      hint: hint,
+    );
+  }
+
+  /// Copies the text found to the clipboard.
+  void _copyText() {
+    Clipboard.setData(ClipboardData(text: widget.textify.textFound));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Text copied to the clipboard.')),
     );
   }
 }

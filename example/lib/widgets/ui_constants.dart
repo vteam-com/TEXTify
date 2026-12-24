@@ -24,5 +24,20 @@ const int kTranslucentAlpha = 100;
 /// Number of decimals shown for match scores.
 const int kScoreFractionDigits = 2;
 
-/// Delay before reprocessing after the user stops changing inputs.
-const Duration kDebounceDuration = Duration(seconds: 1);
+/// Delay before reprocessing after the user stops changing inputs. Results of
+/// out-of-date runs are discarded, so this only needs to absorb slider drags.
+const Duration kDebounceDuration = Duration(milliseconds: 400);
+
+/// Window width from which the source and the results sit side by side.
+const double kWideLayoutMinWidth = 1200;
+
+/// Window height from which the panels share the window height instead of
+/// scrolling; below it each expanded panel gets [kScrollPanelHeight].
+const double kFillLayoutMinHeight = 900;
+
+/// Height of an expanded panel when the panels scroll instead of sharing
+/// the window height.
+const double kScrollPanelHeight = 700;
+
+/// Font size of secondary text: hints, captions and values beside controls.
+const double kCaptionFontSize = 12.0;

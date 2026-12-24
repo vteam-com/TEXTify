@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/models/textify_config.dart';
 import 'package:textify/textify.dart';
@@ -11,13 +12,16 @@ import 'package:textify_dashboard/core/settings.dart';
 import 'package:textify_dashboard/panel1_source/panel1_source.dart';
 import 'package:textify_dashboard/panel2_steps/panel2_steps.dart';
 import 'package:textify_dashboard/panel3_results/panel3_results.dart';
+import 'package:textify_dashboard/widgets/dashboard_panel.dart';
 import 'package:textify_dashboard/widgets/image_viewer.dart';
 import 'package:textify_dashboard/widgets/ui_constants.dart';
 
 const double _edgeInsetsAllValue = 20.0;
-const double _borderRadiusCircularRadius = 13;
-const double _expansionPanelListMaterialGapSize = 10;
-const int _homeScreenStateValue = 2;
+
+/// Shares of the window height of the top panels and of the steps panel when
+/// both are expanded: the source needs room for its inputs and its image.
+const int _topPanelsFlex = 3;
+const int _stepsPanelFlex = 2;
 
 ///
 class HomeScreen extends StatefulWidget {
@@ -40,11 +44,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Incremented for every OCR request; results of older requests are dropped.
   int _ocrRunId = 0;
+
+  /// Keep each panel's state when the layout moves it (wide vs narrow).
+  final GlobalKey _resultsPanelKey = GlobalKey();
   final Settings _settings = Settings();
+  final GlobalKey _sourcePanelKey = GlobalKey();
 
   /// True while the source is producing a new image that it has not reported
   /// yet. Starts true because no source has reported its first image.
   bool _sourcePending = true;
+  final GlobalKey _stepsPanelKey = GlobalKey();
   List<String> _stringsExpectedToBeFoundInTheImage = [];
   late Textify _textify;
   final TransformationController _transformationController =
@@ -67,153 +76,21 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
+    // No app bar: the window title already names the app.
     return Scaffold(
       backgroundColor: colorScheme.surfaceContainer,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(_edgeInsetsAllValue),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(_borderRadiusCircularRadius),
-            child: ExpansionPanelList(
-              expandedHeaderPadding: const EdgeInsets.all(0),
-              materialGapSize: _expansionPanelListMaterialGapSize,
-              expansionCallback: (int index, bool isExpanded) {
-                setState(() {
-                  switch (index) {
-                    case 0:
-                      _settings.isExpandedSource = isExpanded;
-                    case 1:
-                      _settings.isExpandedArtifactFound = isExpanded;
-                    case _homeScreenStateValue:
-                      _settings.isExpandedResults = isExpanded;
-                  }
-                });
-                _settings.save();
-              },
-              children: [
-                //
-                // Panel 1 - Input Source
-                //
-                buildExpansionPanel(
-                  context: context,
-                  titleLeft: 'TEXTIFY',
-                  titleCenter: sourceTitle(),
-                  isExpanded: _settings.isExpandedSource,
-                  // The results come from the source's image: keep producing
-                  // it while the panel is collapsed.
-                  keepContentWhenCollapsed: true,
-                  content: PanelStep1Source(
-                    transformationController: _transformationController,
-                    onSourcePending: _onSourcePending,
-                    onSourceChanged:
-                        (
-                          ui.Image? newImage,
-                          List<String> expectedText,
-                          String fontName,
-                          bool _,
-                        ) {
-                          setState(() {
-                            _sourcePending = false;
-                            // Keep the user's zoom while editing the same
-                            // picture (text, colors, font); reset it when
-                            // the picture's size changes.
-                            if (newImage?.width != _imageSource?.width ||
-                                newImage?.height != _imageSource?.height) {
-                              centerViewers();
-                            }
-                            _imageSource = newImage;
-                            _stringsExpectedToBeFoundInTheImage = expectedText
-                                .where((str) => str.isNotEmpty)
-                                .toList(); // remove empty entries
-                            _fontName = fontName;
-                          });
-
-                          // The sources debounce their own input already.
-                          _scheduleOcr(debounce: false);
-                        },
-                  ),
-                ),
-
-                //
-                // Panel 2 - Steps
-                //
-                buildExpansionPanel(
-                  context: context,
-                  titleLeft: 'Steps',
-                  titleCenter: _getDimensionOfImageSource(_imageSource),
-                  isExpanded: _settings.isExpandedArtifactFound,
-                  isBusy: _isProcessing,
-                  content: PanelSteps(
-                    textify: _textify,
-                    isProcessing: _isProcessing,
-                    imageSource: _imageSource,
-                    regions: _textify.regionsFromDilated,
-                    excludeLongLines: _config.excludeLongLines,
-                    onExcludeLongLinesChanged: (bool value) {
-                      _applyConfigAndRefresh(
-                        _config.copyWith(excludeLongLines: value),
-                      );
-                    },
-                    kernelSizeDilate: _config.dilationSize,
-                    displayChoicesChanged: (int sizeDilate) {
-                      _applyConfigAndRefresh(
-                        _config.copyWith(dilationSize: max(1, sizeDilate)),
-                      );
-                    },
-                    matchingThreshold: _config.matchingThreshold,
-                    onMatchingThresholdChanged: (double value) {
-                      _applyConfigAndRefresh(
-                        _config.copyWith(matchingThreshold: value),
-                      );
-                    },
-                    maxProcessingTimeMs: _config.maxProcessingTimeMs,
-                    onMaxProcessingTimeChanged: (int value) {
-                      _applyConfigAndRefresh(
-                        _config.copyWith(maxProcessingTimeMs: value),
-                      );
-                    },
-                    onReset: () {
-                      // Reset
-                      _applyConfigAndRefresh(
-                        TextifyConfig.balanced.copyWith(
-                          applyDictionaryCorrection: _settings.applyDictionary,
-                        ),
-                      );
-                      centerViewers();
-                    },
-                    transformationController: _transformationController,
-                  ),
-                ),
-
-                //
-                // Panel 3 - Results / Text
-                //
-                buildExpansionPanel(
-                  context: context,
-                  titleLeft: 'Results',
-                  titleCenter: _isProcessing
-                      ? 'Processing...'
-                      : getPercentageText(_textify.textFound),
-                  isExpanded: _settings.isExpandedResults,
-                  isBusy: _isProcessing,
-                  content: PanelStep4Results(
-                    isProcessing: _isProcessing,
-                    font: _fontName,
-                    expectedStrings: _stringsExpectedToBeFoundInTheImage,
-                    textify: _textify,
-                    settings: _settings,
-                    onSettingsChanged: () {
-                      _applyConfigAndRefresh(
-                        _config.copyWith(
-                          applyDictionaryCorrection: _settings.applyDictionary,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (_, BoxConstraints constraints) {
+            final Widget source = _buildSourcePanel();
+            final Widget results = _buildResultsPanel();
+            final Widget steps = _buildStepsPanel();
+            final bool isWide = constraints.maxWidth >= kWideLayoutMinWidth;
+            if (isWide && constraints.maxHeight >= kFillLayoutMinHeight) {
+              return _buildFillLayout(source, results, steps);
+            }
+            return _buildScrollLayout(source, results, steps, isWide: isWide);
+          },
         ),
       ),
     );
@@ -227,28 +104,19 @@ class _HomeScreenState extends State<HomeScreen> {
     _transformationController.value = Matrix4.identity();
   }
 
-  /// Returns the percentage of characters found in the text.
-  ///
-  /// This method calculates and formats the percentage of characters that were
-  /// successfully identified in the processed text.
-  ///
-  /// Parameters:
-  ///   - [textFoundSingleString]: The string containing the text found during processing.
-  ///
-  /// Returns:
-  ///   A formatted string representing the percentage of characters found.
+  /// Returns the one-line summary of the results: how many characters were
+  /// found and, when the expected text is known, how closely they match it.
   String getPercentageText(String textFoundSingleString) {
-    String percentage = '${textFoundSingleString.length} characters';
+    String summary = '${textFoundSingleString.length} characters';
 
     if (_stringsExpectedToBeFoundInTheImage.isNotEmpty) {
-      percentage += ' ';
-      percentage += compareStringPercentage(
+      final String percentage = compareStringPercentage(
         _stringsExpectedToBeFoundInTheImage.join(),
         _textify.textFound.replaceAll('\n', ''),
       ).toStringAsFixed(0);
-      percentage += '%';
+      summary += ' · $percentage% match';
     }
-    return percentage;
+    return summary;
   }
 
   /// Applies [config] and reprocesses the current image with it.
@@ -261,6 +129,225 @@ class _HomeScreenState extends State<HomeScreen> {
       _config = config;
     });
     _scheduleOcr();
+  }
+
+  /// Lays the panels out to fill the window: the source and the results side
+  /// by side on top, so that a change and its effect are on screen together,
+  /// and the steps below. A collapsed panel shrinks to its header and leaves
+  /// its room to the expanded ones, in height and, on top, in width.
+  Widget _buildFillLayout(Widget source, Widget results, Widget steps) {
+    final bool isSourceOpen = _settings.isExpandedSource;
+    final bool isResultsOpen = _settings.isExpandedResults;
+    Widget sideBySide() => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: kSpacingLarge,
+      children: [
+        Expanded(child: source),
+        Expanded(child: results),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.all(_edgeInsetsAllValue),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: kSpacingLarge,
+        children: [
+          if (isSourceOpen && isResultsOpen)
+            Expanded(flex: _topPanelsFlex, child: sideBySide())
+          else if (isSourceOpen || isResultsOpen) ...[
+            // The collapsed one is a header row; the open one takes the
+            // full width below or above it.
+            if (isSourceOpen)
+              Expanded(flex: _topPanelsFlex, child: source)
+            else
+              source,
+            if (isResultsOpen)
+              Expanded(flex: _topPanelsFlex, child: results)
+            else
+              results,
+          ] else
+            sideBySide(),
+          if (_settings.isExpandedArtifactFound)
+            Expanded(flex: _stepsPanelFlex, child: steps)
+          else
+            steps,
+        ],
+      ),
+    );
+  }
+
+  /// Builds the panel showing the recognized text.
+  Widget _buildResultsPanel() {
+    return DashboardPanel(
+      key: _resultsPanelKey,
+      title: 'Results',
+      summary: _isProcessing
+          ? 'Processing...'
+          : _imageSource == null
+          ? 'No image'
+          : getPercentageText(_textify.textFound),
+      isExpanded: _settings.isExpandedResults,
+      onExpandedChanged: (bool value) {
+        setState(() => _settings.isExpandedResults = value);
+        _settings.save();
+      },
+      isBusy: _isProcessing,
+      child: PanelStep4Results(
+        isProcessing: _isProcessing,
+        font: _fontName,
+        expectedStrings: _stringsExpectedToBeFoundInTheImage,
+        textify: _textify,
+        settings: _settings,
+        onSettingsChanged: () {
+          _applyConfigAndRefresh(
+            _config.copyWith(
+              applyDictionaryCorrection: _settings.applyDictionary,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Lays the panels out in a scrolling page, each expanded one
+  /// [kScrollPanelHeight] tall: used when the window is too narrow or too
+  /// short for the panels to share its height. [isWide] puts the source and
+  /// the results side by side.
+  Widget _buildScrollLayout(
+    Widget source,
+    Widget results,
+    Widget steps, {
+    required bool isWide,
+  }) {
+    Widget sized(Widget panel, bool isExpanded) =>
+        isExpanded ? SizedBox(height: kScrollPanelHeight, child: panel) : panel;
+    final Widget sizedSource = sized(source, _settings.isExpandedSource);
+    final Widget sizedResults = sized(results, _settings.isExpandedResults);
+    final Widget sizedSteps = sized(steps, _settings.isExpandedArtifactFound);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(_edgeInsetsAllValue),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: kSpacingLarge,
+        children: isWide
+            ? [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: kSpacingLarge,
+                  children: [
+                    Expanded(child: sizedSource),
+                    Expanded(child: sizedResults),
+                  ],
+                ),
+                sizedSteps,
+              ]
+            : [sizedSource, sizedResults, sizedSteps],
+      ),
+    );
+  }
+
+  /// Builds the panel choosing and showing the source image.
+  Widget _buildSourcePanel() {
+    final String dimensions = _getDimensionOfImageSource(_imageSource);
+    return DashboardPanel(
+      key: _sourcePanelKey,
+      title: 'Source',
+      summary: dimensions.isEmpty
+          ? sourceTabName()
+          : '${sourceTabName()} · $dimensions',
+      isExpanded: _settings.isExpandedSource,
+      onExpandedChanged: (bool value) {
+        setState(() => _settings.isExpandedSource = value);
+        _settings.save();
+      },
+      // The results come from the source's image: keep producing it while
+      // the panel is collapsed.
+      keepContentWhenCollapsed: true,
+      child: PanelStep1Source(
+        transformationController: _transformationController,
+        onSourcePending: _onSourcePending,
+        onTabChanged: () => setState(() {}),
+        onSourceChanged:
+            (
+              ui.Image? newImage,
+              List<String> expectedText,
+              String fontName,
+              bool _,
+            ) {
+              setState(() {
+                _sourcePending = false;
+                // Keep the user's zoom while editing the same picture
+                // (text, colors, font); reset it when its size changes.
+                if (newImage?.width != _imageSource?.width ||
+                    newImage?.height != _imageSource?.height) {
+                  centerViewers();
+                }
+                _imageSource = newImage;
+                _stringsExpectedToBeFoundInTheImage = expectedText
+                    .where((str) => str.isNotEmpty)
+                    .toList(); // remove empty entries
+                _fontName = fontName;
+              });
+
+              // The sources debounce their own input already.
+              _scheduleOcr(debounce: false);
+            },
+      ),
+    );
+  }
+
+  /// Builds the panel showing the intermediate OCR steps.
+  Widget _buildStepsPanel() {
+    return DashboardPanel(
+      key: _stepsPanelKey,
+      title: 'Steps',
+      summary: _isProcessing
+          ? 'Processing...'
+          : _imageSource == null
+          ? 'No image'
+          : '${_textify.bands.totalArtifacts} artifacts · '
+                '${NumberFormat.decimalPattern().format(_textify.duration)} ms',
+      isExpanded: _settings.isExpandedArtifactFound,
+      onExpandedChanged: (bool value) {
+        setState(() => _settings.isExpandedArtifactFound = value);
+        _settings.save();
+      },
+      isBusy: _isProcessing,
+      child: PanelSteps(
+        textify: _textify,
+        isProcessing: _isProcessing,
+        imageSource: _imageSource,
+        regions: _textify.regionsFromDilated,
+        excludeLongLines: _config.excludeLongLines,
+        onExcludeLongLinesChanged: (bool value) {
+          _applyConfigAndRefresh(_config.copyWith(excludeLongLines: value));
+        },
+        kernelSizeDilate: _config.dilationSize,
+        displayChoicesChanged: (int sizeDilate) {
+          // The OCR finds lines by projection and does not use the dilation:
+          // only the Steps preview needs updating, which it does by itself.
+          setState(() {
+            _config = _config.copyWith(dilationSize: max(1, sizeDilate));
+          });
+        },
+        matchingThreshold: _config.matchingThreshold,
+        onMatchingThresholdChanged: (double value) {
+          _applyConfigAndRefresh(_config.copyWith(matchingThreshold: value));
+        },
+        maxProcessingTimeMs: _config.maxProcessingTimeMs,
+        onMaxProcessingTimeChanged: (int value) {
+          _applyConfigAndRefresh(_config.copyWith(maxProcessingTimeMs: value));
+        },
+        onReset: () {
+          _applyConfigAndRefresh(
+            TextifyConfig.balanced.copyWith(
+              applyDictionaryCorrection: _settings.applyDictionary,
+            ),
+          );
+        },
+        transformationController: _transformationController,
+      ),
+    );
   }
 
   /// Clears the current state.

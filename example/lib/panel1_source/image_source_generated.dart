@@ -28,7 +28,6 @@ const int _toRadixStringRadix = 16;
 const int _substringStart = 2;
 const double _luminanceLimit = 0.5;
 const double _buildActionButtonsRowSpacing = 10;
-const double _buildActionButtonsSizedBoxWidth = 150;
 
 /// This widget is responsible for displaying and managing the settings of the application.
 /// It includes controls for font size and font selection, as well as a preview of the text.
@@ -137,7 +136,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         SizedBox(
           width: _sizedBoxWidth, // Set a fixed width for the caption
           child: Text(
-            'FontSize ${imageSettings.fontSize.toInt()}',
+            'Size ${imageSettings.fontSize.toInt()}',
             style: const TextStyle(fontSize: _textStyleFontSize),
           ),
         ),
@@ -149,6 +148,9 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
             // One step per whole font size.
             divisions: (_sliderMax - _sliderMin).toInt(),
             label: imageSettings.fontSize.toInt().toString(),
+            // Save once the drag ends rather than on every step.
+            onChangeEnd: (double value) =>
+                savePrefInt(prefKeyFontSize, value.round()),
             onChanged: (value) {
               setState(() {
                 // this widget we need to call setState in order to show the UI animation of the slider
@@ -169,7 +171,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         const SizedBox(
           width:
               _buildPickFontSizedBoxWidth, // Set a fixed width for the caption
-          child: Text('Type', style: TextStyle(fontSize: _textStyleFontSize)),
+          child: Text('Font', style: TextStyle(fontSize: _textStyleFontSize)),
         ),
         DropdownButton<String>(
           value: imageSettings.selectedFont,
@@ -243,10 +245,8 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     });
   }
 
-  /// Loads saved text from persistent storage.
-  ///
-  /// This method retrieves previously saved text input values from shared preferences
-  /// and updates the UI accordingly.
+  /// Loads the saved text, font, font size and colors, keeping the current
+  /// value of any that was never saved, and shows them.
   Future<void> loadSavedText() async {
     imageSettings.selectedFont = await loadPrefString(prefKeyFont) ?? 'Arial';
     final List<String> textLines = [
@@ -254,11 +254,26 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         await loadPrefString(prefKeyTextLine(i)) ??
             ImageGeneratorInput.defaultTextLines[i],
     ];
+    final int? fontSize = await loadPrefInt(prefKeyFontSize);
+    final int? foreground = await loadPrefInt(prefKeyForegroundColor);
+    final int? background = await loadPrefInt(prefKeyBackgroundColor);
     if (!mounted) {
       return;
     }
     setState(() {
       _setTextLines(textLines);
+      if (fontSize != null) {
+        imageSettings.fontSize = fontSize.toDouble().clamp(
+          _sliderMin,
+          _sliderMax,
+        );
+      }
+      if (foreground != null) {
+        imageSettings.imageForegroundColor = Color(foreground);
+      }
+      if (background != null) {
+        imageSettings.imageBackgroundColor = Color(background);
+      }
       imageSettings.lastUpdated = DateTime.now();
     });
   }
@@ -342,22 +357,23 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     return input.replaceAll(RegExp(r'\s+'), ' ');
   }
 
-  /// Resets the content of the generated image source.
-  ///
-  /// This method clears the current state and resets the content to its initial state.
-  Future<void> resetContent() async {
-    imageSettings = ImageGeneratorInput.empty();
-    _setTextLines(imageSettings.textLines);
-
-    // Save the reset text and font
-    for (int i = 0; i < imageSettings.textLines.length; i++) {
-      savePrefString(prefKeyTextLine(i), imageSettings.textLines[i]);
-    }
-    savePrefString(prefKeyFont, imageSettings.selectedFont);
-
-    // Show the reset values and regenerate the image.
-    setState(() {});
-    inputHasChanged();
+  /// Restores the default text, font, size and colors, offering to undo it.
+  void resetContent() {
+    final ImageGeneratorInput previous = imageSettings.clone();
+    _applySettings(ImageGeneratorInput.empty());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Text, font, size and colors reset.'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            if (mounted) {
+              _applySettings(previous);
+            }
+          },
+        ),
+      ),
+    );
   }
 
   /// Switches to the generate unit test samples screen.
@@ -382,47 +398,60 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
       MaterialPageRoute(
         builder: (_) => CharacterGenerationScreen(
           availableFonts: availableFonts,
-          onComplete: () {
-            resetContent();
-          },
+          // Regenerate the image so that it is read with the new templates.
+          onComplete: () => _applySettings(ImageGeneratorInput.empty()),
         ),
       ),
     );
   }
 
-  /// Builds the action buttons for the image source generated widget.
-  ///
-  /// This method creates and returns a row of action buttons that allow users
-  /// to interact with the generated image source. The buttons typically include
-  /// options for generating new images, saving current images, or performing
-  /// other actions related to image generation.
-  ///
-  /// Returns:
-  ///   A widget containing the action buttons for the image source generated.
+  /// Shows [settings], saves them and regenerates the image.
+  void _applySettings(ImageGeneratorInput settings) {
+    imageSettings = settings;
+    _setTextLines(settings.textLines);
+    for (int i = 0; i < settings.textLines.length; i++) {
+      savePrefString(prefKeyTextLine(i), settings.textLines[i]);
+    }
+    savePrefString(prefKeyFont, settings.selectedFont);
+    savePrefInt(prefKeyFontSize, settings.fontSize.round());
+    savePrefInt(
+      prefKeyForegroundColor,
+      settings.imageForegroundColor.toARGB32(),
+    );
+    savePrefInt(
+      prefKeyBackgroundColor,
+      settings.imageBackgroundColor.toARGB32(),
+    );
+    setState(() {});
+    inputHasChanged();
+  }
+
+  /// Builds the reset button and the buttons opening the developer tools.
   Widget _buildActionButtons() {
     return Row(
       spacing: _buildActionButtonsRowSpacing,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(
-          width: _buildActionButtonsSizedBoxWidth,
-          child: OutlinedButton(
+        Tooltip(
+          message: 'Restore the default text, font, size and colors.',
+          child: OutlinedButton.icon(
             onPressed: resetContent,
-            child: const Text('Reset'),
+            icon: const Icon(Icons.restart_alt),
+            label: const Text('Reset'),
           ),
         ),
-        SizedBox(
-          width: _buildActionButtonsSizedBoxWidth,
+        Tooltip(
+          message: 'Generate the sample images used by the unit tests.',
           child: OutlinedButton(
             onPressed: switchToGenerateUnitTestSamplesScreen,
-            child: const Text('UnitTests'),
+            child: const Text('Unit-test images…'),
           ),
         ),
-        SizedBox(
-          width: _buildActionButtonsSizedBoxWidth,
+        Tooltip(
+          message: 'Regenerate the character templates from the fonts.',
           child: OutlinedButton(
             onPressed: switchToRegenerateTemplatesScreen,
-            child: const Text('Templatize'),
+            child: const Text('Templates…'),
           ),
         ),
       ],
@@ -475,6 +504,10 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
                                 imageSettings.imageForegroundColor = color;
                                 inputHasChanged();
                               });
+                              savePrefInt(
+                                prefKeyForegroundColor,
+                                color.toARGB32(),
+                              );
                             },
                           ),
                           pickColor(
@@ -486,6 +519,10 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
                                 imageSettings.imageBackgroundColor = color;
                                 inputHasChanged();
                               });
+                              savePrefInt(
+                                prefKeyBackgroundColor,
+                                color.toARGB32(),
+                              );
                             },
                           ),
                         ],
@@ -510,7 +547,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         border: const OutlineInputBorder(),
         hintText: 'Enter text for ${labelText.toLowerCase()}',
         labelText: labelText,
-        fillColor: Colors.black,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLowest,
         filled: true,
       ),
       onChanged: (text) {

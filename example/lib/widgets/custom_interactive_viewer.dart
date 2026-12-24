@@ -7,13 +7,15 @@ const double _customInteractiveViewerValue2 = 50.0;
 
 /// Custom interactive viewer widget.
 ///
-/// Provides an interactive image viewer with zoom and pan capabilities.
+/// Fills the space it is given and first shows the whole [child] in it: a
+/// child larger than that space is scaled down to fit, a smaller one keeps its
+/// size. Zooming and panning start from there.
 class CustomInteractiveViewer extends StatefulWidget {
   const CustomInteractiveViewer({
     super.key,
     required this.child,
     this.transformationController,
-  }) : constrained = false,
+  }) : constrained = true,
        minScale = _customInteractiveViewerValue,
        maxScale = _customInteractiveViewerValue2;
   final Widget child;
@@ -31,28 +33,30 @@ class _CustomInteractiveViewerState extends State<CustomInteractiveViewer> {
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: (event) {
-        if (event.buttons == kPrimaryButton) {
+    return SizedBox.expand(
+      child: Listener(
+        onPointerDown: (event) {
+          if (event.buttons == kPrimaryButton) {
+            setState(() {
+              _isPanning = true;
+            });
+          }
+        },
+        onPointerUp: (_) {
           setState(() {
-            _isPanning = true;
+            _isPanning = false;
           });
-        }
-      },
-      onPointerUp: (_) {
-        setState(() {
-          _isPanning = false;
-        });
-      },
-      child: InteractiveViewer(
-        transformationController: widget.transformationController,
-        panEnabled: _isPanning,
-        scaleEnabled: true,
-        panAxis: PanAxis.free,
-        constrained: widget.constrained,
-        minScale: widget.minScale,
-        maxScale: widget.maxScale,
-        child: widget.child,
+        },
+        child: InteractiveViewer(
+          transformationController: widget.transformationController,
+          panEnabled: _isPanning,
+          scaleEnabled: true,
+          panAxis: PanAxis.free,
+          constrained: widget.constrained,
+          minScale: widget.minScale,
+          maxScale: widget.maxScale,
+          child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
+        ),
       ),
     );
   }

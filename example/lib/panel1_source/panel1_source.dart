@@ -20,6 +20,7 @@ class PanelStep1Source extends StatefulWidget {
     required this.transformationController,
     required this.onSourcePending,
     required this.onSourceChanged,
+    required this.onTabChanged,
   });
 
   final Function(
@@ -34,6 +35,10 @@ class PanelStep1Source extends StatefulWidget {
   /// ready, so that results computed from the previous image can be marked as
   /// out of date.
   final VoidCallback onSourcePending;
+
+  /// Called when another source tab is shown, so that [sourceTabName] can be
+  /// displayed again.
+  final VoidCallback onTabChanged;
   final TransformationController transformationController;
 
   @override
@@ -45,12 +50,8 @@ final List<String> tabSourceViews = ['Generate', 'Samples', 'Clipboard'];
 
 int lastestSourceViewIndex = 0;
 
-/// Gets the title for the source selection panel.
-///
-/// This method returns a string that serves as the title for the image source selection panel.
-String sourceTitle() {
-  return 'Source - "${tabSourceViews[lastestSourceViewIndex]}"';
-}
+/// The name of the selected image source tab.
+String sourceTabName() => tabSourceViews[lastestSourceViewIndex];
 
 /// State class for panel step 1 source.
 ///
@@ -97,10 +98,12 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
                 // The newly shown source loads its image and reports it
                 // through onSourceChanged; until then the results are stale.
                 widget.onSourcePending();
+                widget.onTabChanged();
                 setState(() {});
               },
             ),
-            IntrinsicHeight(child: _buildContent()),
+            // The selected source takes the rest of the panel's height.
+            Expanded(child: _buildContent()),
           ],
         );
       },
@@ -225,6 +228,7 @@ class _PanelStep1SourceState extends State<PanelStep1Source>
       // Jump (no animation) so the content below matches the restored tab.
       _tabController.index = lastestSourceViewIndex;
     });
+    widget.onTabChanged();
   }
 
   Future<void> _saveLastTab(int index) async {

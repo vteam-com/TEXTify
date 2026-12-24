@@ -2,7 +2,6 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:textify/image_helpers.dart';
 import 'package:textify/textify.dart';
@@ -167,13 +166,18 @@ class _PanelStepsState extends State<PanelSteps> {
         onReset: widget.onReset,
       ),
       center: centerContent(),
-      bottom: widget.isProcessing
-          ? buildPanelHeader('', 'Processing...', '', isBusy: true)
-          : buildPanelHeader(
-              '${widget.textify.bands.totalArtifacts} Artifacts',
-              '',
-              '${NumberFormat.decimalPattern().format(widget.textify.duration)}ms',
-            ),
+      // The artifact views open the details of a tapped artifact.
+      bottom: switch (_viewAs) {
+        ViewAs.artifacts || ViewAs.characters => Text(
+          'Tap an artifact to see how it was matched.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: kCaptionFontSize,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        ViewAs.blackAndWhite || ViewAs.region => null,
+      },
     );
   }
 

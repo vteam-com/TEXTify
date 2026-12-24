@@ -34,6 +34,8 @@ class ImageSourceClipboard extends StatefulWidget {
 }
 
 class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
+  /// Holds the keyboard focus so that the paste shortcut works on this tab.
+  final FocusNode _focusNode = FocusNode(debugLabel: 'clipboard source');
   ui.Image? _image;
 
   @override
@@ -43,63 +45,82 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
   }
 
   @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return PanelStepContent(
-      // Paste button
-      top: Padding(
-        padding: const EdgeInsets.all(kPadding),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: kSpacingSmall,
-          children: [
-            OutlinedButton.icon(
-              label: Text('Paste'),
-              icon: const Icon(Icons.paste),
-              onPressed: () async {
-                final Uint8List? bytes = await Pasteboard.image;
-                if (bytes != null) {
-                  if (context.mounted) {
-                    _clipboardToImage(context, bytes);
-                  }
-                } else {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('No image found in clipboard.'),
-                      ),
-                    );
-                  }
-                }
-              },
+    // Cmd+V on Apple platforms, Ctrl+V elsewhere.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyV, meta: true): _paste,
+        const SingleActivator(LogicalKeyboardKey.keyV, control: true): _paste,
+      },
+      child: Focus(
+        focusNode: _focusNode,
+        autofocus: true,
+        // Clicking the panel gives the focus back to the shortcut.
+        child: Listener(
+          onPointerDown: (_) => _focusNode.requestFocus(),
+          child: PanelStepContent(
+            // Paste button
+            top: Padding(
+              padding: const EdgeInsets.all(kPadding),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: kSpacingSmall,
+                children: [
+                  Tooltip(
+                    message:
+                        'Paste an image from the clipboard (Cmd+V / Ctrl+V)',
+                    child: OutlinedButton.icon(
+                      label: Text('Paste'),
+                      icon: const Icon(Icons.paste),
+                      onPressed: _paste,
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    label: Text('Clear'),
+                    icon: const Icon(Icons.clear),
+                    onPressed: _image == null ? null : _clear,
+                  ),
+                ],
+              ),
             ),
-            OutlinedButton.icon(
-              label: Text('Clear'),
-              icon: const Icon(Icons.clear),
-              onPressed: () async {
-                // Forget the saved image too, or it would be back next launch.
-                await removePref(prefKeyClipboardImage);
-                await _updateImageFromBytes(Uint8List(0));
-                if (!mounted) {
-                  return;
-                }
-                setState(() {});
-                widget.onImageChanged(null); // Notify image cleared
-              },
-            ),
-          ],
+            // Display image
+            center: _buildDisplayImage(),
+          ),
         ),
       ),
-      // Display image
-      center: _buildDisplayImage(),
     );
   }
 
+  /// Builds the pasted image, zoomable, or how to paste one when there is none.
   Widget _buildDisplayImage() {
     return buildInteractiveImageViewer(
       _image,
       widget.transformationController,
-      placeholder: const Center(child: Text('No image pasted')),
+      placeholder: const Center(
+        child: Text(
+          'Copy an image of text, then press Paste or Cmd+V / Ctrl+V.',
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
+  }
+
+  /// Removes the image, including the saved copy.
+  Future<void> _clear() async {
+    // Forget the saved image too, or it would be back next launch.
+    await removePref(prefKeyClipboardImage);
+    await _updateImageFromBytes(Uint8List(0));
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    widget.onImageChanged(null); // Notify image cleared
   }
 
   /// Converts clipboard data to an image.
@@ -155,6 +176,21 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
     // Always report, even without a saved image, so the results of the
     // previously selected source are cleared.
     widget.onImageChanged(_image);
+  }
+
+  /// Shows the image in the clipboard, or explains that there is none.
+  Future<void> _paste() async {
+    final Uint8List? bytes = await Pasteboard.image;
+    if (!mounted) {
+      return;
+    }
+    if (bytes == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No image found in clipboard.')),
+      );
+      return;
+    }
+    _clipboardToImage(context, bytes);
   }
 
   Future<void> _saveImageToPrefs(Uint8List bytes) async {

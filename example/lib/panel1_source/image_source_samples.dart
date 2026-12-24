@@ -155,22 +155,46 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: kSpacingLarge,
         children: [
-          OutlinedButton(
-            onPressed: _currentIndex > 0
-                ? () {
-                    _changeIndex(_currentIndex - 1);
-                  }
-                : null,
-            child: const Icon(Icons.arrow_back),
+          Tooltip(
+            message: 'Previous sample',
+            child: OutlinedButton(
+              onPressed: _currentIndex > 0
+                  ? () {
+                      _changeIndex(_currentIndex - 1);
+                    }
+                  : null,
+              child: const Icon(Icons.arrow_back),
+            ),
           ),
-          Text('Sample\n#${_currentIndex + 1}', textAlign: TextAlign.center),
-          OutlinedButton(
-            onPressed: _currentIndex < imageFileData.length - 1
-                ? () {
-                    _changeIndex(_currentIndex + 1);
-                  }
-                : null,
-            child: const Icon(Icons.arrow_forward),
+          // Every sample by number and name, to jump straight to one.
+          DropdownButton<int>(
+            value: _currentIndex,
+            items: [
+              for (int i = 0; i < imageFileData.length; i++)
+                DropdownMenuItem<int>(
+                  value: i,
+                  child: Text(
+                    '${i + 1}. ${imageFileData[i].file}'
+                    '${imageFileData[i].expected.isEmpty ? ' (no expected text)' : ''}',
+                  ),
+                ),
+            ],
+            onChanged: (int? index) {
+              if (index != null && index != _currentIndex) {
+                _changeIndex(index);
+              }
+            },
+          ),
+          Tooltip(
+            message: 'Next sample',
+            child: OutlinedButton(
+              onPressed: _currentIndex < imageFileData.length - 1
+                  ? () {
+                      _changeIndex(_currentIndex + 1);
+                    }
+                  : null,
+              child: const Icon(Icons.arrow_forward),
+            ),
           ),
         ],
       ),
@@ -248,11 +272,13 @@ class _ImageSourceSamplesState extends State<ImageSourceSamples> {
     widget.onImageChanged(image, getSampleExpectedText(index), true);
   }
 
+  /// Shows the sample selected last time, or the first one, and loads it.
   Future<void> _loadLastIndex() async {
     final int lastIndex = await loadPrefInt(prefKeyLastSampleIndex) ?? 0;
     if (mounted) {
       setState(() {
-        _currentIndex = lastIndex;
+        // The list of samples may have shrunk since the index was saved.
+        _currentIndex = lastIndex.clamp(0, imageFileData.length - 1);
       });
     }
     _loadCurrentImage();

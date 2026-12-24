@@ -26,6 +26,15 @@ const String prefKeyClipboardImage = 'clipboard_image';
 /// The font used to generate the source image.
 const String prefKeyFont = 'font';
 
+/// The font size used to generate the source image.
+const String prefKeyFontSize = 'font_size';
+
+/// The text color of the generated source image, as ARGB.
+const String prefKeyForegroundColor = 'foreground_color';
+
+/// The background color of the generated source image, as ARGB.
+const String prefKeyBackgroundColor = 'background_color';
+
 /// The key of generated text line [index] (0-based): `textLine1`, `textLine2`…
 String prefKeyTextLine(int index) => 'textLine${index + 1}';
 

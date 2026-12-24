@@ -172,8 +172,11 @@ class _EditScreenState extends State<EditScreen> {
   /// Returns:
   ///   A widget containing the complete content of the edit screen.
   Widget _buildContent() {
-    final List<ScoreMatch> scoreMatches = widget.textify
-        .getMatchingScoresOfNormalizedMatrix(widget.artifact);
+    // Copy: the library returns its cached, unmodifiable score list, and the
+    // expected character is reordered below for display.
+    final List<ScoreMatch> scoreMatches = List<ScoreMatch>.of(
+      widget.textify.getMatchingScoresOfNormalizedMatrix(widget.artifact),
+    );
 
     final ScoreMatch scoreOfExpectedCharacter = scoreMatches.firstWhere(
       (scoreMatch) => scoreMatch.character == widget.characterExpected,

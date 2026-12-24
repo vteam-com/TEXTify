@@ -629,6 +629,51 @@ void main() async {
   );
 
   test(
+    'asset codes and ids reads stacked colons before post-processing',
+    () async {
+      final ui.Image image = await Textify.loadImageFromAssets(
+        'assets/test/codes-and-ids.png',
+      );
+      final Textify instance = await Textify().init(
+        pathToAssetsDefinition: 'assets/matrices.json',
+      );
+      await instance.getTextFromImage(image: image);
+
+      // "SKU:" and "LOT:": the colon's two dots must not read as `l`.
+      for (final int bandIndex in [1, 2]) {
+        final String raw = instance.bands.list[bandIndex].artifacts
+            .map((artifact) => artifact.matchingCharacter)
+            .join();
+        expect(raw[3], ':', reason: raw);
+      }
+    },
+  );
+
+  test(
+    'asset paragraph helvetica reads lowercase twins by height before post-processing',
+    () async {
+      final ui.Image image = await Textify.loadImageFromAssets(
+        'assets/test/paragraph-helvetica.png',
+      );
+      final Textify instance = await Textify().init(
+        pathToAssetsDefinition: 'assets/matrices.json',
+      );
+      await instance.getTextFromImage(image: image);
+
+      final List<String> raw = instance.bands.list
+          .map(
+            (band) => band.artifacts
+                .map((artifact) => artifact.matchingCharacter)
+                .join(),
+          )
+          .toList();
+      expect(raw[0], contains('received'));
+      expect(raw[1], contains('balance is now'));
+      expect(raw[2], contains('purchase'));
+    },
+  );
+
+  test(
     'asset paragraph helvetica repairs lowercase e/o prose misses without dictionary help',
     () async {
       final ui.Image image = await Textify.loadImageFromAssets(

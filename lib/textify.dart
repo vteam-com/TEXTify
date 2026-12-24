@@ -12,6 +12,8 @@ import 'package:textify/artifact_grid_transform.dart';
 import 'package:textify/artifact_morphology.dart';
 import 'package:textify/artifact_projection.dart';
 import 'package:textify/artifact_region.dart';
+import 'package:textify/artifact_stacked_parts.dart';
+import 'package:textify/band_case_height.dart';
 import 'package:textify/bands.dart';
 import 'package:textify/char_utils.dart';
 import 'package:textify/character_definitions.dart';
@@ -308,6 +310,7 @@ class Textify {
   static List<ScoreMatch> _getDistanceScores(
     List<CharacterDefinition> templates,
     Artifact inputMatrix,
+    List<RowSpan>? inputParts,
   ) {
     if (templates.isEmpty) {
       // Growable: callers sort the result in place.
@@ -336,6 +339,7 @@ class Textify {
       ranked,
       0,
       firstBatch,
+      inputParts,
     );
 
     scores.sort((a, b) => b.score.compareTo(a.score));
@@ -350,6 +354,7 @@ class Textify {
         ranked,
         firstBatch,
         ranked.length,
+        inputParts,
       );
       scores.addAll(fallbackScores);
       scores.sort((a, b) => b.score.compareTo(a.score));
@@ -365,6 +370,7 @@ class Textify {
     List<_HistogramRankedCandidate> ranked,
     int startIndex,
     int endIndex,
+    List<RowSpan>? inputParts,
   ) {
     final Artifact erodedInput = inputMatrix.erodeSoft();
     final List<ScoreMatch> scores = [];
@@ -376,20 +382,12 @@ class Textify {
       int bestMatrixIndex = 0;
 
       for (int i = 0; i < template.matrices.length; i++) {
-        final Artifact artifact = template.matrices[i];
-        final double scoreOriginal =
-            Artifact.hammingDistancePercentageOfTwoArtifacts(
-              inputMatrix,
-              artifact,
-            );
-        final double scoreEroded =
-            Artifact.hammingDistancePercentageOfTwoArtifacts(
-              erodedInput,
-              artifact,
-            );
-        final double score = scoreOriginal > scoreEroded
-            ? scoreOriginal
-            : scoreEroded;
+        final double score = _matrixScore(
+          inputMatrix,
+          erodedInput,
+          template.matrices[i],
+          inputParts,
+        );
 
         totalScore += score;
 
@@ -414,6 +412,73 @@ class Textify {
     }
 
     return scores;
+  }
+
+  /// Scores one template matrix against the normalized input.
+  ///
+  /// When the input is a multi-part glyph ([inputParts] is set) and the
+  /// template matrix has the same number of stacked parts, the score averages
+  /// the plain overlap with the overlap after aligning the input's parts onto
+  /// the template's, the latter scaled by how closely the parts' relative
+  /// heights agree.
+  static double _matrixScore(
+    Artifact inputMatrix,
+    Artifact erodedInput,
+    Artifact templateMatrix,
+    List<RowSpan>? inputParts,
+  ) {
+    if (inputParts != null) {
+      final List<RowSpan> templateParts = templateMatrix
+          .templateStackedPartSpans();
+      if (templateParts.length == inputParts.length) {
+        final Artifact aligned = inputMatrix.alignStackedParts(
+          inputParts,
+          templateParts,
+        );
+        final double alignedScore =
+            _bestOverlap(aligned, aligned.erodeSoft(), templateMatrix) *
+            stackedPartProfileSimilarity(inputParts, templateParts);
+        // Alignment compares the shape of each piece but discards their
+        // real sizes and spacing (which separate `:` from `=`); the plain
+        // overlap keeps them, so both views count equally.
+        return (alignedScore +
+                _bestOverlap(inputMatrix, erodedInput, templateMatrix)) /
+            2;
+      }
+    }
+    return _bestOverlap(inputMatrix, erodedInput, templateMatrix);
+  }
+
+  /// Returns the better overlap of [input] or [erodedInput] with [template].
+  static double _bestOverlap(
+    Artifact input,
+    Artifact erodedInput,
+    Artifact template,
+  ) {
+    final double scoreOriginal =
+        Artifact.hammingDistancePercentageOfTwoArtifacts(input, template);
+    final double scoreEroded = Artifact.hammingDistancePercentageOfTwoArtifacts(
+      erodedInput,
+      template,
+    );
+    return scoreOriginal > scoreEroded ? scoreOriginal : scoreEroded;
+  }
+
+  /// Returns the stacked-part layout of a multi-part glyph, or null.
+  ///
+  /// [artifact] is the glyph as found and [resized] its normalized matrix.
+  /// The parts must be separated by empty rows in the original glyph and
+  /// form a plausible stacked layout (see [isStackedGlyphLayout]), and
+  /// normalization must keep the same number of parts, so that resampling
+  /// can neither invent a gap nor close one. The layout is returned in the
+  /// coordinates of [resized], the frame templates are compared in.
+  static List<RowSpan>? _multiPartLayout(Artifact artifact, Artifact resized) {
+    final List<RowSpan> originalParts = artifact.stackedPartSpans();
+    if (!isStackedGlyphLayout(originalParts)) {
+      return null;
+    }
+    final List<RowSpan> resizedParts = resized.stackedPartSpans();
+    return resizedParts.length == originalParts.length ? resizedParts : null;
   }
 
   /// Computes column histogram (pixel count per column) for an artifact.
@@ -551,6 +616,7 @@ class Textify {
       _refineTitleCaseTokensInMixedCaseBand(this, band);
       _refineStructuredFieldTokenCase(this, band);
       _refineCodeLikeTokenCharacters(this, band);
+      refineCaseTwinsByHeight(band);
       _refinePunctuationDominantBand(band);
       _removeFalseSpacesInPunctuationBand(band);
       for (int i = 0; i < band.artifacts.length; i++) {
@@ -740,9 +806,31 @@ class Textify {
         ? 1.0
         : content.width / content.height;
 
+    // A glyph made of pieces separated by empty rows (`:`, `;`, `i`, `!`)
+    // is only compared with templates that have the same number of pieces:
+    // pixel overlap alone favors a solid bar such as `l` over two dots.
+    List<RowSpan>? stackedParts = _multiPartLayout(artifact, resizedArtifact);
+    List<CharacterDefinition> candidates = qualifiedTemplates;
+    if (stackedParts != null) {
+      final int partCount = stackedParts.length;
+      final List<CharacterDefinition> samePartCount = qualifiedTemplates
+          .where(
+            (template) => template.matrices.any(
+              (matrix) => matrix.templateStackedPartSpans().length == partCount,
+            ),
+          )
+          .toList();
+      if (samePartCount.isEmpty) {
+        stackedParts = null;
+      } else {
+        candidates = samePartCount;
+      }
+    }
+
     final List<ScoreMatch> scores = _getDistanceScores(
-      qualifiedTemplates,
+      candidates,
       resizedArtifact,
+      stackedParts,
     );
 
     scores.sort((a, b) => b.score.compareTo(a.score));

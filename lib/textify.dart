@@ -15,6 +15,7 @@ import 'package:textify/artifact_region.dart';
 import 'package:textify/artifact_stacked_parts.dart';
 import 'package:textify/band_baseline.dart';
 import 'package:textify/band_case_height.dart';
+import 'package:textify/band_spacing.dart';
 import 'package:textify/bands.dart';
 import 'package:textify/char_utils.dart';
 import 'package:textify/character_definitions.dart';
@@ -561,8 +562,6 @@ class Textify {
     final List<String> linesFound = [];
 
     for (final Band band in listOfBands) {
-      String line = '';
-
       // Process each band until no more splits are needed
       bool needsReprocessing;
       do {
@@ -645,6 +644,7 @@ class Textify {
       _reMergeConsecutiveVerticalStrokes(band);
       _reMergeSplitFragments(band);
       _refineDigitsInDigitContext(band);
+      _refineDigitTiesBesideDigits(this, band, supportedCharacters);
       _recoverStructuredHorizontalSeparators(band);
       _refinePunctuationInLetterContext(band);
       _reMergeSplitFragments(band);
@@ -660,20 +660,10 @@ class Textify {
       refineCaseTwinsByHeight(band, supportedCharacters: supportedCharacters);
       _refinePunctuationDominantBand(band);
       _removeFalseSpacesInPunctuationBand(band);
-      for (int i = 0; i < band.artifacts.length; i++) {
-        final Artifact artifact = band.artifacts[i];
-        line += artifact.matchingCharacter;
-        if (i >= band.artifacts.length - 1) {
-          continue;
-        }
+      _insertResidualSpaces(band);
+      reconcileFixedPitchSpaces(band);
 
-        final Artifact next = band.artifacts[i + 1];
-        if (_shouldInsertResidualSpace(band, artifact, next)) {
-          line += ' ';
-        }
-      }
-
-      linesFound.add(line);
+      linesFound.add(band.getText());
     }
 
     textFound += linesFound.join('\n');
@@ -1580,6 +1570,27 @@ class Textify {
       total += s.isEmpty ? 0 : s.first.score;
     }
     return (total / parts.length) > originalScore;
+  }
+
+  /// Inserts a space artifact into every remaining wide gap that
+  /// [_shouldInsertResidualSpace] accepts, so the band's artifacts spell the
+  /// same line as its text.
+  ///
+  /// Every gap is judged on the band as it was before any insertion.
+  static void _insertResidualSpaces(Band band) {
+    final List<int> insertAt = <int>[];
+    for (int i = 1; i < band.artifacts.length; i++) {
+      if (_shouldInsertResidualSpace(
+        band,
+        band.artifacts[i - 1],
+        band.artifacts[i],
+      )) {
+        insertAt.add(i);
+      }
+    }
+    for (final int index in insertAt.reversed) {
+      band.insertSpaceAt(index);
+    }
   }
 
   /// Returns true when a remaining wide gap should be treated as a space.

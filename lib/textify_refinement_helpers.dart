@@ -3,6 +3,10 @@ part of 'textify.dart';
 const int _splitPartCount = 2;
 const int _structuralMismatchSentinel = 1 << 30;
 
+/// Score difference within which a mark's reading and its best digit reading
+/// count as tied.
+const double _digitTieDelta = 0.02;
+
 /// Resolves near-ties by preferring candidates with stronger structure matches.
 ///
 /// This helps disambiguate lookalikes such as `B` vs `D` when pixel distance
@@ -1052,3 +1056,62 @@ int _candidateStructuralMismatch(Artifact artifact, String candidate) {
   }
   return mismatch;
 }
+
+/// Reads a mark beside a digit as a digit when both readings tie.
+///
+/// At small sizes a digit and a bracket can match their templates equally
+/// well (`1` and `]`). Beside a digit, the digit keeps the number whole, and
+/// spacing can then treat it as a fixed-width figure. Spaces are looked past:
+/// they may themselves come from the narrow glyph's blank.
+void _refineDigitTiesBesideDigits(
+  Textify instance,
+  Band band,
+  String supportedCharacters,
+) {
+  final List<Artifact> artifacts = band.artifacts;
+  for (int i = 0; i < artifacts.length; i++) {
+    final Artifact artifact = artifacts[i];
+    final String character = artifact.matchingCharacter;
+    if (character.isEmpty ||
+        character == ' ' ||
+        isDigit(character) ||
+        isLetter(character)) {
+      continue;
+    }
+    if (!_isDigitGlyph(_nearestGlyph(artifacts, i, -1)) &&
+        !_isDigitGlyph(_nearestGlyph(artifacts, i, 1))) {
+      continue;
+    }
+    for (final ScoreMatch score in instance._scoresOf(
+      artifact,
+      supportedCharacters,
+    )) {
+      if (!isDigit(score.character)) {
+        continue;
+      }
+      if (artifact.matchingScore - score.score <= _digitTieDelta) {
+        artifact.matchingCharacter = score.character;
+        artifact.matchingScore = score.score;
+      }
+      break;
+    }
+  }
+}
+
+/// Returns the nearest artifact from [index] in [direction] (-1 or 1) that is
+/// not a space, or null.
+Artifact? _nearestGlyph(List<Artifact> artifacts, int index, int direction) {
+  for (
+    int i = index + direction;
+    i >= 0 && i < artifacts.length;
+    i += direction
+  ) {
+    if (artifacts[i].matchingCharacter != ' ') {
+      return artifacts[i];
+    }
+  }
+  return null;
+}
+
+bool _isDigitGlyph(Artifact? artifact) =>
+    artifact != null && isDigit(artifact.matchingCharacter);

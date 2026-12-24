@@ -38,6 +38,14 @@ class Band {
   static const double _spaceMedianMultiplier = 1.6;
   static const double _spaceMinWidthRatio = 0.3;
   static const double _spaceGapJumpRatio = 1.8;
+
+  // A word space is a third of an em or wider and capitals stand about two
+  // thirds of an em: the narrowest word gap is about a third of the tallest
+  // glyph. Small text lowers the minimum below the columns that were always
+  // required; nothing raises it.
+  static const int _glyphHeightPerWordGap = 3;
+  static const int _maxMinimumWordGap =
+      _spaceBorderWidth * _pairArtifactsCount + _minSpaceWidth;
   static const int _gapMidpointDivisor = 2;
   static const double _maxJumpThresholdWidthRatio = 2.0;
   static const int _minGapsForJumpCap = 4;
@@ -150,6 +158,10 @@ class Band {
     }
     return text;
   }
+
+  /// The narrowest gap read as a word space when spaces were detected in this
+  /// band; 0 until then.
+  int wordGapThreshold = 0;
 
   /// Private fields to store calculated average of space between each artifacts
   int _averageKerning = _uninitializedStat;
@@ -632,9 +644,11 @@ class Band {
       }
     }
 
+    final int minimumWordGap = _minimumWordGap();
+
     // Calculate a threshold based on gap distribution (robust to large spaces)
     final int spaceThreshold = calculateSpaceThreshold(gaps);
-    _insertSpacesAboveThreshold(spaceThreshold);
+    _insertSpacesAboveThreshold(spaceThreshold, minimumWordGap);
 
     // Validate: if too many short words, the threshold was too low.
     // Retry with a conservative (median-based) threshold.
@@ -642,40 +656,43 @@ class Band {
       artifacts.removeWhere((a) => a.matchingCharacter == ' ');
       final int conservativeThreshold = _conservativeSpaceThreshold(gaps);
       if (conservativeThreshold > spaceThreshold) {
-        _insertSpacesAboveThreshold(conservativeThreshold);
+        _insertSpacesAboveThreshold(conservativeThreshold, minimumWordGap);
       } else {
         // Conservative threshold is not higher — the original was reasonable.
-        _insertSpacesAboveThreshold(spaceThreshold);
+        _insertSpacesAboveThreshold(spaceThreshold, minimumWordGap);
       }
     }
   }
 
-  /// Inserts space artifacts between characters whose gap exceeds
-  /// [spaceThreshold].
-  void _insertSpacesAboveThreshold(int spaceThreshold) {
+  /// Inserts space artifacts between characters whose gap reaches both
+  /// [spaceThreshold] and [minimumWordGap], and records the gap required in
+  /// [wordGapThreshold].
+  void _insertSpacesAboveThreshold(int spaceThreshold, int minimumWordGap) {
+    wordGapThreshold = max(spaceThreshold, minimumWordGap);
     for (int i = 1; i < artifacts.length; i++) {
-      final Artifact leftArtifact = artifacts[i - 1];
-      final Artifact rightArtifact = artifacts[i];
-
-      final int leftEdge = leftArtifact.rectFound.right;
-      final int rightEdge = rightArtifact.rectFound.left;
-      final int gap = rightEdge - leftEdge;
-
-      if (gap >= spaceThreshold) {
-        final int spaceWidth = (gap - (_spaceBorderWidth * 2)).toInt();
-        if (spaceWidth >= _minSpaceWidth) {
-          final int spaceX = leftArtifact.rectFound.right + _spaceBorderWidth;
-          insertArtifactForSpace(
-            artifacts: artifacts,
-            insertAtIndex: i,
-            cols: spaceWidth,
-            rows: rectangleOriginal.height.toInt(),
-            locationFoundAt: IntOffset(spaceX, leftArtifact.rectFound.top),
-          );
-          i++;
-        }
+      final int gap =
+          artifacts[i].rectFound.left - artifacts[i - 1].rectFound.right;
+      if (gap >= wordGapThreshold) {
+        _insertSpaceArtifact(i);
+        i++;
       }
     }
+  }
+
+  /// Returns the narrowest gap that can be a word space in this band: a
+  /// third of its tallest glyph, between [_minSpaceWidth] and
+  /// [_maxMinimumWordGap] columns.
+  int _minimumWordGap() {
+    int tallest = 0;
+    for (final Artifact artifact in artifacts) {
+      if (artifact.matchingCharacter != ' ') {
+        tallest = max(tallest, artifact.getContentRect().height);
+      }
+    }
+    return (tallest / _glyphHeightPerWordGap).ceil().clamp(
+      _minSpaceWidth,
+      _maxMinimumWordGap,
+    );
   }
 
   /// Returns true if the current spacing produces too many short words,
@@ -766,6 +783,34 @@ class Band {
     final int thresholdFromGaps = (baseGap * _spaceMedianMultiplier).round();
     final int thresholdFromWidth = (averageWidth * _spaceMinWidthRatio).round();
     return max(_minSpaceWidth, max(thresholdFromGaps, thresholdFromWidth));
+  }
+
+  /// Inserts a space artifact at [index], between the artifacts now at
+  /// `index - 1` and [index], filling the blank between them.
+  ///
+  /// Unlike space detection, this never declines a narrow blank: the caller
+  /// has already decided that a space belongs there.
+  void insertSpaceAt(final int index) {
+    _insertSpaceArtifact(index);
+    clearStats();
+  }
+
+  /// Inserts the space artifact of [insertSpaceAt], leaving the statistics
+  /// as they are: space detection keeps the glyph-only averages.
+  void _insertSpaceArtifact(final int index) {
+    final IntRect left = artifacts[index - 1].rectFound;
+    final IntRect right = artifacts[index].rectFound;
+    final int gap = right.left - left.right;
+    final int border = gap > _spaceBorderWidth * _pairArtifactsCount
+        ? _spaceBorderWidth
+        : 0;
+    insertArtifactForSpace(
+      artifacts: artifacts,
+      insertAtIndex: index,
+      cols: max(1, gap - (border * _pairArtifactsCount)),
+      rows: rectangleOriginal.height,
+      locationFoundAt: IntOffset(left.right + border, left.top),
+    );
   }
 
   /// Inserts a space artifact at a specified position in the artifacts list.

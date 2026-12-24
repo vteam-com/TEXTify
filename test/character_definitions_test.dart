@@ -22,8 +22,29 @@ void main() {
       expectChanged();
       definitions.upsertTemplate('Mono', 'B', Artifact(2, 2));
       expectChanged();
+      definitions.setDescendsBelowBaseline('A', true);
+      expectChanged();
       definitions.fromJsonString('{"templates": []}');
       expectChanged();
+    });
+
+    test('setDescendsBelowBaseline replaces only that flag', () {
+      final CharacterDefinitions definitions = CharacterDefinitions();
+      definitions.addDefinition(
+        CharacterDefinition(
+          character: ',',
+          isPunctuation: true,
+          matrices: [Artifact(3, 3)],
+        ),
+      );
+
+      expect(definitions.setDescendsBelowBaseline(',', true), isTrue);
+      final CharacterDefinition comma = definitions.getDefinition(',')!;
+      expect(comma.descendsBelowBaseline, isTrue);
+      expect(comma.isPunctuation, isTrue);
+      expect(comma.matrices.length, 1);
+
+      expect(definitions.setDescendsBelowBaseline('?', true), isFalse);
     });
 
     test('constructor creates empty definitions list', () {
@@ -249,6 +270,18 @@ void main() {
       expect(charDef.lineLeft, true);
       expect(charDef.lineRight, false);
       expect(charDef.matrices.length, 1);
+      // Older template files have no descender flag.
+      expect(charDef.descendsBelowBaseline, isFalse);
+    });
+
+    test('descendsBelowBaseline survives a JSON round trip', () {
+      final CharacterDefinition decoded = CharacterDefinition.fromJsonString(
+        CharacterDefinition(
+          character: ',',
+          descendsBelowBaseline: true,
+        ).toJsonString(),
+      );
+      expect(decoded.descendsBelowBaseline, isTrue);
     });
 
     test('toJson serializes correctly', () {

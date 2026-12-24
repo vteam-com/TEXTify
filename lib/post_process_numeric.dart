@@ -260,7 +260,9 @@ bool _isGridLikeDigitToken(
 /// Repairs noisy separators and spacing in numeric expressions.
 ///
 /// Handles cases like "1 . 23" -> "1.23" and detects digit-dominant lines
-/// to remove all whitespace.
+/// to remove all whitespace. A gap before a letter-led number such as
+/// "5 O3" is read as a lost decimal point ("5.03"), unless that number
+/// already has one ("3 l2.99" stays two numbers).
 String normalizeNumericGaps(String line) {
   if (line.isEmpty) {
     return line;
@@ -319,6 +321,16 @@ String normalizeNumericGaps(String line) {
   return withMappedNonAlnum.replaceAllMapped(
     RegExp(r'(\d)\s+([A-Za-z])(?=\d)'),
     (Match match) {
+      // A number has one decimal point: when the number on the right already
+      // has its own between digits (`3 l2.99`), the gap separates two
+      // numbers. A trailing sentence period (`5 O3.`) is not one.
+      final String rightToken = withMappedNonAlnum
+          .substring(match.end)
+          .split(RegExp(r'\s'))
+          .first;
+      if (RegExp(r'\d\.\d').hasMatch(rightToken)) {
+        return match.group(0) ?? '';
+      }
       final String left = match.group(regexGroupFirst) ?? '';
       final String mid = match.group(regexGroupSecond) ?? '';
       final String mapped = digitConfusionMap[mid] ?? mid;

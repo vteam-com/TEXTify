@@ -9,6 +9,7 @@ import 'package:textify/artifact.dart';
 import 'package:textify/artifact_grid_transform.dart';
 import 'package:textify/artifact_region.dart';
 import 'package:textify/artifact_splitting.dart' as splitting;
+import 'package:textify/band_baseline.dart';
 import 'package:textify/image_helpers.dart';
 
 export 'package:textify/artifact.dart';
@@ -899,6 +900,7 @@ class Band {
   /// 1. Calculating the required padding for each artifact
   /// 2. Adding empty rows to the artifact matrices
   /// 3. Adjusting the vertical position of artifacts to align with the band
+  /// 4. Recording the band's baseline row on every artifact
   void padVerticallyArtifactToMatchTheBand() {
     int bandTop = rectangleOriginal.top;
     int bandBottom = rectangleOriginal.bottom;
@@ -922,6 +924,11 @@ class Band {
         // adjust the location found to be the same as the top of the band
         artifact.locationFound = IntOffset(artifact.locationFound.x, bandTop);
       }
+    }
+
+    final int? baselineRow = estimateBaselineRow(artifacts);
+    for (final Artifact artifact in artifacts) {
+      artifact.baselineRow = baselineRow;
     }
   }
 

@@ -137,6 +137,7 @@ List<Artifact> splitArtifactByColumns(
     );
 
     firstSegment.wasPartOfSplit = true;
+    firstSegment.baselineRow = artifactToSplit.baselineRow;
     result.add(firstSegment);
   }
 
@@ -174,6 +175,7 @@ List<Artifact> splitArtifactByColumns(
     );
 
     segment.wasPartOfSplit = true;
+    segment.baselineRow = artifactToSplit.baselineRow;
     result.add(segment);
   }
 

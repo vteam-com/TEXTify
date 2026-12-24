@@ -45,6 +45,7 @@ class CharacterDefinition {
   /// - [isPunctuation]: Indicates whether this character is a punctuation mark. Defaults to false.
   /// - [lineLeft]: Indicates whether this character typically has a line to its left (e.g., in handwriting). Defaults to false.
   /// - [lineRight]: Indicates whether this character typically has a line to its right (e.g., in handwriting). Defaults to false.
+  /// - [descendsBelowBaseline]: Indicates whether this character reaches below the text baseline (e.g., `,` or `g`). Defaults to false.
   /// - [matrices]: A list of matrices representing the visual pattern of this character. Defaults to an empty list.
   ///
   /// All parameters except [character] are optional and have default values.
@@ -58,6 +59,7 @@ class CharacterDefinition {
     this.isPunctuation = false,
     this.lineLeft = false,
     this.lineRight = false,
+    this.descendsBelowBaseline = false,
     this.matrices = const [],
   });
 
@@ -80,6 +82,7 @@ class CharacterDefinition {
       isDate: json['isDate'] as bool,
       isDigit: json['isDigit'] as bool,
       isPunctuation: json['isPunctuation'] as bool,
+      descendsBelowBaseline: json['descendsBelowBaseline'] as bool? ?? false,
       matrices: (json['matrices'] as List)
           .map((m) => Artifact.fromJson(m as Map<String, dynamic>))
           .toList(),
@@ -136,6 +139,10 @@ class CharacterDefinition {
 
   /// Indicates if the character has a right vertical line as part of its shape.
   final bool lineRight;
+
+  /// Indicates if the character reaches below the text baseline, as measured
+  /// by the template tool on "A x W" renders (a comma does, a period does not).
+  final bool descendsBelowBaseline;
 
   /// List of matrices representing this character's visual pattern.
   final List<Artifact> matrices;
@@ -237,6 +244,23 @@ class CharacterDefinition {
     return 1.0 - ((colDistance + rowDistance) / totalMax);
   }
 
+  /// Returns a copy with [descendsBelowBaseline] replaced.
+  CharacterDefinition copyWithDescendsBelowBaseline(final bool value) {
+    return CharacterDefinition(
+      character: character,
+      enclosures: enclosures,
+      isAmount: isAmount,
+      isDate: isDate,
+      isDigit: isDigit,
+      isLetter: isLetter,
+      isPunctuation: isPunctuation,
+      lineLeft: lineLeft,
+      lineRight: lineRight,
+      descendsBelowBaseline: value,
+      matrices: matrices,
+    );
+  }
+
   /// Converts this [CharacterDefinition] to a JSON map.
   ///
   /// Returns a ```Map<String, dynamic>``` representation of the CharacterDefinition,
@@ -252,6 +276,7 @@ class CharacterDefinition {
       'isPunctuation': isPunctuation,
       'lineLeft': lineLeft,
       'lineRight': lineRight,
+      'descendsBelowBaseline': descendsBelowBaseline,
       'matrices': matrices.map((m) => m.toJson()).toList(),
     };
   }

@@ -84,6 +84,7 @@ class Artifact {
     artifact.matchingScore = value.matchingScore;
     artifact.needsInspection = value.needsInspection;
     artifact.wasPartOfSplit = value.wasPartOfSplit;
+    artifact.baselineRow = value.baselineRow;
     artifact.font = value.font;
     return artifact;
   }
@@ -216,6 +217,14 @@ class Artifact {
 
   /// Indicates whether this artifact was created as part of a splitting operation
   bool wasPartOfSplit = false;
+
+  /// Row of this artifact's grid just below the text line's baseline, set by
+  /// the band once its artifacts share the band's top edge; null when unknown.
+  ///
+  /// Glyphs with descenders make a band taller than the cap-height-to-baseline
+  /// frame the templates are rendered in; punctuation is matched within that
+  /// frame so marks such as `.` keep the position the templates give them.
+  int? baselineRow;
 
   /// Empty the content
   void clear() {

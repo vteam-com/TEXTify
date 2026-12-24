@@ -173,19 +173,22 @@
         <rect x="2439" y="384" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_artifact_grid_transform.dart'>
-        <rect x="639" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+        <rect x="489" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_artifact_region.dart'>
-        <rect x="939" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+        <rect x="789" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_artifact_splitting.dart'>
-        <rect x="1239" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+        <rect x="1089" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_correction.dart'>
-        <rect x="1539" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+        <rect x="1389" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_artifact_serialize.dart'>
-        <rect x="1839" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+        <rect x="1689" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
+      </g>
+      <g id='Node_band_baseline.dart'>
+        <rect x="1989" y="464" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
       </g>
       <g id='Node_artifact_analysis.dart'>
         <rect x="1089" y="544" width="292" height="72" rx="8" ry="8" class="nodeFile"/>
@@ -245,17 +248,17 @@ artifact.dart</title>
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M915 520 C 925 580,1245 580, 1255 640" fill="none" class="line">
+    <path d="M765 520 C 775 580,1245 580, 1255 640" fill="none" class="line">
       <title>artifact_grid_transform.dart
 ⬇
 artifact.dart</title>
     </path>
-    <path d="M915 520 C 925 620,1245 620, 1255 720" fill="none" class="line">
+    <path d="M765 520 C 775 620,1245 620, 1255 720" fill="none" class="line">
       <title>artifact_grid_transform.dart
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M1815 360 C 1825 420,945 420, 955 480" fill="none" class="line">
+    <path d="M1815 360 C 1825 420,795 420, 805 480" fill="none" class="line">
       <title>artifact_morphology.dart
 ⬇
 artifact_region.dart</title>
@@ -270,12 +273,12 @@ artifact.dart</title>
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M1215 360 C 1225 420,645 420, 655 480" fill="none" class="line">
+    <path d="M1215 360 C 1225 420,495 420, 505 480" fill="none" class="line">
       <title>artifact_projection.dart
 ⬇
 artifact_grid_transform.dart</title>
     </path>
-    <path d="M1215 360 C 1225 420,1245 420, 1255 480" fill="none" class="line">
+    <path d="M1215 360 C 1225 420,1095 420, 1105 480" fill="none" class="line">
       <title>artifact_projection.dart
 ⬇
 artifact_splitting.dart</title>
@@ -290,42 +293,42 @@ artifact.dart</title>
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M1215 520 C 1225 580,1245 580, 1255 640" fill="none" class="line">
+    <path d="M1065 520 C 1075 580,1245 580, 1255 640" fill="none" class="line">
       <title>artifact_region.dart
 ⬇
 artifact.dart</title>
     </path>
-    <path d="M1215 520 C 1225 620,1245 620, 1255 720" fill="none" class="line">
+    <path d="M1065 520 C 1075 620,1245 620, 1255 720" fill="none" class="line">
       <title>artifact_region.dart
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M2115 520 C 2125 580,1245 580, 1255 640" fill="none" class="line">
+    <path d="M1965 520 C 1975 580,1245 580, 1255 640" fill="none" class="line">
       <title>artifact_serialize.dart
 ⬇
 artifact.dart</title>
     </path>
-    <path d="M2115 520 C 2125 660,1862.5 660, 1872.5 800" fill="none" class="line">
+    <path d="M1965 520 C 1975 660,1862.5 660, 1872.5 800" fill="none" class="line">
       <title>artifact_serialize.dart
 ⬇
 char_utils.dart</title>
     </path>
-    <path d="M2115 520 C 2125 540,1395 540, 1405 560" fill="none" class="line">
+    <path d="M1965 520 C 1975 540,1395 540, 1405 560" fill="none" class="line">
       <title>artifact_serialize.dart
 ⬇
 constants.dart</title>
     </path>
-    <path d="M1515 520 C 1525 540,1095 540, 1105 560" fill="none" class="line">
+    <path d="M1365 520 C 1375 540,1095 540, 1105 560" fill="none" class="line">
       <title>artifact_splitting.dart
 ⬇
 artifact_analysis.dart</title>
     </path>
-    <path d="M1515 520 C 1525 580,1245 580, 1255 640" fill="none" class="line">
+    <path d="M1365 520 C 1375 580,1245 580, 1255 640" fill="none" class="line">
       <title>artifact_splitting.dart
 ⬇
 artifact.dart</title>
     </path>
-    <path d="M1515 520 C 1525 620,1245 620, 1255 720" fill="none" class="line">
+    <path d="M1365 520 C 1375 620,1245 620, 1255 720" fill="none" class="line">
       <title>artifact_splitting.dart
 ⬇
 image_helpers.dart</title>
@@ -345,6 +348,11 @@ image_helpers.dart</title>
 ⬇
 score_match.dart</title>
     </path>
+    <path d="M2265 520 C 2275 580,1245 580, 1255 640" fill="none" class="line">
+      <title>band_baseline.dart
+⬇
+artifact.dart</title>
+    </path>
     <path d="M2115 360 C 2125 380,45 380, 55 400" fill="none" class="line">
       <title>band_case_height.dart
 ⬇
@@ -355,17 +363,17 @@ band.dart</title>
 ⬇
 char_utils.dart</title>
     </path>
-    <path d="M315 440 C 325 460,645 460, 655 480" fill="none" class="line">
+    <path d="M315 440 C 325 460,495 460, 505 480" fill="none" class="line">
       <title>band.dart
 ⬇
 artifact_grid_transform.dart</title>
     </path>
-    <path d="M315 440 C 325 460,945 460, 955 480" fill="none" class="line">
+    <path d="M315 440 C 325 460,795 460, 805 480" fill="none" class="line">
       <title>band.dart
 ⬇
 artifact_region.dart</title>
     </path>
-    <path d="M315 440 C 325 460,1245 460, 1255 480" fill="none" class="line">
+    <path d="M315 440 C 325 460,1095 460, 1105 480" fill="none" class="line">
       <title>band.dart
 ⬇
 artifact_splitting.dart</title>
@@ -375,12 +383,17 @@ artifact_splitting.dart</title>
 ⬇
 artifact.dart</title>
     </path>
+    <path d="M315 440 C 325 460,1995 460, 2005 480" fill="none" class="line">
+      <title>band.dart
+⬇
+band_baseline.dart</title>
+    </path>
     <path d="M315 440 C 325 580,1245 580, 1255 720" fill="none" class="line">
       <title>band.dart
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M1515 360 C 1525 420,645 420, 655 480" fill="none" class="line">
+    <path d="M1515 360 C 1525 420,495 420, 505 480" fill="none" class="line">
       <title>bands.dart
 ⬇
 artifact_grid_transform.dart</title>
@@ -395,7 +408,7 @@ band.dart</title>
 ⬇
 image_helpers.dart</title>
     </path>
-    <path d="M915 440 C 925 460,1845 460, 1855 480" fill="none" class="line">
+    <path d="M915 440 C 925 460,1695 460, 1705 480" fill="none" class="line">
       <title>character_definition.dart
 ⬇
 artifact_serialize.dart</title>
@@ -415,12 +428,12 @@ artifact.dart</title>
 ⬇
 character_definition.dart</title>
     </path>
-    <path d="M1815 520 C 1825 660,1862.5 660, 1872.5 800" fill="none" class="line">
+    <path d="M1665 520 C 1675 660,1862.5 660, 1872.5 800" fill="none" class="line">
       <title>correction.dart
 ⬇
 char_utils.dart</title>
     </path>
-    <path d="M1815 520 C 1828 717,642 718, 655 915" fill="none" class="line">
+    <path d="M1665 520 C 1678 717,642 718, 655 915" fill="none" class="line">
       <title>correction.dart
 ⬇
 english_words.dart</title>
@@ -450,7 +463,7 @@ english_words.dart</title>
 ⬇
 post_process_helpers.dart</title>
     </path>
-    <path d="M1215 440 C 1225 460,1545 460, 1555 480" fill="none" class="line">
+    <path d="M1215 440 C 1225 460,1395 460, 1405 480" fill="none" class="line">
       <title>post_process_dictionary.dart
 ⬇
 correction.dart</title>
@@ -470,7 +483,7 @@ post_process_helpers.dart</title>
 ⬇
 constants.dart</title>
     </path>
-    <path d="M615 440 C 625 460,1545 460, 1555 480" fill="none" class="line">
+    <path d="M615 440 C 625 460,1395 460, 1405 480" fill="none" class="line">
       <title>post_process_fragment.dart
 ⬇
 correction.dart</title>
@@ -545,7 +558,7 @@ post_process_text.dart</title>
 ⬇
 artifact_analysis.dart</title>
     </path>
-    <path d="M1365 280 C 1375 380,645 380, 655 480" fill="none" class="line">
+    <path d="M1365 280 C 1375 380,495 380, 505 480" fill="none" class="line">
       <title>textify.dart
 ⬇
 artifact_grid_transform.dart</title>
@@ -560,7 +573,7 @@ artifact_morphology.dart</title>
 ⬇
 artifact_projection.dart</title>
     </path>
-    <path d="M1365 280 C 1375 380,945 380, 955 480" fill="none" class="line">
+    <path d="M1365 280 C 1375 380,795 380, 805 480" fill="none" class="line">
       <title>textify.dart
 ⬇
 artifact_region.dart</title>
@@ -569,6 +582,11 @@ artifact_region.dart</title>
       <title>textify.dart
 ⬇
 artifact_stacked_parts.dart</title>
+    </path>
+    <path d="M1365 280 C 1375 380,1995 380, 2005 480" fill="none" class="line">
+      <title>textify.dart
+⬇
+band_baseline.dart</title>
     </path>
     <path d="M1365 280 C 1375 300,1845 300, 1855 320" fill="none" class="line">
       <title>textify.dart
@@ -595,7 +613,7 @@ character_definitions.dart</title>
 ⬇
 constants.dart</title>
     </path>
-    <path d="M1365 280 C 1375 380,1545 380, 1555 480" fill="none" class="line">
+    <path d="M1365 280 C 1375 380,1395 380, 1405 480" fill="none" class="line">
       <title>textify.dart
 ⬇
 correction.dart</title>
@@ -620,7 +638,7 @@ textify_config.dart</title>
 ⬇
 textify_post_process.dart</title>
     </path>
-    <path d="M1365 130 C 1376 305,644 305, 655 480" fill="none" class="line">
+    <path d="M1365 130 C 1376 305,494 305, 505 480" fill="none" class="line">
       <title>update_font_templates_test.dart
 ⬇
 artifact_grid_transform.dart</title>
@@ -629,6 +647,11 @@ artifact_grid_transform.dart</title>
       <title>update_font_templates_test.dart
 ⬇
 artifact.dart</title>
+    </path>
+    <path d="M1365 130 C 1376 305,1994 305, 2005 480" fill="none" class="line">
+      <title>update_font_templates_test.dart
+⬇
+band_baseline.dart</title>
     </path>
     <path d="M1365 130 C 1375 225,645 225, 655 320" fill="none" class="line">
       <title>update_font_templates_test.dart
@@ -645,7 +668,7 @@ image_helpers.dart</title>
 ⬇
 textify.dart</title>
     </path>
-    <path d="M1665 130 C 1676 305,644 305, 655 480" fill="none" class="line">
+    <path d="M1665 130 C 1676 305,494 305, 505 480" fill="none" class="line">
       <title>update_times_templates_test.dart
 ⬇
 artifact_grid_transform.dart</title>
@@ -676,7 +699,7 @@ textify.dart</title>
       <g id='Counters_textify.dart'>
         <g>
           <circle cx="1365" cy="280" r="10" fill="green"/>
-          <text x="1365" y="280" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">16</text>
+          <text x="1365" y="280" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">17</text>
           <title>textify.dart
 ⬇
 1 /lib/artifact_analysis.dart
@@ -685,16 +708,17 @@ textify.dart</title>
 4 /lib/artifact_projection.dart
 5 /lib/artifact_region.dart
 6 /lib/artifact_stacked_parts.dart
-7 /lib/band_case_height.dart
-8 /lib/bands.dart
-9 /lib/char_utils.dart
-10 /lib/character_definitions.dart
-11 /lib/constants.dart
-12 /lib/correction.dart
-13 /lib/image_helpers.dart
-14 /lib/models/score_match.dart
-15 /lib/models/textify_config.dart
-16 /lib/textify_post_process.dart</title>
+7 /lib/band_baseline.dart
+8 /lib/band_case_height.dart
+9 /lib/bands.dart
+10 /lib/char_utils.dart
+11 /lib/character_definitions.dart
+12 /lib/constants.dart
+13 /lib/correction.dart
+14 /lib/image_helpers.dart
+15 /lib/models/score_match.dart
+16 /lib/models/textify_config.dart
+17 /lib/textify_post_process.dart</title>
         </g>
         <g>
           <circle cx="1105" cy="240" r="10" fill="blue"/>
@@ -841,7 +865,7 @@ artifact_stacked_parts.dart</title>
       <g id='Counters_band.dart'>
         <g>
           <circle cx="315" cy="440" r="10" fill="green"/>
-          <text x="315" y="440" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">6</text>
+          <text x="315" y="440" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">7</text>
           <title>band.dart
 ⬇
 1 /lib/artifact.dart
@@ -849,7 +873,8 @@ artifact_stacked_parts.dart</title>
 3 /lib/artifact_grid_transform.dart
 4 /lib/artifact_region.dart
 5 /lib/artifact_splitting.dart
-6 /lib/image_helpers.dart</title>
+6 /lib/band_baseline.dart
+7 /lib/image_helpers.dart</title>
         </g>
         <g>
           <circle cx="55" cy="400" r="10" fill="blue"/>
@@ -1000,16 +1025,16 @@ post_process_numeric.dart</title>
       </g>
       <g id='Counters_artifact_grid_transform.dart'>
         <g>
-          <circle cx="915" cy="520" r="10" fill="green"/>
-          <text x="915" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="765" cy="520" r="10" fill="green"/>
+          <text x="765" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
           <title>artifact_grid_transform.dart
 ⬇
 1 /lib/artifact.dart
 2 /lib/image_helpers.dart</title>
         </g>
         <g>
-          <circle cx="655" cy="480" r="10" fill="blue"/>
-          <text x="655" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">6</text>
+          <circle cx="505" cy="480" r="10" fill="blue"/>
+          <text x="505" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">6</text>
           <title>1 /lib/artifact_projection.dart
 2 /lib/band.dart
 3 /lib/bands.dart
@@ -1022,16 +1047,16 @@ artifact_grid_transform.dart</title>
       </g>
       <g id='Counters_artifact_region.dart'>
         <g>
-          <circle cx="1215" cy="520" r="10" fill="green"/>
-          <text x="1215" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="1065" cy="520" r="10" fill="green"/>
+          <text x="1065" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
           <title>artifact_region.dart
 ⬇
 1 /lib/artifact.dart
 2 /lib/image_helpers.dart</title>
         </g>
         <g>
-          <circle cx="955" cy="480" r="10" fill="blue"/>
-          <text x="955" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="805" cy="480" r="10" fill="blue"/>
+          <text x="805" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
           <title>1 /lib/artifact_morphology.dart
 2 /lib/band.dart
 3 /lib/textify.dart
@@ -1041,8 +1066,8 @@ artifact_region.dart</title>
       </g>
       <g id='Counters_artifact_splitting.dart'>
         <g>
-          <circle cx="1515" cy="520" r="10" fill="green"/>
-          <text x="1515" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="1365" cy="520" r="10" fill="green"/>
+          <text x="1365" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
           <title>artifact_splitting.dart
 ⬇
 1 /lib/artifact.dart
@@ -1050,8 +1075,8 @@ artifact_region.dart</title>
 3 /lib/image_helpers.dart</title>
         </g>
         <g>
-          <circle cx="1255" cy="480" r="10" fill="blue"/>
-          <text x="1255" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="1105" cy="480" r="10" fill="blue"/>
+          <text x="1105" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
           <title>1 /lib/artifact_projection.dart
 2 /lib/band.dart
 ⬇
@@ -1060,16 +1085,16 @@ artifact_splitting.dart</title>
       </g>
       <g id='Counters_correction.dart'>
         <g>
-          <circle cx="1815" cy="520" r="10" fill="green"/>
-          <text x="1815" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
+          <circle cx="1665" cy="520" r="10" fill="green"/>
+          <text x="1665" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
           <title>correction.dart
 ⬇
 1 /lib/char_utils.dart
 2 /lib/models/english_words.dart</title>
         </g>
         <g>
-          <circle cx="1555" cy="480" r="10" fill="blue"/>
-          <text x="1555" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="1405" cy="480" r="10" fill="blue"/>
+          <text x="1405" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
           <title>1 /lib/post_process_dictionary.dart
 2 /lib/post_process_fragment.dart
 3 /lib/textify.dart
@@ -1079,8 +1104,8 @@ correction.dart</title>
       </g>
       <g id='Counters_artifact_serialize.dart'>
         <g>
-          <circle cx="2115" cy="520" r="10" fill="green"/>
-          <text x="2115" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
+          <circle cx="1965" cy="520" r="10" fill="green"/>
+          <text x="1965" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
           <title>artifact_serialize.dart
 ⬇
 1 /lib/artifact.dart
@@ -1088,11 +1113,29 @@ correction.dart</title>
 3 /lib/constants.dart</title>
         </g>
         <g>
-          <circle cx="1855" cy="480" r="10" fill="blue"/>
-          <text x="1855" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">1</text>
+          <circle cx="1705" cy="480" r="10" fill="blue"/>
+          <text x="1705" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">1</text>
           <title>1 /lib/character_definition.dart
 ⬇
 artifact_serialize.dart</title>
+        </g>
+      </g>
+      <g id='Counters_band_baseline.dart'>
+        <g>
+          <circle cx="2265" cy="520" r="10" fill="green"/>
+          <text x="2265" y="520" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">1</text>
+          <title>band_baseline.dart
+⬇
+1 /lib/artifact.dart</title>
+        </g>
+        <g>
+          <circle cx="2005" cy="480" r="10" fill="blue"/>
+          <text x="2005" y="480" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">3</text>
+          <title>1 /lib/band.dart
+2 /lib/textify.dart
+3 /tool/update_font_templates_test.dart
+⬇
+band_baseline.dart</title>
         </g>
       </g>
       <g id='Counters_artifact_analysis.dart'>
@@ -1135,7 +1178,7 @@ constants.dart</title>
         </g>
         <g>
           <circle cx="1255" cy="640" r="10" fill="blue"/>
-          <text x="1255" y="640" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">14</text>
+          <text x="1255" y="640" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">15</text>
           <title>1 /lib/artifact_analysis.dart
 2 /lib/artifact_grid_transform.dart
 3 /lib/artifact_morphology.dart
@@ -1146,10 +1189,11 @@ constants.dart</title>
 8 /lib/artifact_stacked_parts.dart
 9 /lib/band.dart
 10 /lib/band.dart
-11 /lib/character_definition.dart
-12 /lib/character_definitions.dart
-13 /tool/update_font_templates_test.dart
-14 /tool/update_times_templates_test.dart
+11 /lib/band_baseline.dart
+12 /lib/character_definition.dart
+13 /lib/character_definitions.dart
+14 /tool/update_font_templates_test.dart
+15 /tool/update_times_templates_test.dart
 ⬇
 artifact.dart</title>
         </g>
@@ -1274,14 +1318,15 @@ char_utils.dart</title>
       <g id='Counters_update_font_templates_test.dart'>
         <g>
           <circle cx="1365" cy="130" r="10" fill="green"/>
-          <text x="1365" y="130" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">5</text>
+          <text x="1365" y="130" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">6</text>
           <title>update_font_templates_test.dart
 ⬇
 1 /lib/artifact.dart
 2 /lib/artifact_grid_transform.dart
-3 /lib/character_definitions.dart
-4 /lib/image_helpers.dart
-5 /lib/textify.dart</title>
+3 /lib/band_baseline.dart
+4 /lib/character_definitions.dart
+5 /lib/image_helpers.dart
+6 /lib/textify.dart</title>
         </g>
       </g>
       <g id='Counters_update_times_templates_test.dart'>
@@ -1359,19 +1404,22 @@ char_utils.dart</title>
         <text class="nodeName" x="2585" y="420" font-size="120%">post_process_numeric.dart</text>
       </g>
       <g id='Labels_artifact_grid_transform.dart'>
-        <text class="nodeName" x="785" y="500" font-size="90%">artifact_grid_transform.dart</text>
+        <text class="nodeName" x="635" y="500" font-size="90%">artifact_grid_transform.dart</text>
       </g>
       <g id='Labels_artifact_region.dart'>
-        <text class="nodeName" x="1085" y="500" font-size="120%">artifact_region.dart</text>
+        <text class="nodeName" x="935" y="500" font-size="120%">artifact_region.dart</text>
       </g>
       <g id='Labels_artifact_splitting.dart'>
-        <text class="nodeName" x="1385" y="500" font-size="120%">artifact_splitting.dart</text>
+        <text class="nodeName" x="1235" y="500" font-size="120%">artifact_splitting.dart</text>
       </g>
       <g id='Labels_correction.dart'>
-        <text class="nodeName" x="1685" y="500" font-size="120%">correction.dart</text>
+        <text class="nodeName" x="1535" y="500" font-size="120%">correction.dart</text>
       </g>
       <g id='Labels_artifact_serialize.dart'>
-        <text class="nodeName" x="1985" y="500" font-size="120%">artifact_serialize.dart</text>
+        <text class="nodeName" x="1835" y="500" font-size="120%">artifact_serialize.dart</text>
+      </g>
+      <g id='Labels_band_baseline.dart'>
+        <text class="nodeName" x="2135" y="500" font-size="120%">band_baseline.dart</text>
       </g>
       <g id='Labels_artifact_analysis.dart'>
         <text class="nodeName" x="1235" y="580" font-size="120%">artifact_analysis.dart</text>

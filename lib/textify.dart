@@ -13,6 +13,7 @@ import 'package:textify/artifact_morphology.dart';
 import 'package:textify/artifact_projection.dart';
 import 'package:textify/artifact_region.dart';
 import 'package:textify/artifact_stacked_parts.dart';
+import 'package:textify/band_baseline.dart';
 import 'package:textify/band_case_height.dart';
 import 'package:textify/bands.dart';
 import 'package:textify/char_utils.dart';
@@ -483,6 +484,27 @@ class Textify {
     return scoreOriginal > scoreEroded ? scoreOriginal : scoreEroded;
   }
 
+  /// Keeps the [templates] that agree with a punctuation [artifact] on
+  /// reaching below the line's baseline, or all of them when none agree, the
+  /// artifact is not [punctuation], or its baseline is unknown.
+  ///
+  /// Marks such as `.` and `,` can be indistinguishable once a few pixels are
+  /// stretched to the template size; only a comma reaches below the baseline.
+  static List<CharacterDefinition> _sameDescentTemplates(
+    Artifact artifact,
+    List<CharacterDefinition> templates,
+    bool punctuation,
+  ) {
+    if (!punctuation || artifact.baselineRow == null) {
+      return templates;
+    }
+    final bool descends = descendsBelowBaseline(artifact);
+    final List<CharacterDefinition> sameDescent = templates
+        .where((template) => template.descendsBelowBaseline == descends)
+        .toList();
+    return sameDescent.isEmpty ? templates : sameDescent;
+  }
+
   /// Returns the stacked-part layout of a multi-part glyph, or null.
   ///
   /// [artifact] is the glyph as found and [resized] its normalized matrix.
@@ -755,7 +777,8 @@ class Textify {
     final String supportedCharacters = '',
   ]) {
     final String cacheKey =
-        '${characterDefinitions.revision}|$supportedCharacters';
+        '${characterDefinitions.revision}|$supportedCharacters|'
+        '${artifact.baselineRow}';
     final List<ScoreMatch>? cached = artifact.cachedScores;
     if (cached != null && artifact.cachedScoresKey == cacheKey) {
       return cached;
@@ -815,7 +838,7 @@ class Textify {
       structuralMatchByCharacter[template.character] = matchPercentage;
     }
 
-    final Artifact resizedArtifact = artifact.createNormalizeMatrix(
+    final Artifact resizedArtifact = artifact.createMatchingMatrix(
       templateWidth,
       templateHeight,
     );
@@ -829,10 +852,14 @@ class Textify {
     // is only compared with templates that have the same number of pieces:
     // pixel overlap alone favors a solid bar such as `l` over two dots.
     List<RowSpan>? stackedParts = _multiPartLayout(artifact, resizedArtifact);
-    List<CharacterDefinition> candidates = qualifiedTemplates;
+    List<CharacterDefinition> candidates = _sameDescentTemplates(
+      artifact,
+      qualifiedTemplates,
+      punctuation,
+    );
     if (stackedParts != null) {
       final int partCount = stackedParts.length;
-      final List<CharacterDefinition> samePartCount = qualifiedTemplates
+      final List<CharacterDefinition> samePartCount = candidates
           .where(
             (template) => template.matrices.any(
               (matrix) => matrix.templateStackedPartSpans().length == partCount,

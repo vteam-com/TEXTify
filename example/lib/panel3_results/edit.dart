@@ -208,7 +208,7 @@ class _EditScreenState extends State<EditScreen> {
     final int w = widget.textify.templateWidth;
     final int h = widget.textify.templateHeight;
 
-    final normalized = widget.artifact.createNormalizeMatrix(w, h);
+    final normalized = widget.artifact.createMatchingMatrix(w, h);
 
     List<Widget> widgets = [
       // Artifact Original

@@ -1,6 +1,7 @@
 // ignore: fcheck_spelling
 import 'package:flutter_test/flutter_test.dart';
 import 'package:textify/correction.dart';
+import 'package:textify/post_process_numeric.dart';
 import 'package:textify/textify_post_process.dart';
 
 void main() {
@@ -35,6 +36,16 @@ void main() {
       // e.g. "5 O3" → "5.03" (O→0 via confusion map)
       final result = postProcessText('5 O3');
       expect(result.contains('.'), true);
+    });
+
+    test('gap before a number with its own decimal point stays a gap', () {
+      // "3 l2.99": quantity then price; a second decimal point would make
+      // "3.12.99".
+      expect(normalizeNumericGaps('Widget A 3 l2.99'), 'Widget A 3 l2.99');
+    });
+
+    test('a sentence period after the number still restores the gap', () {
+      expect(normalizeNumericGaps('Total 5 O3.'), 'Total 5.03.');
     });
   });
 

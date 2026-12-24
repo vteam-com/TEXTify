@@ -97,6 +97,45 @@ extension ArtifactGridTransformExt on Artifact {
     return result;
   }
 
+  /// Returns the part of this artifact compared with the templates.
+  ///
+  /// Templates are rendered between the cap height and the baseline. A line
+  /// with descenders is taller, which would raise a mark kept at its line
+  /// position (punctuation, such as `.`) to where the templates have `-`.
+  /// Punctuation is therefore cut off below the baseline, keeping any part
+  /// of the mark itself that hangs lower (a comma's tail). Anything else, or
+  /// an artifact whose [baselineRow] is unknown, is returned as is.
+  Artifact matchingFrame() {
+    final int? baseline = baselineRow;
+    if (baseline == null || !isPunctuation()) {
+      return this;
+    }
+    final int frameRows = max(baseline, getContentRect().bottom);
+    if (frameRows >= rows) {
+      return this;
+    }
+    final Artifact framed = Artifact(cols, frameRows);
+    // A new artifact has no derived caches to invalidate.
+    framed.matrix.setRange(0, cols * frameRows, matrix);
+    return framed;
+  }
+
+  /// Creates the normalized matrix compared with the templates.
+  ///
+  /// Punctuation is decided in the full line height, as [isPunctuation]
+  /// does, then cut to its [matchingFrame] and kept at its position there
+  /// instead of being stretched: cutting rows below the baseline must not
+  /// turn a mark such as `,` into a glyph to stretch.
+  Artifact createMatchingMatrix(
+    final int desiredWidth,
+    final int desiredHeight,
+  ) {
+    if (!isPunctuation()) {
+      return createNormalizeMatrix(desiredWidth, desiredHeight);
+    }
+    return _resizeToMatrix(matchingFrame(), desiredWidth, desiredHeight);
+  }
+
   /// Creates a new Artifact with the specified dimensions by resizing.
   ///
   /// If the current Artifact is punctuation, it will not be cropped
@@ -105,19 +144,10 @@ extension ArtifactGridTransformExt on Artifact {
     final int desiredWidth,
     final int desiredHeight,
   ) {
-    // help resizing by ensuring there's a border
-    final Artifact source = isPunctuation() ? this : trim();
-    final Artifact wrapped = _wrapGridWithFalse(source);
-    final double density = wrapped.rows == 0
-        ? 0
-        : wrapped.countOnPixels() / (wrapped.rows * wrapped.cols);
-    final double fillThreshold = _computeDownscaleFillThreshold(density);
-
-    return _resizeGrid(
-      wrapped,
+    return _resizeToMatrix(
+      isPunctuation() ? this : trim(),
       desiredWidth,
       desiredHeight,
-      fillThreshold: fillThreshold,
     );
   }
 
@@ -200,6 +230,27 @@ extension ArtifactGridTransformExt on Artifact {
     // Update this artifact with the merged data
     setGrid(newGrid.matrix, newGrid.cols);
   }
+}
+
+/// Resizes [source], inside an empty border, to the given dimensions.
+Artifact _resizeToMatrix(
+  final Artifact source,
+  final int desiredWidth,
+  final int desiredHeight,
+) {
+  // help resizing by ensuring there's a border
+  final Artifact wrapped = _wrapGridWithFalse(source);
+  final double density = wrapped.rows == 0
+      ? 0
+      : wrapped.countOnPixels() / (wrapped.rows * wrapped.cols);
+  final double fillThreshold = _computeDownscaleFillThreshold(density);
+
+  return _resizeGrid(
+    wrapped,
+    desiredWidth,
+    desiredHeight,
+    fillThreshold: fillThreshold,
+  );
 }
 
 /// Creates a new Artifact with a false border wrapping around it.

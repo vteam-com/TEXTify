@@ -10,6 +10,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "",
@@ -90,6 +91,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -371,6 +373,7 @@
             "isPunctuation": true,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -652,6 +655,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -933,6 +937,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -1214,6 +1219,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -1495,6 +1501,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -1776,6 +1783,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -2057,6 +2065,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -2338,6 +2347,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -2619,6 +2629,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -2900,6 +2911,7 @@
             "isPunctuation": true,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -3181,6 +3193,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -3462,6 +3475,7 @@
             "isPunctuation": true,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -3743,6 +3757,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -4024,6 +4039,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -4305,6 +4321,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -4586,6 +4603,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -4867,6 +4885,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -5148,6 +5167,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -5429,6 +5449,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -5710,6 +5731,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -5991,6 +6013,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -6272,6 +6295,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -6553,6 +6577,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -6834,6 +6859,7 @@
             "isPunctuation": true,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -7115,6 +7141,7 @@
             "isPunctuation": true,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -7396,6 +7423,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -7677,6 +7705,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -7958,6 +7987,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -8239,6 +8269,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -8520,6 +8551,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -8801,6 +8833,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -9082,6 +9115,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -9363,6 +9397,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -9644,6 +9679,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -9925,6 +9961,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -10206,6 +10243,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -10487,6 +10525,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -10768,6 +10807,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -11049,6 +11089,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -11330,6 +11371,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -11611,6 +11653,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -11892,6 +11935,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -12173,6 +12217,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -12454,6 +12499,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -12735,6 +12781,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -13016,6 +13063,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -13297,6 +13345,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -13578,6 +13627,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -13859,6 +13909,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -14140,6 +14191,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -14421,6 +14473,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -14702,6 +14755,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -14983,6 +15037,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -15264,6 +15319,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -15545,6 +15601,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -15826,6 +15883,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -16107,6 +16165,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -16388,6 +16447,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -16669,6 +16729,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": true,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -16950,6 +17011,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -17231,6 +17293,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -17512,6 +17575,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -17793,6 +17857,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -18074,6 +18139,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -18355,6 +18421,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -18636,6 +18703,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -18917,6 +18985,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -19198,6 +19267,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -19479,6 +19549,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": true,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -19760,6 +19831,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -20041,6 +20113,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -20322,6 +20395,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -20603,6 +20677,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -20884,6 +20959,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -21165,6 +21241,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -21446,6 +21523,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": true,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -21727,6 +21805,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -22008,6 +22087,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -22289,6 +22369,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -22570,6 +22651,7 @@
             "isPunctuation": false,
             "lineLeft": true,
             "lineRight": true,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -22851,6 +22933,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -23132,6 +23215,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -23413,6 +23497,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -23694,6 +23779,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -23975,6 +24061,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": false,
             "matrices": [
                 {
                     "font": "Arial",
@@ -24256,6 +24343,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",
@@ -24537,6 +24625,7 @@
             "isPunctuation": false,
             "lineLeft": false,
             "lineRight": false,
+            "descendsBelowBaseline": true,
             "matrices": [
                 {
                     "font": "Arial",

@@ -226,6 +226,25 @@ class CharacterDefinitions {
     }
   }
 
+  /// Sets whether [character] reaches below the text baseline.
+  ///
+  /// Returns false when [character] has no definition.
+  bool setDescendsBelowBaseline(final String character, final bool value) {
+    final int index = _definitions.indexWhere(
+      (final CharacterDefinition definition) =>
+          definition.character == character,
+    );
+    if (index == -1) {
+      return false;
+    }
+    _definitions[index] = _definitions[index].copyWithDescendsBelowBaseline(
+      value,
+    );
+    _cachedJsonString = '';
+    _revision++;
+    return true;
+  }
+
   /// Removes duplicate normalized matrices while preserving first-in order.
   ///
   /// Template refresh tools can render different fonts to identical normalized

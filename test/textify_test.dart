@@ -658,6 +658,54 @@ void main() async {
   );
 
   test(
+    'asset receipt items reads decimal points under descender lines before post-processing',
+    () async {
+      final ui.Image image = await Textify.loadImageFromAssets(
+        'assets/test/receipt-items.png',
+      );
+      final Textify instance = await Textify().init(
+        pathToAssetsDefinition: 'assets/matrices.json',
+      );
+      await instance.getTextFromImage(image: image);
+
+      // "Widget" puts a descender in the line: the dot must still be framed
+      // from cap height to baseline, as the templates are, and not read `-`.
+      final List<String> raw = instance.bands.list
+          .map(
+            (band) => band.artifacts
+                .map((artifact) => artifact.matchingCharacter)
+                .join(),
+          )
+          .toList();
+      expect(raw[1], contains('2.99'), reason: raw[1]);
+      expect(raw[2], contains('7.5'), reason: raw[2]);
+      // A period sits on the baseline: templates that reach below it (`,`)
+      // are left out, however close a stretched dot looks to them.
+      expect(raw[3], contains('4.'), reason: raw[3]);
+      expect(raw[4], contains('.'), reason: raw[4]);
+      expect(raw[4], isNot(contains(',')), reason: raw[4]);
+    },
+  );
+
+  test(
+    'asset address block keeps a comma that reaches below the baseline',
+    () async {
+      final ui.Image image = await Textify.loadImageFromAssets(
+        'assets/test/address-block.png',
+      );
+      final Textify instance = await Textify().init(
+        pathToAssetsDefinition: 'assets/matrices.json',
+      );
+      await instance.getTextFromImage(image: image);
+
+      final String raw = instance.bands.list[1].artifacts
+          .map((artifact) => artifact.matchingCharacter)
+          .join();
+      expect(raw, contains(', CA'), reason: raw);
+    },
+  );
+
+  test(
     'asset paragraph helvetica reads lowercase twins by height before post-processing',
     () async {
       final ui.Image image = await Textify.loadImageFromAssets(

@@ -74,7 +74,7 @@ void main() async {
       Textify.characterDefinitions.supportedCharacters;
 
   test('Character Definitions', () async {
-    expect(Textify.characterDefinitions.count, 90);
+    expect(Textify.characterDefinitions.count, 89);
 
     expect(
       supportedCharacters.join(),
@@ -629,7 +629,7 @@ void main() async {
   );
 
   test(
-    'asset codes and ids reads stacked colons before post-processing',
+    'asset codes and ids reads stacked colons and dashes before post-processing',
     () async {
       final ui.Image image = await Textify.loadImageFromAssets(
         'assets/test/codes-and-ids.png',
@@ -646,6 +646,14 @@ void main() async {
             .join();
         expect(raw[3], ':', reason: raw);
       }
+
+      // "ORD-20250615-0042": a dash matching one font's template must not
+      // lose to `+`, whose stretched templates look alike in every font.
+      final String orderRaw = instance.bands.list[0].artifacts
+          .map((artifact) => artifact.matchingCharacter)
+          .join();
+      expect(orderRaw[3], '-', reason: orderRaw);
+      expect(orderRaw[12], '-', reason: orderRaw);
     },
   );
 

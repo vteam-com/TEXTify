@@ -299,6 +299,10 @@ class Textify {
   /// Confidence threshold below which the fallback expansion runs.
   static const double _histogramFallbackThreshold = 0.6;
 
+  /// Weight of the best template font in a character's combined score; the
+  /// rest goes to the average over all of its fonts.
+  static const double _bestFontWeight = 0.7;
+
   /// Calculates similarity scores between a matrix and character templates.
   ///
   /// Uses histogram pre-ranking to limit expensive Hamming comparisons
@@ -306,12 +310,19 @@ class Textify {
   ///
   /// [templates] are the character definitions to compare against.
   /// [inputMatrix] is the normalized character image.
+  /// [untrimmed] tells that the input was kept at its position in the line
+  /// (punctuation) instead of being stretched to fill the matrix. Each
+  /// character is then scored by its best font alone: fonts place small marks
+  /// such as `-` or `.` at different heights, so a mark matching one font
+  /// overlaps the others' copies hardly at all, and averaging over fonts
+  /// would favor a character whose stretched templates all look alike.
   /// Returns sorted list of match scores, best matches first.
   static List<ScoreMatch> _getDistanceScores(
     List<CharacterDefinition> templates,
     Artifact inputMatrix,
-    List<RowSpan>? inputParts,
-  ) {
+    List<RowSpan>? inputParts, {
+    bool untrimmed = false,
+  }) {
     if (templates.isEmpty) {
       // Growable: callers sort the result in place.
       return <ScoreMatch>[];
@@ -340,6 +351,7 @@ class Textify {
       0,
       firstBatch,
       inputParts,
+      untrimmed,
     );
 
     scores.sort((a, b) => b.score.compareTo(a.score));
@@ -355,6 +367,7 @@ class Textify {
         firstBatch,
         ranked.length,
         inputParts,
+        untrimmed,
       );
       scores.addAll(fallbackScores);
       scores.sort((a, b) => b.score.compareTo(a.score));
@@ -364,6 +377,9 @@ class Textify {
   }
 
   /// Runs Hamming distance comparison for a range of ranked candidates.
+  ///
+  /// A character's score blends its best font with the average over its
+  /// fonts, or is its best font alone when [bestFontOnly].
   static List<ScoreMatch> _hammingScoreBatch(
     List<CharacterDefinition> templates,
     Artifact inputMatrix,
@@ -371,6 +387,7 @@ class Textify {
     int startIndex,
     int endIndex,
     List<RowSpan>? inputParts,
+    bool bestFontOnly,
   ) {
     final Artifact erodedInput = inputMatrix.erodeSoft();
     final List<ScoreMatch> scores = [];
@@ -400,7 +417,9 @@ class Textify {
       final double avgScore = template.matrices.isEmpty
           ? 0
           : totalScore / template.matrices.length;
-      final double combinedScore = (bestScore * 0.7) + (avgScore * 0.3);
+      final double combinedScore = bestFontOnly
+          ? bestScore
+          : (bestScore * _bestFontWeight) + (avgScore * (1 - _bestFontWeight));
 
       scores.add(
         ScoreMatch(
@@ -831,6 +850,7 @@ class Textify {
       candidates,
       resizedArtifact,
       stackedParts,
+      untrimmed: punctuation,
     );
 
     scores.sort((a, b) => b.score.compareTo(a.score));

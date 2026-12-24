@@ -29,5 +29,8 @@ class DisplayMatrixPaint extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DisplayMatrixPaint oldDelegate) => false;
+  bool shouldRepaint(DisplayMatrixPaint oldDelegate) =>
+      oldDelegate.matrix1 != matrix1 ||
+      oldDelegate.matrix2 != matrix2 ||
+      oldDelegate.pixelSize != pixelSize;
 }

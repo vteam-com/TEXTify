@@ -64,7 +64,7 @@ paragraph-helvetica | asset | expected:90 actual:90 | char-acc:100.0% | exact:ye
 Generated: accuracy=100.0%
 Assets:    accuracy=100.0%
 Overall:   accuracy=100.0%
-Total time: 1.2s
-Shell: OCR eval (dict:on ): generated=100.0% assets=100.0% overall=100.0% | images= 24 bands=  67 artifacts= 1461 chars= 1461 |   1.2s
+Total time: 1.1s
+Shell: OCR eval (dict:on ): generated=100.0% assets=100.0% overall=100.0% | images= 24 bands=  67 artifacts= 1461 chars= 1461 |   1.1s
 00:02 +2: (tearDownAll)
 00:02 +2: All tests passed!

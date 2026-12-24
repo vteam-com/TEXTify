@@ -42,6 +42,9 @@ class Panel2Toolbar extends StatefulWidget {
     required this.onMaxProcessingTimeChanged,
     required this.onReset,
   });
+
+  /// The smallest dilation kernel size the OCR accepts.
+  static const int dilateMin = 1;
   final bool excludeLongLines;
   final int kernelSizeDilate;
   final double matchingThreshold;
@@ -56,6 +59,7 @@ class Panel2Toolbar extends StatefulWidget {
   final Function(ViewAs) onViewChanged;
   final bool showHistograms;
   final bool showRegions;
+
   static const int timeoutMinMs = 1000;
   static const int timeoutStepMs = 1000;
   final TransformationController transformationController;
@@ -199,13 +203,17 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
           child: Row(
             spacing: kSpacingSmall,
             children: [
-              _buildButton('-', () {
-                final int next =
-                    widget.maxProcessingTimeMs - Panel2Toolbar.timeoutStepMs;
-                if (next >= Panel2Toolbar.timeoutMinMs) {
-                  widget.onMaxProcessingTimeChanged(next);
-                }
-              }),
+              _buildButton(
+                '-',
+                // Disabled at the minimum rather than doing nothing.
+                widget.maxProcessingTimeMs - Panel2Toolbar.timeoutStepMs <
+                        Panel2Toolbar.timeoutMinMs
+                    ? null
+                    : () => widget.onMaxProcessingTimeChanged(
+                        widget.maxProcessingTimeMs -
+                            Panel2Toolbar.timeoutStepMs,
+                      ),
+              ),
               Text(
                 'Timeout\n${widget.maxProcessingTimeMs}ms',
                 textAlign: TextAlign.center,
@@ -228,7 +236,8 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     );
   }
 
-  Widget _buildButton(String label, VoidCallback onPressed) {
+  /// Builds a small text button, disabled when [onPressed] is null.
+  Widget _buildButton(String label, VoidCallback? onPressed) {
     return OutlinedButton(onPressed: onPressed, child: Text(label));
   }
 
@@ -241,11 +250,14 @@ class _Panel2ToolbarState extends State<Panel2Toolbar>
     return Row(
       spacing: kSpacingSmall,
       children: [
-        _buildButton('-', () {
-          if (widget.kernelSizeDilate > 0) {
-            widget.onDelateChanged(widget.kernelSizeDilate - 1);
-          }
-        }),
+        _buildButton(
+          '-',
+          // Disabled at the minimum: a smaller size would be clamped back to
+          // it and only reprocess the image for nothing.
+          widget.kernelSizeDilate <= Panel2Toolbar.dilateMin
+              ? null
+              : () => widget.onDelateChanged(widget.kernelSizeDilate - 1),
+        ),
         Text('Dilate\n${widget.kernelSizeDilate}', textAlign: TextAlign.center),
         _buildButton('+', () {
           widget.onDelateChanged(widget.kernelSizeDilate + 1);

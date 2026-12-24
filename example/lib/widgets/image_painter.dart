@@ -20,6 +20,9 @@ class ImagePainter extends CustomPainter {
     );
   }
 
+  /// Repaints when given another image, even one of the same size: a new
+  /// image of the same size does not trigger a layout, so without this the
+  /// previous image would stay on screen.
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(ImagePainter oldDelegate) => oldDelegate.image != image;
 }

@@ -76,10 +76,13 @@ class _ImageSourceClipboardState extends State<ImageSourceClipboard> {
               label: Text('Clear'),
               icon: const Icon(Icons.clear),
               onPressed: () async {
-                if (mounted) {
-                  await _updateImageFromBytes(Uint8List(0));
-                  setState(() {});
+                // Forget the saved image too, or it would be back next launch.
+                await removePref(prefKeyClipboardImage);
+                await _updateImageFromBytes(Uint8List(0));
+                if (!mounted) {
+                  return;
                 }
+                setState(() {});
                 widget.onImageChanged(null); // Notify image cleared
               },
             ),

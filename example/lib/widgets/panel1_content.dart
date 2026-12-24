@@ -64,10 +64,12 @@ class PanelStepContent extends StatelessWidget {
   }
 }
 
-/// Builds an expansion panel for the source selection.
+/// Builds one of the dashboard's expansion panels around [content].
 ///
-/// This method constructs and returns an expansion panel that allows users to select
-/// different image sources such as clipboard, generated images, or sample images.
+/// A collapsed panel drops its [content], which is built again from scratch
+/// when the panel is expanded, unless [keepContentWhenCollapsed] is true: then
+/// the content stays alive while hidden, so that work it started (such as
+/// producing the source image) still completes and reports its result.
 ExpansionPanel buildExpansionPanel({
   required BuildContext context,
   required String titleLeft,
@@ -75,6 +77,7 @@ ExpansionPanel buildExpansionPanel({
   required bool isExpanded,
   required Widget content,
   bool isBusy = false,
+  bool keepContentWhenCollapsed = false,
 }) {
   final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
@@ -90,7 +93,9 @@ ExpansionPanel buildExpansionPanel({
       color: colorScheme.secondaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(_buildExpansionPanelEdgeInsetsAllValue),
-        child: isExpanded ? content : SizedBox(),
+        child: isExpanded || keepContentWhenCollapsed
+            ? content
+            : const SizedBox(),
       ),
     ),
   );

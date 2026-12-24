@@ -20,7 +20,6 @@ const double _sizedBoxWidth = 80;
 const double _textStyleFontSize = 16;
 const double _sliderMin = 10;
 const double _sliderMax = 100;
-const int _sliderDivisions = 100;
 const double _buildPickFontSizedBoxWidth = 100;
 const double _pickColorRowSpacing = 5;
 const double _containerHeight = 20;
@@ -138,7 +137,7 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
         SizedBox(
           width: _sizedBoxWidth, // Set a fixed width for the caption
           child: Text(
-            'FontSize ${imageSettings.fontSize}',
+            'FontSize ${imageSettings.fontSize.toInt()}',
             style: const TextStyle(fontSize: _textStyleFontSize),
           ),
         ),
@@ -147,8 +146,9 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
             value: imageSettings.fontSize.toDouble(),
             min: _sliderMin,
             max: _sliderMax,
-            divisions: _sliderDivisions,
-            label: imageSettings.fontSize.toString(),
+            // One step per whole font size.
+            divisions: (_sliderMax - _sliderMin).toInt(),
+            label: imageSettings.fontSize.toInt().toString(),
             onChanged: (value) {
               setState(() {
                 // this widget we need to call setState in order to show the UI animation of the slider
@@ -178,7 +178,10 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
           }).toList(),
           onChanged: (String? newValue) {
             if (newValue != null) {
-              imageSettings.selectedFont = newValue;
+              // Show the new choice right away, even while generating.
+              setState(() {
+                imageSettings.selectedFont = newValue;
+              });
               savePrefString(prefKeyFont, newValue);
               inputHasChanged();
             }
@@ -346,10 +349,11 @@ class _ImageSourceGeneratedState extends State<ImageSourceGenerated> {
     imageSettings = ImageGeneratorInput.empty();
     _setTextLines(imageSettings.textLines);
 
-    // Save the reset text
+    // Save the reset text and font
     for (int i = 0; i < imageSettings.textLines.length; i++) {
       savePrefString(prefKeyTextLine(i), imageSettings.textLines[i]);
     }
+    savePrefString(prefKeyFont, imageSettings.selectedFont);
 
     // Show the reset values and regenerate the image.
     setState(() {});

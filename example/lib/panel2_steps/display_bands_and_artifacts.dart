@@ -63,7 +63,6 @@ class _DisplayBandsAndArtifactsState extends State<DisplayBandsAndArtifacts> {
       child: GestureDetector(
         onTapDown: _handleTapDown,
         child: CustomPaint(
-          key: Key(widget.textify.processEnd.toString()),
           painter: PaintArtifacts(
             textify: widget.textify,
             viewAs: widget.viewAs,

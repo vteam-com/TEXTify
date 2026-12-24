@@ -44,3 +44,7 @@ Future<String?> loadPrefString(String key) async =>
 /// Stores [value] under [key].
 Future<void> savePrefString(String key, String value) async =>
     (await SharedPreferences.getInstance()).setString(key, value);
+
+/// Removes the value stored under [key], if any.
+Future<void> removePref(String key) async =>
+    (await SharedPreferences.getInstance()).remove(key);

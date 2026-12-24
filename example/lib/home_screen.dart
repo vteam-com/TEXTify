@@ -61,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initInBackground();
     });
-    _settings.load();
   }
 
   @override
@@ -100,6 +99,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   titleLeft: 'TEXTIFY',
                   titleCenter: sourceTitle(),
                   isExpanded: _settings.isExpandedSource,
+                  // The results come from the source's image: keep producing
+                  // it while the panel is collapsed.
+                  keepContentWhenCollapsed: true,
                   content: PanelStep1Source(
                     transformationController: _transformationController,
                     onSourcePending: _onSourcePending,
@@ -112,8 +114,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ) {
                           setState(() {
                             _sourcePending = false;
+                            // Keep the user's zoom while editing the same
+                            // picture (text, colors, font); reset it when
+                            // the picture's size changes.
+                            if (newImage?.width != _imageSource?.width ||
+                                newImage?.height != _imageSource?.height) {
+                              centerViewers();
+                            }
                             _imageSource = newImage;
-                            centerViewers();
                             _stringsExpectedToBeFoundInTheImage = expectedText
                                 .where((str) => str.isNotEmpty)
                                 .toList(); // remove empty entries
@@ -283,6 +291,17 @@ class _HomeScreenState extends State<HomeScreen> {
   /// This method loads character definitions from JSON and prepares the OCR system
   /// for processing images. It's called during app initialization to load required data.
   Future<void> _initInBackground() async {
+    // Restore the saved settings before the first OCR run, so that it uses
+    // the saved dictionary choice and the panels open as they were left.
+    await _settings.load();
+    if (mounted) {
+      setState(() {
+        _config = _config.copyWith(
+          applyDictionaryCorrection: _settings.applyDictionary,
+        );
+      });
+    }
+
     // Load the raw JSON on the main isolate (async I/O, non-blocking)
     final String jsonString = await rootBundle.loadString(
       'packages/textify/assets/matrices.json',

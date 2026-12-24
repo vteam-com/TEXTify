@@ -70,6 +70,14 @@ class _PanelStepsState extends State<PanelSteps> {
   /// Error of the last [updateImages] run, shown instead of the images.
   String? _imageError;
   bool _isReady = false;
+
+  /// The B&W or dilated image with the bounds and histograms drawn over it,
+  /// cached so that it is only drawn again when one of [_overlayInputs]
+  /// changes, not on every rebuild.
+  ui.Image? _overlay;
+
+  /// The inputs [_overlay] was drawn from.
+  Object? _overlayInputs;
   List<IntRect> _regions = [];
   List<List<int>> _regionsHistograms = [];
   bool _showHistograms = false;
@@ -85,19 +93,28 @@ class _PanelStepsState extends State<PanelSteps> {
     super.initState();
     _viewAs = ViewAs.blackAndWhite;
     // The panel is rebuilt from scratch when it is expanded again.
-    updateImages();
+    updateImages(debounce: false);
+  }
+
+  @override
+  void dispose() {
+    debouncer.cancel();
+    _overlay?.dispose();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(PanelSteps oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageSource != widget.imageSource ||
-        oldWidget.kernelSizeDilate != widget.kernelSizeDilate) {
+    final bool imageChanged = oldWidget.imageSource != widget.imageSource;
+    if (imageChanged || oldWidget.kernelSizeDilate != widget.kernelSizeDilate) {
       setState(() {
         _isReady = false;
         _imageError = null;
       });
-      updateImages();
+      // A new image comes already debounced by its source: process it right
+      // away. Only repeated clicks on the dilate buttons need debouncing.
+      updateImages(debounce: !imageChanged);
     }
   }
 
@@ -265,70 +282,17 @@ class _PanelStepsState extends State<PanelSteps> {
   /// 1. Converting to black and white (lightweight task)
   /// 2. Heavy processing on background isolate for dilation, region detection, etc.
   /// 3. Converting results back to images for display
-  void updateImages() {
+  ///
+  /// With [debounce], it waits until the input stops changing. Only the
+  /// result of the latest request is shown.
+  void updateImages({bool debounce = true}) {
     final int runId = ++_updateRunId;
-    debouncer.run(() async {
-      if (widget.imageSource == null) {
-        if (mounted) {
-          setState(() {
-            _isReady = true;
-            _imageError = null;
-            _regions = [];
-            _regionsHistograms = [];
-            _imageBW = null;
-            _imageDilated = null;
-          });
-        }
-        return;
-      }
-
-      try {
-        //
-        // Task 1 - Convert to B&W (lightweight, OK on main isolate)
-        //
-        final ui.Image imageBW = await imageToBlackOnWhite(widget.imageSource!);
-
-        //
-        // Task 2-5 - Heavy processing on background isolate
-        //
-        final StepProcessingResult result =
-            await processImageForStepsWithBackgroundIsolate(
-              image: imageBW,
-              kernelSize: widget.kernelSizeDilate,
-            );
-
-        //
-        // Convert dilated matrix back to image for display
-        //
-        final imageDilated = await imageFromMatrix(result.dilatedImage);
-
-        if (!mounted || runId != _updateRunId) {
-          // The input changed while processing; a newer request will finish.
-          return;
-        }
-        setState(() {
-          _regions = result.regions;
-          _regionsHistograms = result.regionHistograms;
-          _imageBW = imageBW;
-          _imageDilated = imageDilated;
-          _imageError = null;
-          _isReady = true;
-        });
-      } catch (error) {
-        if (!mounted || runId != _updateRunId) {
-          return;
-        }
-        // Never show the previous image's steps as if they were this one's.
-        setState(() {
-          _regions = [];
-          _regionsHistograms = [];
-          _imageBW = null;
-          _imageDilated = null;
-          _imageError = 'Processing failed: $error';
-          _isReady = true;
-        });
-      }
-    });
+    debouncer.cancel();
+    if (debounce) {
+      debouncer.run(() => _processImages(runId));
+    } else {
+      _processImages(runId);
+    }
   }
 
   /// Builds a widget for displaying artifacts with interactive viewer.
@@ -363,20 +327,103 @@ class _PanelStepsState extends State<PanelSteps> {
       case ViewAs.blackAndWhite:
         imageToDisplay = _imageBW;
         return buildInteractiveImageViewer(
-          drawRectanglesOnImage(imageToDisplay!),
+          _overlayOf(imageToDisplay!),
           widget.transformationController,
         );
 
       case ViewAs.region:
         imageToDisplay = _imageDilated;
         return buildInteractiveImageViewer(
-          drawRectanglesOnImage(imageToDisplay!),
+          _overlayOf(imageToDisplay!),
           widget.transformationController,
         );
 
       case ViewAs.artifacts:
       case ViewAs.characters:
         return widgetForDisplayingArtifacts(widget.transformationController);
+    }
+  }
+
+  /// Returns [base] with the bounds and histograms drawn over it, drawing it
+  /// again only when [base], the regions or the display options changed.
+  ui.Image _overlayOf(ui.Image base) {
+    final Object inputs = (
+      base,
+      _regions,
+      _regionsHistograms,
+      _showRegions,
+      _showHistograms,
+    );
+    if (_overlay == null || inputs != _overlayInputs) {
+      _overlay?.dispose();
+      _overlay = drawRectanglesOnImage(base);
+      _overlayInputs = inputs;
+    }
+    return _overlay!;
+  }
+
+  /// Runs the [updateImages] request [runId] and shows its result, unless a
+  /// newer request was made in the meantime.
+  Future<void> _processImages(int runId) async {
+    if (widget.imageSource == null) {
+      if (mounted) {
+        setState(() {
+          _isReady = true;
+          _imageError = null;
+          _regions = [];
+          _regionsHistograms = [];
+          _imageBW = null;
+          _imageDilated = null;
+        });
+      }
+      return;
+    }
+
+    try {
+      //
+      // Task 1 - Convert to B&W (lightweight, OK on main isolate)
+      //
+      final ui.Image imageBW = await imageToBlackOnWhite(widget.imageSource!);
+
+      //
+      // Task 2-5 - Heavy processing on background isolate
+      //
+      final StepProcessingResult result =
+          await processImageForStepsWithBackgroundIsolate(
+            image: imageBW,
+            kernelSize: widget.kernelSizeDilate,
+          );
+
+      //
+      // Convert dilated matrix back to image for display
+      //
+      final imageDilated = await imageFromMatrix(result.dilatedImage);
+
+      if (!mounted || runId != _updateRunId) {
+        // The input changed while processing; a newer request will finish.
+        return;
+      }
+      setState(() {
+        _regions = result.regions;
+        _regionsHistograms = result.regionHistograms;
+        _imageBW = imageBW;
+        _imageDilated = imageDilated;
+        _imageError = null;
+        _isReady = true;
+      });
+    } catch (error) {
+      if (!mounted || runId != _updateRunId) {
+        return;
+      }
+      // Never show the previous image's steps as if they were this one's.
+      setState(() {
+        _regions = [];
+        _regionsHistograms = [];
+        _imageBW = null;
+        _imageDilated = null;
+        _imageError = 'Processing failed: $error';
+        _isReady = true;
+      });
     }
   }
 }

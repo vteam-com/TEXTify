@@ -61,8 +61,13 @@ class PaintArtifacts extends CustomPainter {
     }
   }
 
+  /// Repaints for a new OCR result or when a display option changes.
   @override
-  bool shouldRepaint(PaintArtifacts oldDelegate) => false;
+  bool shouldRepaint(PaintArtifacts oldDelegate) =>
+      oldDelegate.textify != textify ||
+      oldDelegate.viewAs != viewAs ||
+      oldDelegate.showRegions != showRegions ||
+      oldDelegate.showHistogram != showHistogram;
 
   /// Draws a rectangle with a background color and a border on the given canvas.
   ///

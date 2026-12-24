@@ -4,7 +4,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.5.6 2026-12-24
 
 ### Added
 
@@ -38,6 +38,12 @@ All notable changes to this project will be documented in this file.
 ### Example
 
 - EditScreen shows the matrix actually used for matching.
+- New dashboard layout that fills the window: Source and Results side by side on top, Steps below. A collapsed panel shrinks to its header and gives its space to the open ones, and each panel header summarizes its content (size, score, artifacts, timing). The app bar is gone.
+- Viewers start fitted to their frame, with a Fit button; zooming out stops at fit.
+- Results show one row per line with Found/Final/Expected labels (they no longer misalign when the dictionary is off), and a Copy text button.
+- Steps: the Dilate slider refreshes only the preview (OCR does not use dilation); the timeout is shown in seconds; Reset settings keeps the zoom.
+- Samples are chosen from a picker that flags samples without expected text. Clipboard paste works with Cmd+V / Ctrl+V. Generate saves font size and colors, and its Reset can be undone.
+- Changing settings reprocesses the image after a 400 ms pause. Previews now repaint when Generate-tab settings change, and saved settings apply before the first OCR run.
 
 ## 0.5.5 2026-12-20
 

@@ -7,6 +7,25 @@ import 'package:textify/character_definitions.dart';
 
 void main() {
   group('CharacterDefinitions', () {
+    test('revision changes whenever the definitions change', () {
+      final CharacterDefinitions definitions = CharacterDefinitions();
+      int last = definitions.revision;
+
+      void expectChanged() {
+        expect(definitions.revision, isNot(last));
+        last = definitions.revision;
+      }
+
+      definitions.addDefinition(CharacterDefinition(character: 'A'));
+      expectChanged();
+      definitions.upsertTemplate('Mono', 'B', Artifact(2, 2));
+      expectChanged();
+      definitions.upsertTemplate('Mono', 'B', Artifact(2, 2));
+      expectChanged();
+      definitions.fromJsonString('{"templates": []}');
+      expectChanged();
+    });
+
     test('constructor creates empty definitions list', () {
       final definitions = CharacterDefinitions();
       expect(definitions.count, 0);

@@ -30,6 +30,13 @@ class CharacterDefinitions {
   /// Cached JSON string to avoid repeated serialization.
   String _cachedJsonString = '';
 
+  /// Incremented whenever the definitions change.
+  int _revision = 0;
+
+  /// Changes whenever definitions are loaded, added or updated, so results
+  /// computed against an earlier set of templates can be recognized as stale.
+  int get revision => _revision;
+
   /// Returns the number of character definitions.
   int get count => _definitions.length;
 
@@ -39,6 +46,7 @@ class CharacterDefinitions {
   void addDefinition(final CharacterDefinition definition) {
     _definitions.add(definition);
     _cachedJsonString = '';
+    _revision++;
   }
 
   /// Returns an unmodifiable list of all character definitions.
@@ -56,6 +64,7 @@ class CharacterDefinitions {
         .map((json) => CharacterDefinition.fromJson(json))
         .toList();
     _cachedJsonString = jsonString;
+    _revision++;
   }
 
   /// Retrieves a specific character definition.
@@ -198,6 +207,7 @@ class CharacterDefinitions {
       );
       _definitions.add(newDefinition);
       _cachedJsonString = '';
+      _revision++;
       return true;
     } else {
       final int existingMatrixIndex = found.matrices.indexWhere(
@@ -211,6 +221,7 @@ class CharacterDefinitions {
       }
       _dedupeMatrices(found.matrices);
       _cachedJsonString = '';
+      _revision++;
       return false;
     }
   }

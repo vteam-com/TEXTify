@@ -329,6 +329,11 @@ image_helpers.dart</title>
 ⬇
 image_helpers.dart</title>
     </path>
+    <path d="M1515 680 C 1525 797,1245 798, 1255 915" fill="none" class="line">
+      <title>artifact.dart
+⬇
+score_match.dart</title>
+    </path>
     <path d="M315 440 C 325 460,645 460, 655 480" fill="none" class="line">
       <title>band.dart
 ⬇
@@ -1055,10 +1060,11 @@ constants.dart</title>
       <g id='Counters_artifact.dart'>
         <g>
           <circle cx="1515" cy="680" r="10" fill="green"/>
-          <text x="1515" y="680" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">1</text>
+          <text x="1515" y="680" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
           <title>artifact.dart
 ⬇
-1 /lib/image_helpers.dart</title>
+1 /lib/image_helpers.dart
+2 /lib/models/score_match.dart</title>
         </g>
         <g>
           <circle cx="1255" cy="640" r="10" fill="blue"/>
@@ -1160,8 +1166,9 @@ int_offset.dart</title>
         <g id='Counters_score_match.dart'>
           <g>
             <circle cx="1255" cy="915" r="10" fill="blue"/>
-            <text x="1255" y="915" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">1</text>
-            <title>1 /lib/textify.dart
+            <text x="1255" y="915" fill="white" font-size="10" text-anchor="middle" dominant-baseline="central">2</text>
+            <title>1 /lib/artifact.dart
+2 /lib/textify.dart
 ⬇
 score_match.dart</title>
           </g>

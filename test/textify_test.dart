@@ -319,6 +319,49 @@ void main() async {
     },
   );
 
+  test(
+    'getMatchingScoresOfNormalizedMatrix caches scores per artifact',
+    () async {
+      final Textify instance = await Textify().init(
+        pathToAssetsDefinition: 'assets/matrices.json',
+      );
+      final Artifact artifact = Artifact.fromAsciiDefinition([
+        '###',
+        '# #',
+        '###',
+      ]);
+
+      final List<ScoreMatch> first = instance
+          .getMatchingScoresOfNormalizedMatrix(artifact);
+      expect(
+        identical(
+          instance.getMatchingScoresOfNormalizedMatrix(artifact),
+          first,
+        ),
+        isTrue,
+      );
+      expect(() => first.add(ScoreMatch()), throwsUnsupportedError);
+
+      // A different character filter is a different cache entry.
+      final List<ScoreMatch> filtered = instance
+          .getMatchingScoresOfNormalizedMatrix(artifact, 'ABC');
+      expect(identical(filtered, first), isFalse);
+      expect(filtered.every((m) => 'ABC'.contains(m.character)), isTrue);
+
+      // A filter that rules out every template yields no scores (no crash).
+      expect(
+        instance.getMatchingScoresOfNormalizedMatrix(artifact, '~'),
+        isEmpty,
+      );
+
+      // Changing the grid drops the cached scores.
+      artifact.cellSet(1, 1, true);
+      final List<ScoreMatch> afterChange = instance
+          .getMatchingScoresOfNormalizedMatrix(artifact);
+      expect(identical(afterChange, first), isFalse);
+    },
+  );
+
   test('getTextInBands drops false spaces in punctuation-only band', () async {
     final Textify instance = await Textify().init(
       pathToAssetsDefinition: 'assets/matrices.json',

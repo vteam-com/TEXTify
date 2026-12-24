@@ -67,15 +67,6 @@ extension ArtifactSerializeExt on Artifact {
 
   /// Converts the Artifact object to a JSON-serializable Map.
   Map<String, dynamic> toJson() {
-    return {
-      'font': font,
-      'rows': rows,
-      'cols': cols,
-      'data': matrix.map((_ /* row */) {
-        return List.generate(rows, (y) {
-          return List.generate(cols, (x) => cellGet(x, y) ? '#' : '.').join();
-        });
-      }).toList(),
-    };
+    return {'font': font, 'rows': rows, 'cols': cols, 'data': gridToStrings()};
   }
 }

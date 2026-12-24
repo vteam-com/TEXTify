@@ -8,6 +8,7 @@ import 'package:textify/artifact_serialize.dart';
 import 'package:textify/bands.dart';
 import 'package:textify/artifact_splitting.dart' as splitting;
 import 'package:textify/image_helpers.dart';
+import 'package:textify/models/score_match.dart';
 
 void main() {
   group('Artifact Tests', () {
@@ -350,6 +351,124 @@ void main() {
       final int threshold = splitting.calculateThreshold(histogram);
       // Valleys are 2, 3, 1; minimum is 1
       expect(threshold, 1);
+    });
+  });
+
+  group('Artifact serialization, packing and matching', () {
+    test('toJson writes one string per row and round-trips', () {
+      final Artifact original = Artifact.fromAsciiDefinition(['#..', '.##']);
+      original.font = 'Mono';
+
+      final Map<String, dynamic> json = original.toJson();
+      expect(json['rows'], 2);
+      expect(json['cols'], 3);
+      expect(json['data'], ['#..', '.##']);
+
+      final Artifact decoded = Artifact.fromJson(json);
+      expect(decoded.rows, 2);
+      expect(decoded.font, 'Mono');
+      expect(decoded.hasSameMatrixData(original), isTrue);
+    });
+
+    test('packedBits stores 8 pixels per byte in row-major order', () {
+      // 5x2 = 10 pixels: spans two bytes.
+      final Artifact artifact = Artifact.fromAsciiDefinition([
+        '#...#',
+        '.#..#',
+      ]);
+      // Pixels on: 0, 4, 6, 9 -> byte0 bits 0,4,6 ; byte1 bit 1.
+      expect(artifact.packedBits, [0x51, 0x02]);
+    });
+
+    test('grid changes invalidate packed bits and cached scores', () {
+      final Artifact artifact = Artifact(4, 4);
+      final List<ScoreMatch> scores = [ScoreMatch(character: 'A')];
+
+      void prime() {
+        artifact.packedBits;
+        artifact.cachedScores = scores;
+        artifact.cachedScoresKey = 'key';
+      }
+
+      prime();
+      expect(artifact.packedBits, [0, 0]);
+      artifact.cellSet(0, 0, true);
+      expect(artifact.cachedScores, isNull);
+      expect(artifact.packedBits, [1, 0]);
+
+      prime();
+      artifact.setGrid(Uint8List.fromList(List<int>.filled(16, 1)), 4);
+      expect(artifact.cachedScores, isNull);
+      expect(artifact.cachedScoresKey, '');
+      expect(artifact.packedBits, [0xFF, 0xFF]);
+
+      prime();
+      artifact.setGridFromBools([
+        [false, true],
+      ]);
+      expect(artifact.cachedScores, isNull);
+      expect(artifact.packedBits, [0x02]);
+
+      prime();
+      artifact.clear();
+      expect(artifact.cachedScores, isNull);
+      expect(artifact.packedBits, isEmpty);
+    });
+
+    test('hamming score is shared-on pixels over pixels on in either', () {
+      // 3x3 = 9 pixels: crosses a byte boundary.
+      final Artifact a = Artifact.fromAsciiDefinition(['##.', '...', '..#']);
+      final Artifact b = Artifact.fromAsciiDefinition(['#..', '...', '#.#']);
+      // On in either: (0,0) (1,0) (0,2) (2,2) = 4 ; on in both: (0,0) (2,2).
+      expect(Artifact.hammingDistancePercentageOfTwoArtifacts(a, b), 0.5);
+      expect(Artifact.hammingDistancePercentageOfTwoArtifacts(a, a), 1.0);
+      expect(
+        Artifact.hammingDistancePercentageOfTwoArtifacts(
+          Artifact(3, 3),
+          Artifact(3, 3),
+        ),
+        0.0,
+      );
+      expect(
+        Artifact.hammingDistancePercentageOfTwoArtifacts(a, Artifact(3, 2)),
+        0.0,
+      );
+      expect(
+        Artifact.hammingDistancePercentageOfTwoArtifacts(a, Artifact(2, 3)),
+        0.0,
+      );
+    });
+
+    test('countEnclosedRegions counts holes not touching the edge', () {
+      expect(countEnclosedRegions(Artifact(0, 0)), 0);
+      expect(
+        countEnclosedRegions(
+          Artifact.fromAsciiDefinition([
+            '.......',
+            '.#####.',
+            '.#...#.',
+            '.#####.',
+            '.#...#.',
+            '.#####.',
+            '.......',
+          ]),
+        ),
+        2,
+      );
+      // Opening on the left edge: the background region reaches the border.
+      expect(
+        countEnclosedRegions(
+          Artifact.fromAsciiDefinition(['#####', '.....', '#####']),
+        ),
+        0,
+      );
+      // A hole smaller than the minimum region size is ignored.
+      expect(
+        countEnclosedRegions(
+          Artifact.fromAsciiDefinition(['####', '#..#', '####']),
+        ),
+        0,
+      );
     });
   });
 }

@@ -8,6 +8,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:textify/image_helpers.dart';
+import 'package:textify/models/score_match.dart';
 
 /// Represents a 2D grid of boolean values, primarily used for image processing
 /// and pattern recognition tasks.
@@ -30,6 +31,23 @@ class Artifact {
 
   static const double _sameLineVerticalThreshold = 10.0;
   static const double _defaultRectangleSortThreshold = 5.0;
+
+  static const int _bitIndexMask = 7;
+  static const int _bitIndexShift = 3;
+  static const int _byteValueCount = 256;
+
+  /// Number of set bits for every byte value, used to count pixels in
+  /// [packedBits] a byte at a time.
+  static final Uint8List _bitCountPerByte = _buildBitCountTable();
+
+  /// Builds the per-byte set-bit counts for [_bitCountPerByte].
+  static Uint8List _buildBitCountTable() {
+    final Uint8List table = Uint8List(_byteValueCount);
+    for (int value = 1; value < _byteValueCount; value++) {
+      table[value] = (value & 1) + table[value >> 1];
+    }
+    return table;
+  }
 
   /// Main constructor
   Artifact(this.cols, int rows) {
@@ -203,6 +221,7 @@ class Artifact {
   void clear() {
     cols = 0;
     _matrix = Uint8List(0);
+    _invalidateCachedScores();
   }
 
   /// Counts the number of "on" pixels within an optional rectangle.
@@ -279,6 +298,46 @@ class Artifact {
   /// Cached vertical right line detection (set by ArtifactAnalysisExt).
   bool? cachedVerticalLineRight;
 
+  /// Cached template-match scores (set by Textify).
+  ///
+  /// Cleared whenever the grid changes through [cellSet], [setGrid],
+  /// [setGridFromBools] or [clear]. Writing to [matrix] directly bypasses
+  /// this invalidation.
+  List<ScoreMatch>? cachedScores;
+
+  /// Identifies the inputs that [cachedScores] were computed for.
+  String cachedScoresKey = '';
+
+  /// Grid packed 8 pixels per byte, built on first use by [packedBits].
+  Uint8List? _cachedPackedBits;
+
+  /// The grid packed 8 pixels per byte in row-major order (bit `i % 8` of
+  /// byte `i ~/ 8` is pixel `i`), cached until the grid changes.
+  ///
+  /// Lets [hammingDistancePercentageOfTwoArtifacts] compare 8 pixels per step.
+  Uint8List get packedBits => _cachedPackedBits ??= _packBits();
+
+  /// Packs the grid into a new buffer, 8 pixels per byte.
+  Uint8List _packBits() {
+    final int pixelCount = rows * cols;
+    final Uint8List packed = Uint8List(
+      (pixelCount + _bitIndexMask) >> _bitIndexShift,
+    );
+    for (int i = 0; i < pixelCount; i++) {
+      if (_matrix[i] == _pixelOnValue) {
+        packed[i >> _bitIndexShift] |= 1 << (i & _bitIndexMask);
+      }
+    }
+    return packed;
+  }
+
+  /// Drops the values derived from the grid after a change to it.
+  void _invalidateCachedScores() {
+    cachedScores = null;
+    cachedScoresKey = '';
+    _cachedPackedBits = null;
+  }
+
   /// Area size of the matrix
   int get area => cols * rows;
 
@@ -310,6 +369,7 @@ class Artifact {
   void cellSet(final int x, final int y, bool value) {
     assert(_isValidXY(x, y) == true);
     _matrix[y * cols + x] = value ? _pixelOnValue : _pixelOffValue;
+    _invalidateCachedScores();
   }
 
   /// Determines if this artifact contains content that can be discarded.
@@ -426,6 +486,7 @@ class Artifact {
 
     // Create a deep copy of the grid
     _matrix = Uint8List.fromList(grid);
+    _invalidateCachedScores();
   }
 
   /// Sets the grid of the Artifact object from a 2D list of boolean values.
@@ -446,6 +507,7 @@ class Artifact {
 
     // Create a new Uint8List to store the flattened grid data
     _matrix = Uint8List(input.length * cols);
+    _invalidateCachedScores();
 
     // Copy the input data into the flattened array
     for (int y = 0; y < rows; y++) {
@@ -554,18 +616,19 @@ class Artifact {
       return 0;
     }
 
+    // Pixels "on" in either grid, and pixels "on" in both: compared 8 at a
+    // time on the packed grids (both have the same dimensions here).
     int matchingPixels = 0;
     int totalPixels = 0;
 
-    for (int y = 0; y < inputGrid.rows; y++) {
-      for (int x = 0; x < inputGrid.cols; x++) {
-        if (inputGrid.cellGet(x, y) || templateGrid.cellGet(x, y)) {
-          totalPixels++;
-          if (inputGrid.cellGet(x, y) == templateGrid.cellGet(x, y)) {
-            matchingPixels++;
-          }
-        }
-      }
+    final Uint8List input = inputGrid.packedBits;
+    final Uint8List template = templateGrid.packedBits;
+    final Uint8List bitCount = _bitCountPerByte;
+    for (int i = 0; i < input.length; i++) {
+      final int a = input[i];
+      final int b = template[i];
+      totalPixels += bitCount[a | b];
+      matchingPixels += bitCount[a & b];
     }
 
     if (totalPixels == 0) {

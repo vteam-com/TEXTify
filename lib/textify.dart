@@ -310,7 +310,8 @@ class Textify {
     Artifact inputMatrix,
   ) {
     if (templates.isEmpty) {
-      return const [];
+      // Growable: callers sort the result in place.
+      return <ScoreMatch>[];
     }
 
     // Pre-rank by histogram similarity (cheap: 100 int comparisons each)
@@ -659,11 +660,35 @@ class Textify {
   ///
   /// [artifact] is the normalized character image.
   /// [supportedCharacters] optionally limits matching to specific characters.
-  /// Returns sorted list of match scores, best matches first.
+  /// Returns an unmodifiable list of match scores, best matches first.
+  ///
+  /// Results are cached on the artifact: the refinement passes re-score the
+  /// same unchanged artifacts many times. The cache is dropped when the
+  /// artifact's grid changes or the character definitions are modified.
   List<ScoreMatch> getMatchingScoresOfNormalizedMatrix(
     final Artifact artifact, [
     final String supportedCharacters = '',
   ]) {
+    final String cacheKey =
+        '${characterDefinitions.revision}|$supportedCharacters';
+    final List<ScoreMatch>? cached = artifact.cachedScores;
+    if (cached != null && artifact.cachedScoresKey == cacheKey) {
+      return cached;
+    }
+
+    final List<ScoreMatch> scores = List<ScoreMatch>.unmodifiable(
+      _computeMatchingScores(artifact, supportedCharacters),
+    );
+    artifact.cachedScores = scores;
+    artifact.cachedScoresKey = cacheKey;
+    return scores;
+  }
+
+  /// Scores [artifact] against every qualifying template, without caching.
+  List<ScoreMatch> _computeMatchingScores(
+    final Artifact artifact,
+    final String supportedCharacters,
+  ) {
     final int numberOfEnclosure = artifact.enclosures;
     final bool hasVerticalLineOnTheLeftSide = artifact.verticalLineLeft;
     final bool hasVerticalLineOnTheRightSide = artifact.verticalLineRight;

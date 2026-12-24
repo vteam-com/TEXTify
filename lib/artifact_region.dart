@@ -240,127 +240,93 @@ List<Artifact> _findSubArtifacts(Artifact artifact) {
 /// An enclosed region is a contiguous area of false cells completely
 /// surrounded by true cells. This is useful for character recognition:
 /// e.g. 'O' has one enclosed region, 'B' has two.
+///
+/// Each 4-connected background region is explored once. A region is not
+/// enclosed if it reaches the grid edge, has fewer than
+/// [_minEnclosedRegionSize] cells, or covers less than
+/// [_minEnclosedRegionAreaRatio] of the grid.
 int countEnclosedRegions(final Artifact grid) {
   final int rows = grid.rows;
   final int cols = grid.cols;
+  final int gridArea = rows * cols;
+  if (gridArea == 0) {
+    return 0;
+  }
 
-  final Artifact visited = Artifact(cols, rows);
+  final Uint8List pixels = grid.matrix;
+  final Uint8List visited = Uint8List(gridArea);
+  // Each cell is queued at most once per region, so one buffer the size of
+  // the grid is enough and is reused for every region.
+  final Int32List queue = Int32List(gridArea);
 
   int loopCount = 0;
 
-  for (int y = 0; y < rows; y++) {
-    for (int x = 0; x < cols; x++) {
-      if (!grid.cellGet(x, y) && !visited.cellGet(x, y)) {
-        int regionSize = _exploreRegion(grid, visited, x, y);
-        if (regionSize >= _minEnclosedRegionSize &&
-            _isEnclosedRegion(grid, x, y, regionSize)) {
-          loopCount++;
-        }
+  for (int start = 0; start < gridArea; start++) {
+    if (pixels[start] == _pixelOnValue || visited[start] != _pixelOffValue) {
+      continue;
+    }
+
+    visited[start] = _pixelOnValue;
+    queue[0] = start;
+    int head = 0;
+    int tail = 1;
+    bool touchesEdge = false;
+
+    while (head < tail) {
+      final int index = queue[head++];
+      final int x = index % cols;
+      final int y = index ~/ cols;
+
+      if (x > 0) {
+        tail = _queueBackgroundCell(index - 1, pixels, visited, queue, tail);
+      } else {
+        touchesEdge = true;
       }
+      if (x < cols - 1) {
+        tail = _queueBackgroundCell(index + 1, pixels, visited, queue, tail);
+      } else {
+        touchesEdge = true;
+      }
+      if (y > 0) {
+        tail = _queueBackgroundCell(index - cols, pixels, visited, queue, tail);
+      } else {
+        touchesEdge = true;
+      }
+      if (y < rows - 1) {
+        tail = _queueBackgroundCell(index + cols, pixels, visited, queue, tail);
+      } else {
+        touchesEdge = true;
+      }
+    }
+
+    final int regionSize = tail;
+    final double regionPercentage = regionSize / gridArea;
+    if (regionSize >= _minEnclosedRegionSize &&
+        !touchesEdge &&
+        regionPercentage >= _minEnclosedRegionAreaRatio) {
+      loopCount++;
     }
   }
 
   return loopCount;
 }
 
-/// Explores a connected region of false cells using BFS.
+/// Queues [index] when it is a background cell not yet visited.
 ///
-/// Returns the size of the explored region.
-int _exploreRegion(
-  final Artifact grid,
-  final Artifact visited,
-  final int startX,
-  final int startY,
+/// Returns the new queue tail.
+int _queueBackgroundCell(
+  final int index,
+  final Uint8List pixels,
+  final Uint8List visited,
+  final Int32List queue,
+  final int tail,
 ) {
-  int rows = grid.rows;
-  int cols = grid.cols;
-  Queue<List<int>> queue = Queue();
-  queue.add([startX, startY]);
-  visited.cellSet(startX, startY, true);
-  int regionSize = 0;
-
-  final directions = [
-    [-1, 0],
-    [1, 0],
-    [0, -1],
-    [0, 1],
-  ];
-
-  while (queue.isNotEmpty) {
-    final List<int> current = queue.removeFirst();
-    final int x = current[0], y = current[1];
-    regionSize++;
-
-    for (final List<int> dir in directions) {
-      final int newX = x + dir[0], newY = y + dir[1];
-
-      if (newX >= 0 &&
-          newX < cols &&
-          newY >= 0 &&
-          newY < rows &&
-          !grid.cellGet(newX, newY) &&
-          !visited.cellGet(newX, newY)) {
-        queue.add([newX, newY]);
-        visited.cellSet(newX, newY, true);
-      }
-    }
+  if (pixels[index] == _pixelOnValue || visited[index] != _pixelOffValue) {
+    return tail;
   }
-
-  return regionSize;
-}
-
-/// Determines if a region of false cells is fully enclosed by true cells.
-///
-/// A region is not enclosed if it reaches the grid edge or is too small
-/// relative to the grid area.
-bool _isEnclosedRegion(
-  final Artifact grid,
-  final int startX,
-  final int startY,
-  final int regionSize,
-) {
-  final int rows = grid.rows;
-  final int cols = grid.cols;
-  final Queue<List<int>> queue = Queue();
-  final Set<String> visited = {};
-  queue.add([startX, startY]);
-  visited.add('$startX,$startY');
-  bool isEnclosed = true;
-
-  final List<List<int>> directions = [
-    [-1, 0],
-    [1, 0],
-    [0, -1],
-    [0, 1],
-  ];
-
-  while (queue.isNotEmpty) {
-    final List<int> current = queue.removeFirst();
-    final int x = current[0], y = current[1];
-
-    for (final List<int> dir in directions) {
-      int newX = x + dir[0], newY = y + dir[1];
-
-      if (newX < 0 || newX >= cols || newY < 0 || newY >= rows) {
-        isEnclosed = false;
-        continue;
-      }
-
-      final String key = '$newX,$newY';
-      if (!grid.cellGet(newX, newY) && !visited.contains(key)) {
-        queue.add([newX, newY]);
-        visited.add(key);
-      }
-    }
-  }
-
-  final int gridArea = rows * cols;
-  final double regionPercentage = regionSize / gridArea;
-  if (regionPercentage < _minEnclosedRegionAreaRatio) {
-    isEnclosed = false;
-  }
-
-  return isEnclosed;
+  visited[index] = _pixelOnValue;
+  queue[tail] = index;
+  return tail + 1;
 }
 
 /// Extension that adds region convenience methods to [Artifact].

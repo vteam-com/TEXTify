@@ -24,19 +24,21 @@ const double _slotPitchRatio = 1.25;
 /// slot more than one pitch marks it.
 const double _monospaceSpacedPitchRatio = 1.5;
 
-/// Centre distances of adjacent slots on a monospace line spread over at
-/// most this fraction of the pitch.
-const double _monospaceMaxPitchSpread = 0.2;
+/// Glyph widths must vary over at least this fraction of the pitch for a
+/// line to show whether its centre distances follow them. Nearly equal
+/// widths prove nothing either way.
+const double _monospaceMinWidthSpread = 0.15;
 
-/// On a monospace line, glyph widths vary while slot centres do not: edge
-/// gaps must spread at least this many times wider than centre distances.
-/// Proportional capitals of similar widths spread both about equally.
-const double _monospaceMinGapSpreadRatio = 2.0;
+/// In proportional text a centre distance grows with the widths of the two
+/// glyphs (slope 1: the gap between them stays put); on a monospace line it
+/// stays at the pitch (slope 0). Halfway between tells them apart.
+const double _monospaceMaxWidthSlope = 0.5;
 
-/// Narrow glyphs give a monospace line away by the blank around them: edge
-/// gaps must spread over at least this fraction of the pitch. Glyphs of
-/// nearly equal widths leave only pixel noise, which proves nothing.
-const double _monospaceMinGapSpread = 0.25;
+/// Every glyph centre of a monospace line lies within this fraction of the
+/// pitch from one regular grid; an asymmetric glyph (`j`, `(`) only moves
+/// its own centre. A proportional word space, a fraction of a slot, shifts
+/// every glyph after it off the grid.
+const double _monospaceMaxGridError = 0.2;
 
 /// Fewer adjacent slots than this cannot show a monospace line.
 const int _monospaceMinSlotPairs = 4;
@@ -60,9 +62,7 @@ class _GlyphPair {
   int rightIndex = 0;
 
   /// Horizontal distance between the centres of [left] and [right].
-  double get centerDistance =>
-      (right.rectFound.left + right.rectFound.right) / _half -
-      (left.rectFound.left + left.rectFound.right) / _half;
+  double get centerDistance => _center(right) - _center(left);
 
   /// Blank columns between the edges of [left] and [right].
   int get gap => right.rectFound.left - left.rectFound.right;
@@ -90,9 +90,13 @@ bool reconcileFixedPitchSpaces(final Band band) {
   final List<Artifact> spacesToRemove = <Artifact>[];
   final List<_GlyphPair> pairsToSpace = <_GlyphPair>[];
 
+  final List<Artifact> glyphs = <Artifact>[
+    pairs.first.left,
+    for (final _GlyphPair pair in pairs) pair.right,
+  ];
   final double? pitch = monospacePitch(
-    pairs.map((p) => p.centerDistance).toList(),
-    pairs.map((p) => p.gap).toList(),
+    glyphs.map(_center).toList(),
+    glyphs.map((glyph) => glyph.rectFound.width).toList(),
   );
   if (pitch != null) {
     for (final _GlyphPair pair in pairs) {
@@ -140,57 +144,59 @@ bool reconcileFixedPitchSpaces(final Band band) {
 /// Returns the slot pitch of a monospace line, or null when the line is not
 /// shown to be monospace.
 ///
-/// [centerDistances] and [gaps] describe each pair of neighbouring glyphs,
-/// spaced or not. The pitch is their median centre distance; pairs within
-/// [_slotPitchRatio] pitches of each other sit in adjacent slots. The line is
-/// monospace when those slot centres stay close to the pitch while their
-/// edge gaps spread much wider, over a good part of a slot: glyphs of
-/// different widths in equal slots.
-double? monospacePitch(
-  final List<double> centerDistances,
-  final List<int> gaps,
-) {
-  if (centerDistances.length < _monospaceMinSlotPairs) {
+/// [centers] and [widths] describe the line's glyphs from left to right.
+/// Neighbours less than [_slotPitchRatio] median steps apart sit in adjacent
+/// slots. The line is monospace when, over those neighbours, the centre
+/// distance does not grow with the glyph widths, and when every centre lies
+/// on one regular grid; the pitch is that grid's step.
+double? monospacePitch(final List<double> centers, final List<int> widths) {
+  if (centers.length <= _monospaceMinSlotPairs) {
     return null;
   }
-  final double pitch = _median(centerDistances);
-  if (pitch <= 0) {
-    return null;
-  }
-
-  double minCenter = double.infinity;
-  double maxCenter = double.negativeInfinity;
-  int minGap = 0;
-  int maxGap = 0;
-  int slotPairs = 0;
-  for (int i = 0; i < centerDistances.length; i++) {
-    final double distance = centerDistances[i];
-    if (distance > pitch * _slotPitchRatio) {
-      continue;
-    }
-    final int gap = gaps[i];
-    if (slotPairs == 0) {
-      minGap = gap;
-      maxGap = gap;
-    }
-    slotPairs++;
-    minCenter = distance < minCenter ? distance : minCenter;
-    maxCenter = distance > maxCenter ? distance : maxCenter;
-    minGap = gap < minGap ? gap : minGap;
-    maxGap = gap > maxGap ? gap : maxGap;
-  }
-  if (slotPairs < _monospaceMinSlotPairs) {
+  final List<double> steps = <double>[
+    for (int i = 1; i < centers.length; i++) centers[i] - centers[i - 1],
+  ];
+  final double step = _median(steps);
+  if (step <= 0) {
     return null;
   }
 
-  final double centerSpread = maxCenter - minCenter;
-  final int gapSpread = maxGap - minGap;
-  if (centerSpread > pitch * _monospaceMaxPitchSpread) {
+  final List<double> slotSteps = <double>[];
+  final List<double> slotWidths = <double>[];
+  for (int i = 1; i < centers.length; i++) {
+    if (steps[i - 1] <= step * _slotPitchRatio) {
+      slotSteps.add(steps[i - 1]);
+      slotWidths.add((widths[i - 1] + widths[i]) / _half);
+    }
+  }
+  if (slotSteps.length < _monospaceMinSlotPairs) {
     return null;
   }
-  if (gapSpread < centerSpread * _monospaceMinGapSpreadRatio ||
-      gapSpread < pitch * _monospaceMinGapSpread) {
+  final List<double> sortedWidths = List<double>.from(slotWidths)..sort();
+  if (sortedWidths.last - sortedWidths.first <
+      step * _monospaceMinWidthSpread) {
     return null;
+  }
+  if (_slope(slotWidths, slotSteps) > _monospaceMaxWidthSlope) {
+    return null;
+  }
+
+  // Number the slots, then fit one grid through all the centres.
+  final List<double> slots = <double>[0];
+  for (final double distance in steps) {
+    final int slotCount = (distance / step).round();
+    if (slotCount < 1) {
+      return null;
+    }
+    slots.add(slots.last + slotCount);
+  }
+  final double pitch = _slope(slots, centers);
+  final double origin = _mean(centers) - pitch * _mean(slots);
+  for (int i = 0; i < centers.length; i++) {
+    final double error = centers[i] - (origin + pitch * slots[i]);
+    if (error.abs() > pitch * _monospaceMaxGridError) {
+      return null;
+    }
   }
   return pitch;
 }
@@ -237,6 +243,26 @@ List<_GlyphPair> _glyphPairs(final Band band) {
   }
   return pairs;
 }
+
+/// Horizontal centre of [artifact].
+double _center(final Artifact artifact) =>
+    (artifact.rectFound.left + artifact.rectFound.right) / _half;
+
+/// Least-squares slope of [ys] over [xs], or 0 when [xs] do not vary.
+double _slope(final List<double> xs, final List<double> ys) {
+  final double meanX = _mean(xs);
+  final double meanY = _mean(ys);
+  double covariance = 0;
+  double variance = 0;
+  for (int i = 0; i < xs.length; i++) {
+    covariance += (xs[i] - meanX) * (ys[i] - meanY);
+    variance += (xs[i] - meanX) * (xs[i] - meanX);
+  }
+  return variance == 0 ? 0 : covariance / variance;
+}
+
+double _mean(final List<double> values) =>
+    values.reduce((a, b) => a + b) / values.length;
 
 double _median(final List<double> values) {
   final List<double> sorted = List<double>.from(values)..sort();

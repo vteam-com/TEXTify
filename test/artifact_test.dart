@@ -471,4 +471,47 @@ void main() {
       );
     });
   });
+
+  group('hasTopHeavyHorizontalBar', () {
+    test('finds the bar of a slab-serif T over its narrower foot', () {
+      // The foot serif spans 7 of the bar's 11 columns.
+      expect(
+        Artifact.fromAsciiDefinition([
+          '###########',
+          '###########',
+          '#...###...#',
+          '....###....',
+          '....###....',
+          '....###....',
+          '....###....',
+          '....###....',
+          '....###....',
+          '....###....',
+          '..#######..',
+          '..#######..',
+        ]).hasTopHeavyHorizontalBar(),
+        isTrue,
+      );
+    });
+
+    test('finds no top-heavy bar on an I with matching serifs', () {
+      expect(
+        Artifact.fromAsciiDefinition([
+          '#######',
+          '#######',
+          '..###..',
+          '..###..',
+          '..###..',
+          '..###..',
+          '..###..',
+          '..###..',
+          '..###..',
+          '..###..',
+          '#######',
+          '#######',
+        ]).hasTopHeavyHorizontalBar(),
+        isFalse,
+      );
+    });
+  });
 }

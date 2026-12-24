@@ -45,42 +45,73 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('monospacePitch', () {
+    /// Centres of glyphs in [slots] of a 20-column pitch.
+    List<double> onGrid(List<int> slots) =>
+        slots.map((slot) => slot * 20.0 + 10).toList();
+
     test('finds the pitch of glyphs of mixed widths in equal slots', () {
       // A narrow glyph keeps its slot: its gaps widen, centres do not move.
+      // Slot 5 is empty: a word space.
       expect(
-        monospacePitch([20, 20, 21, 20, 19, 40], [6, 5, 11, 11, 6, 26]),
-        20,
+        monospacePitch(onGrid([0, 1, 2, 3, 4, 6]), [6, 14, 4, 16, 10, 12]),
+        closeTo(20, 1e-9),
       );
     });
 
-    test('rejects proportional capitals of similar widths', () {
-      // Gaps spread no wider than centre distances: widths, not slots.
+    test('tolerates an asymmetric glyph off its slot centre', () {
+      final List<double> centers = onGrid([0, 1, 2, 3, 4, 5]);
+      centers[2] += 3;
+      expect(monospacePitch(centers, [6, 14, 4, 16, 10, 12]), isNotNull);
+    });
+
+    test('rejects proportional capitals whose distances follow widths', () {
+      // A constant 4-column gap: each centre distance grows with the widths.
+      const List<int> widths = [10, 20, 12, 22, 14, 18];
+      final List<double> centers = <double>[];
+      double left = 0;
+      for (final int width in widths) {
+        centers.add(left + width / 2);
+        left += width + 4;
+      }
+      expect(monospacePitch(centers, widths), isNull);
+    });
+
+    test('rejects glyphs too alike in width to show slots', () {
       expect(
-        monospacePitch([19, 21, 20, 22, 20, 27], [2, 4, 3, 5, 3, 10]),
-        isNull,
-      );
-      expect(monospacePitch([20, 20, 20, 20, 30], [4, 4, 4, 4, 14]), isNull);
-      // Pixel noise in near-equal widths is no sign of slots either.
-      expect(
-        monospacePitch(
-          [19.5, 25.5, 19.5, 20, 25.5, 19.5],
-          [4, 10, 3, 4, 10, 4],
-        ),
+        monospacePitch(onGrid([0, 1, 2, 3, 4, 5]), [10, 10, 11, 10, 11, 10]),
         isNull,
       );
     });
 
-    test('rejects centres that wander off a common pitch', () {
-      expect(monospacePitch([14, 18, 20, 22, 24], [2, 6, 8, 10, 12]), isNull);
+    test('rejects centres that drift off one grid', () {
+      // Wide glyphs 20 apart, then narrow ones 24 apart: each step is one
+      // slot, but no single pitch fits them all.
+      final List<double> centers = <double>[
+        for (int i = 0; i < 6; i++) 10.0 + 20 * i,
+        for (int i = 1; i <= 6; i++) 110.0 + 24 * i,
+      ];
+      final List<int> widths = <int>[
+        for (int i = 0; i < 6; i++) 16,
+        for (int i = 0; i < 6; i++) 6,
+      ];
+      expect(monospacePitch(centers, widths), isNull);
     });
 
     test('needs enough adjacent slots', () {
-      expect(monospacePitch([20, 20, 20], [3, 9, 3]), isNull);
-      expect(monospacePitch([10, 10, 10, 100], [1, 5, 1, 90]), isNull);
+      expect(monospacePitch(onGrid([0, 1, 2, 3]), [3, 9, 3, 9]), isNull);
+      expect(monospacePitch(onGrid([0, 1, 2, 3, 8]), [3, 9, 3, 9, 3]), isNull);
     });
 
     test('rejects overlapping glyphs', () {
-      expect(monospacePitch([0, 0, 0, 0], [-4, -2, -4, -2]), isNull);
+      expect(monospacePitch([0, 0, 0, 0, 0], [4, 2, 4, 2, 4]), isNull);
+      // Two glyphs a fraction of a slot apart cannot each own a slot.
+      expect(
+        monospacePitch(
+          <double>[10, 30, 50, 70, 90, 92],
+          [6, 14, 4, 16, 10, 30],
+        ),
+        isNull,
+      );
     });
   });
 
@@ -271,6 +302,29 @@ void main() {
 
       expect(band.wordGapThreshold, 6);
       expect(band.spacesCount, 0);
+    });
+
+    test('reads no word space where letter gaps only grow gradually', () {
+      // Arial capitals at 40 px with letter spacing: straight sides (`H I`)
+      // sit 11 columns apart, round and slanted ones 4 to 10.
+      final Band band = inkedBand(30, [
+        6, 7, 8, 9, 9, 7, 9, 11, 8, 10, 7, 8, 9, //
+        9, 8, 7, 8, 6, 7, 7, 7, 4, 5, 5, 5,
+      ]);
+      band.identifySpacesInBand();
+
+      expect(band.spacesCount, 0);
+      expect(band.wordGapThreshold, 12);
+    });
+
+    test('moves the word gap up to where word gaps stand apart', () {
+      // A third of the gaps times 1.6 is 5, inside the letter gaps; the
+      // 8-column gaps stand apart from the widest letter gap, 5.
+      final Band band = inkedBand(12, [2, 3, 2, 8, 4, 3, 5, 2, 8, 4, 3]);
+      band.identifySpacesInBand();
+
+      expect(band.wordGapThreshold, 7);
+      expect(band.spacesCount, 2);
     });
   });
 

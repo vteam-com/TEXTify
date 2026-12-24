@@ -15,7 +15,7 @@ const double _stemThresholdRatio = 0.8;
 const double _thresholdLinePercentage = 0.7;
 const double _horizontalBarRegionRatio = 0.25;
 const double _topBarCoverageRatio = 0.75;
-const double _bottomToTopBarMaxRatio = 0.55;
+const double _bottomToTopBarMaxRatio = 0.8;
 
 /// Which side of the artifact to check for a vertical line.
 enum _VerticalLineSide { left, right }

@@ -298,6 +298,10 @@ class Textify {
   /// Maximum number of candidates to run full Hamming comparison on.
   static const int _histogramTopK = 15;
 
+  /// Candidates ranked by their best font's histogram that join the top-K
+  /// by average when they are not already among them.
+  static const int _bestFontTopK = 5;
+
   /// Confidence threshold below which the fallback expansion runs.
   static const double _histogramFallbackThreshold = 0.6;
 
@@ -335,17 +339,55 @@ class Textify {
     final List<int> inputRowHist = _rowHistogram(inputMatrix);
 
     final List<_HistogramRankedCandidate> ranked = [];
+    final List<_HistogramRankedCandidate> rankedByFont = [];
     for (int i = 0; i < templates.length; i++) {
-      final double histScore = templates[i].histogramSimilarity(
-        inputColHist,
-        inputRowHist,
+      ranked.add(
+        _HistogramRankedCandidate(
+          index: i,
+          histScore: templates[i].histogramSimilarity(
+            inputColHist,
+            inputRowHist,
+          ),
+        ),
       );
-      ranked.add(_HistogramRankedCandidate(index: i, histScore: histScore));
+      rankedByFont.add(
+        _HistogramRankedCandidate(
+          index: i,
+          histScore: templates[i].bestFontHistogramSimilarity(
+            inputColHist,
+            inputRowHist,
+          ),
+        ),
+      );
     }
     ranked.sort((a, b) => b.histScore.compareTo(a.histScore));
+    rankedByFont.sort((a, b) => b.histScore.compareTo(a.histScore));
 
-    // Run Hamming on top-K candidates
-    final int firstBatch = min(_histogramTopK, ranked.length);
+    // Run Hamming on the top-K candidates by their fonts' average histogram,
+    // joined by the best few by their closest font's: a font with a
+    // distinctive shape (a slab-serif `I`) can be far from its character's
+    // average.
+    final Set<int> firstIndices = <int>{
+      for (final _HistogramRankedCandidate c in ranked.take(_histogramTopK))
+        c.index,
+    };
+    final List<_HistogramRankedCandidate> byFontOnly = rankedByFont
+        .take(_bestFontTopK)
+        .where((c) => !firstIndices.contains(c.index))
+        .toList();
+    final int averageBatch = min(_histogramTopK, ranked.length);
+    ranked.insertAll(averageBatch, byFontOnly);
+    final Set<int> byFontIndices = byFontOnly.map((c) => c.index).toSet();
+    for (
+      int i = ranked.length - 1;
+      i >= averageBatch + byFontOnly.length;
+      i--
+    ) {
+      if (byFontIndices.contains(ranked[i].index)) {
+        ranked.removeAt(i);
+      }
+    }
+    final int firstBatch = averageBatch + byFontOnly.length;
     final List<ScoreMatch> scores = _hammingScoreBatch(
       templates,
       inputMatrix,

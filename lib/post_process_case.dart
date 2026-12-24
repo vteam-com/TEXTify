@@ -21,7 +21,6 @@ const int _titleCasePreserveLowerTokenMaxLength = 2;
 const int _shortUppercaseDictionaryTokenLength = 2;
 const int _sentenceLikeLowercaseTokenMinCount = 2;
 const int _sentenceLikeTitleCaseTokenMaxCount = 1;
-const int _longLowercaseProseMinTokens = 6;
 const int _longLowercaseProseMinLetters = 24;
 const int _structuredFieldLabelMaxWords = 3;
 const int _structuredFieldValueMinWords = 2;
@@ -211,7 +210,6 @@ String normalizeLineCase(String line) {
     final String lowercased = line.toLowerCase();
     if (shouldPreserveLongLowercaseProse(
       line,
-      minTokens: _longLowercaseProseMinTokens,
       minLetters: _longLowercaseProseMinLetters,
     )) {
       return lowercased;

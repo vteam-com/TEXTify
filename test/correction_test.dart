@@ -131,6 +131,10 @@ void main() {
     test('normalizeCasing handles different casing patterns', () {
       expect(normalizeCasingOfParagraph('hello world'), 'Hello world');
       expect(
+        normalizeCasingOfParagraph('abcdefghijklmnopqrstuvwxyz'),
+        'abcdefghijklmnopqrstuvwxyz',
+      );
+      expect(
         normalizeCasingOfParagraph(
           'the quick brown fox jumps over the lazy dog',
         ),

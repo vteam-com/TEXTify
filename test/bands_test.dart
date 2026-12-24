@@ -575,6 +575,25 @@ void main() {
     });
   });
 
+  group('separatedSpaceThreshold', () {
+    test('keeps a threshold whose word gaps stand apart', () {
+      expect(Band.separatedSpaceThreshold([4, 5, 10], 8), 8);
+    });
+
+    test('keeps a threshold with no letter gap or no word gap', () {
+      expect(Band.separatedSpaceThreshold([4, 5], 8), 8);
+      expect(Band.separatedSpaceThreshold([9, 10], 8), 8);
+    });
+
+    test('moves a threshold that cuts a continuum to the next break', () {
+      expect(Band.separatedSpaceThreshold([4, 5, 6, 7, 11], 6), 9);
+    });
+
+    test('rises above every gap when none stands apart', () {
+      expect(Band.separatedSpaceThreshold([4, 5, 6, 7], 6), 8);
+    });
+  });
+
   group('insertArtifactForSpace', () {
     test('inserts a space artifact at the given index', () {
       final Band band = Band();

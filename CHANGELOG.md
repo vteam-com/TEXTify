@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - `band_spacing.dart`: `reconcileFixedPitchSpaces` re-decides a recognized line's spaces where its glyphs sit on a fixed pitch, and `monospacePitch` tells a monospace line (glyphs of different widths in equal slots) from proportional text.
 - `Band.insertSpaceAt`: inserts a space artifact into the blank between two artifacts, however narrow.
 - `Band.wordGapThreshold`: the narrowest gap read as a word space when the band's spaces were detected.
+- `CharacterDefinition.bestFontHistogramSimilarity`: the histogram similarity of the character's closest template font, and `clearHistogramCache` to refresh cached histograms after its matrices change.
 - `tool/update_font_templates_test.dart` renders at 40 px (smoother templates), includes Courier (Courier Prime), keeps the indented JSON layout, and takes `TEMPLATE_SET=letters|digits|symbols|all`, `TEMPLATE_CHARS`, `TEMPLATE_FONTS` and `TEMPLATE_MODE=images|flags`.
 
 ### Changed
@@ -23,7 +24,16 @@ All notable changes to this project will be documented in this file.
 - Recognition: stacked glyphs (`:`, `;`, `i`, `!`, `=`) are compared with templates of the same shape, lowercase/uppercase twins (`c o s u v w x z`) are cased by height, punctuation is ranked by its best template font, and the duplicate `-` template is removed. Raw (pre-post-processing) reads improve; OCR eval stays at 100%.
 - Spacing: a narrow glyph in a fixed-width slot is no longer framed by spaces. On monospace lines a space is kept only where glyph centres are more than one slot apart (`57 . 48` → `57.48`, `2022 . 05 . 05` → `2022.05.05`); between tabular digits a space is dropped when the gap, less the blank a narrower digit leaves in its slot, is under the line's word gap (`941 05` → `94105`). Spaces added while assembling a line are now space artifacts, so a band's artifacts spell its line. Raw (pre-post-processing) reads improve; OCR eval stays at 100%.
 - Spacing in small text: the narrowest word gap is a third of the line's tallest glyph instead of a fixed 6 columns, never more (`Name:John` → `Name: John` at 12 px; text 16 px and taller is unchanged). A mark tied with a digit reading beside a digit reads as the digit (`]5` → `15`).
+- Monospace lines are recognized from glyph geometry: a line is monospace when its centre distances do not grow with glyph widths and every centre sits on one regular grid. Courier New with letter spacing is now detected, so its stray spaces go and its word spaces stay (`abcde fghij` → `abcdefghij`, `() {} []` → `(){}[]`).
+- Spacing in proportional text: when a line's gaps grow gradually with no clear jump, a word space must be at least 1.5 times the widest gap left between letters; otherwise the threshold moves up to the next such break, or there is no space. Straight-sided pairs no longer read as words apart (Arial `ABCDEFGH IJKL` → `ABCDEFGHIJKL`, Times `() {} []` → `(){}[]`). `Band.separatedSpaceThreshold` exposes the rule.
+- Recognition: template candidates are pre-ranked by their closest font as well as by the average of all fonts, so a font-specific shape (Courier's slab-serif `I` and `l`) is scored instead of dropped (`ABCDEFGHT` → `ABCDEFGHI`, `kimn` → `klmn`). A `T` whose foot serif spans up to 0.8 of its top bar is no longer re-read as `I`; an `I` has serifs of equal width.
+- Casing: a line of 24 or more letters all read lowercase stays lowercase however few words it has (`abcdefghijklmnopqrstuvwxyz` was sentence-cased to `Abcdefghijklmnopqrstuvwxyz`).
+- Histogram pre-ranking compares each template in one pass over typed lists, which pays for scoring every template font.
 - `normalizeNumericGaps` no longer inserts a decimal point before a number that already has one (`3 l2.99` stayed two numbers instead of becoming `3.12.99`).
+
+### Fixed
+
+- `CharacterDefinitions.upsertTemplate` refreshes the cached histograms of a character it updates, so pre-ranking no longer uses its old templates.
 
 ### Example
 

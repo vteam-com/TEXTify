@@ -18,7 +18,6 @@ const int _maxDictionaryFallbackDistance = 1;
 const int _minFallbackCorrectionLength = 4;
 const int _restoredAcronymMinLetters = 3;
 const int _shortAcronymPhraseMaxWords = 4;
-const int _longLowercaseSentenceMinTokens = 6;
 const int _longLowercaseSentenceMinLetters = 24;
 const int _structuredUpperValueMaxWords = 2;
 const int _structuredUpperValueMaxLength = 3;
@@ -855,7 +854,6 @@ String normalizeCasingOfSentence(final String sentence) {
   final int offset = sentence.length - trimmed.length;
   if (shouldPreserveLongLowercaseProse(
     trimmed,
-    minTokens: _longLowercaseSentenceMinTokens,
     minLetters: _longLowercaseSentenceMinLetters,
   )) {
     return sentence.substring(0, offset) + trimmed.toLowerCase();

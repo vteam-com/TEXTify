@@ -39,6 +39,13 @@ class Band {
   static const double _spaceMinWidthRatio = 0.3;
   static const double _spaceGapJumpRatio = 1.8;
 
+  // Without a clear jump in a line's gaps, a percentile threshold can cut
+  // through the letter gaps themselves: glyphs with straight sides (`H I`)
+  // sit wider apart than round or slanted ones. A word space adds a whole
+  // space glyph to the letter gap, so it stands at least half again as wide
+  // as the widest gap between letters.
+  static const double _minWordToLetterGapRatio = 1.5;
+
   // A word space is a third of an em or wider and capitals stand about two
   // thirds of an em: the narrowest word gap is about a third of the tallest
   // glyph. Small text lowers the minimum below the columns that were always
@@ -782,7 +789,36 @@ class Band {
     final int baseGap = gaps[gaps.length ~/ 3];
     final int thresholdFromGaps = (baseGap * _spaceMedianMultiplier).round();
     final int thresholdFromWidth = (averageWidth * _spaceMinWidthRatio).round();
-    return max(_minSpaceWidth, max(thresholdFromGaps, thresholdFromWidth));
+    return separatedSpaceThreshold(
+      gaps,
+      max(_minSpaceWidth, max(thresholdFromGaps, thresholdFromWidth)),
+    );
+  }
+
+  /// Returns [threshold] when the gaps it reads as word spaces stand apart
+  /// from the gaps it leaves between letters, or the next threshold that
+  /// does.
+  ///
+  /// [sortedGaps] are the line's gaps, smallest first. Word gaps stand apart
+  /// when the narrowest is at least [_minWordToLetterGapRatio] times the
+  /// widest letter gap. When [threshold] cuts a continuum, it moves up to
+  /// the midpoint of the next such break; without one, above every gap.
+  static int separatedSpaceThreshold(List<int> sortedGaps, int threshold) {
+    final int firstWordGap = sortedGaps.indexWhere((gap) => gap >= threshold);
+    if (firstWordGap <= 0) {
+      // No word gap, or no letter gap to tell them from.
+      return threshold;
+    }
+    for (int i = firstWordGap; i < sortedGaps.length; i++) {
+      final int letterGap = sortedGaps[i - 1];
+      final int wordGap = sortedGaps[i];
+      if (wordGap >= letterGap * _minWordToLetterGapRatio) {
+        return i == firstWordGap
+            ? threshold
+            : ((letterGap + wordGap) / _gapMidpointDivisor).round();
+      }
+    }
+    return sortedGaps.last + 1;
   }
 
   /// Inserts a space artifact at [index], between the artifacts now at

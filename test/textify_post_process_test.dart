@@ -23,6 +23,18 @@ void main() {
       );
       expect(result, 'the quick brown fox jumps over the lazy dog');
     });
+
+    test('a long lowercase run stays lowercase however few words it has', () {
+      expect(
+        postProcessText('abcdefghijklmnopqrstuvwxyz', applyDictionary: false),
+        'abcdefghijklmnopqrstuvwxyz',
+      );
+      // Too few letters to trust: sentence case still applies.
+      expect(
+        postProcessText('the end is near', applyDictionary: false),
+        'The end is near',
+      );
+    });
   });
 
   group('punctuation spacing normalization', () {

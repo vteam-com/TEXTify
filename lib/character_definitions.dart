@@ -226,6 +226,7 @@ class CharacterDefinitions {
         found.matrices[existingMatrixIndex] = matrix;
       }
       _dedupeMatrices(found.matrices);
+      found.clearHistogramCache();
       _cachedJsonString = '';
       _revision++;
       return false;

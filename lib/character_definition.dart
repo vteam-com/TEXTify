@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:textify/artifact.dart';
 import 'package:textify/artifact_serialize.dart';
@@ -153,12 +154,18 @@ class CharacterDefinition {
   /// Cached average row histogram (pixel count per row) across all templates.
   List<double>? _cachedRowHistogram;
 
+  /// Cached column histogram of each template matrix, in [matrices] order.
+  List<List<double>>? _cachedMatrixColHistograms;
+
+  /// Cached row histogram of each template matrix, in [matrices] order.
+  List<List<double>>? _cachedMatrixRowHistograms;
+
   /// Returns the average column histogram across all template matrices.
   ///
   /// Each entry is the average pixel count at that column position.
   /// Lazily computed and cached.
   List<double> get averageColHistogram {
-    return _cachedColHistogram ??= _computeAverageHistogram(true);
+    return _cachedColHistogram ??= _average(_matrixColHistograms);
   }
 
   /// Returns the average row histogram across all template matrices.
@@ -166,46 +173,63 @@ class CharacterDefinition {
   /// Each entry is the average pixel count at that row position.
   /// Lazily computed and cached.
   List<double> get averageRowHistogram {
-    return _cachedRowHistogram ??= _computeAverageHistogram(false);
+    return _cachedRowHistogram ??= _average(_matrixRowHistograms);
   }
 
-  /// Computes the average histogram across all template matrices.
-  ///
-  /// When [isColumn] is true, returns column-wise pixel counts (per-column).
-  /// When false, returns row-wise pixel counts (per-row).
-  List<double> _computeAverageHistogram(bool isColumn) {
-    if (matrices.isEmpty) {
-      return const [];
-    }
+  /// Drops the cached histograms; call after changing [matrices].
+  void clearHistogramCache() {
+    _cachedColHistogram = null;
+    _cachedRowHistogram = null;
+    _cachedMatrixColHistograms = null;
+    _cachedMatrixRowHistograms = null;
+  }
 
+  List<List<double>> get _matrixColHistograms => _cachedMatrixColHistograms ??=
+      <List<double>>[for (final Artifact m in matrices) _histogram(m, true)];
+
+  List<List<double>> get _matrixRowHistograms => _cachedMatrixRowHistograms ??=
+      <List<double>>[for (final Artifact m in matrices) _histogram(m, false)];
+
+  /// Pixel counts of [m] per column when [isColumn], else per row, over the
+  /// template size.
+  static List<double> _histogram(Artifact m, bool isColumn) {
     final int size = isColumn ? templateWidth : templateHeight;
-    final List<double> avgHist = List<double>.filled(size, 0);
-
-    for (final Artifact m in matrices) {
-      for (int i = 0; i < size; i++) {
-        int count = 0;
-        if (isColumn) {
-          for (int y = 0; y < m.rows; y++) {
-            if (i < m.cols && m.cellGet(i, y)) {
-              count++;
-            }
-          }
-        } else {
-          for (int x = 0; x < m.cols; x++) {
-            if (i < m.rows && m.cellGet(x, i)) {
-              count++;
-            }
+    final Float64List hist = Float64List(size);
+    for (int i = 0; i < size; i++) {
+      int count = 0;
+      if (isColumn) {
+        for (int y = 0; y < m.rows; y++) {
+          if (i < m.cols && m.cellGet(i, y)) {
+            count++;
           }
         }
-        avgHist[i] += count;
+      } else {
+        for (int x = 0; x < m.cols; x++) {
+          if (i < m.rows && m.cellGet(x, i)) {
+            count++;
+          }
+        }
+      }
+      hist[i] = count.toDouble();
+    }
+    return hist;
+  }
+
+  /// Entry-wise average of [histograms], or empty when there are none.
+  static List<double> _average(List<List<double>> histograms) {
+    if (histograms.isEmpty) {
+      return const [];
+    }
+    final Float64List average = Float64List(histograms.first.length);
+    for (final List<double> hist in histograms) {
+      for (int i = 0; i < average.length; i++) {
+        average[i] += hist[i];
       }
     }
-
-    for (int i = 0; i < size; i++) {
-      avgHist[i] /= matrices.length;
+    for (int i = 0; i < average.length; i++) {
+      average[i] /= histograms.length;
     }
-
-    return avgHist;
+    return average;
   }
 
   /// Computes histogram similarity between this template and an input artifact.
@@ -213,28 +237,52 @@ class CharacterDefinition {
   /// Returns a value between 0.0 and 1.0, where 1.0 is a perfect match.
   /// Uses L1 (Manhattan) distance normalized by the max possible distance.
   double histogramSimilarity(List<int> inputColHist, List<int> inputRowHist) {
-    final List<double> templateCol = averageColHistogram;
-    final List<double> templateRow = averageRowHistogram;
+    return _similarity(
+      averageColHistogram,
+      averageRowHistogram,
+      inputColHist,
+      inputRowHist,
+    );
+  }
 
+  /// The best [histogramSimilarity] of a single template font.
+  ///
+  /// A font with a distinctive shape (a serif `I` among bar-shaped ones)
+  /// matches its own glyphs much better than the average of all fonts does.
+  double bestFontHistogramSimilarity(
+    List<int> inputColHist,
+    List<int> inputRowHist,
+  ) {
+    final List<List<double>> cols = _matrixColHistograms;
+    final List<List<double>> rows = _matrixRowHistograms;
+    double best = 0;
+    for (int i = 0; i < cols.length; i++) {
+      best = max(
+        best,
+        _similarity(cols[i], rows[i], inputColHist, inputRowHist),
+      );
+    }
+    return best;
+  }
+
+  static double _similarity(
+    List<double> templateCol,
+    List<double> templateRow,
+    List<int> inputColHist,
+    List<int> inputRowHist,
+  ) {
     if (templateCol.isEmpty || templateRow.isEmpty) {
       return 0.0;
     }
 
-    double colDistance = 0;
-    double colMax = 0;
-    final int colLen = min(inputColHist.length, templateCol.length);
-    for (int i = 0; i < colLen; i++) {
-      colDistance += (inputColHist[i] - templateCol[i]).abs();
-      colMax += max(inputColHist[i].toDouble(), templateCol[i]);
-    }
-
-    double rowDistance = 0;
-    double rowMax = 0;
-    final int rowLen = min(inputRowHist.length, templateRow.length);
-    for (int i = 0; i < rowLen; i++) {
-      rowDistance += (inputRowHist[i] - templateRow[i]).abs();
-      rowMax += max(inputRowHist[i].toDouble(), templateRow[i]);
-    }
+    final (double colDistance, double colMax) = _distanceAndMax(
+      inputColHist,
+      templateCol,
+    );
+    final (double rowDistance, double rowMax) = _distanceAndMax(
+      inputRowHist,
+      templateRow,
+    );
 
     final double totalMax = colMax + rowMax;
     if (totalMax == 0) {
@@ -242,6 +290,32 @@ class CharacterDefinition {
     }
 
     return 1.0 - ((colDistance + rowDistance) / totalMax);
+  }
+
+  /// The L1 distance between [input] and [template] over their common
+  /// length, and the sum of their entry-wise maxima.
+  ///
+  /// Runs for every template font of every character on every glyph: one
+  /// comparison gives both the difference and the larger entry.
+  static (double, double) _distanceAndMax(
+    List<int> input,
+    List<double> template,
+  ) {
+    double distance = 0;
+    double sumOfMax = 0;
+    final int length = min(input.length, template.length);
+    for (int i = 0; i < length; i++) {
+      final double value = input[i].toDouble();
+      final double reference = template[i];
+      if (value > reference) {
+        distance += value - reference;
+        sumOfMax += value;
+      } else {
+        distance += reference - value;
+        sumOfMax += reference;
+      }
+    }
+    return (distance, sumOfMax);
   }
 
   /// Returns a copy with [descendsBelowBaseline] replaced.
